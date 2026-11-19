@@ -1,5 +1,9 @@
 # Padu.ai — Prototype Frontend
 
+**Demo live:** https://coannanaufal-debug.github.io/padu-ai/
+
+[![Deploy ke GitHub Pages](https://github.com/coannanaufal-debug/padu-ai/actions/workflows/deploy.yml/badge.svg)](https://github.com/coannanaufal-debug/padu-ai/actions/workflows/deploy.yml)
+
 Prototipe frontend untuk platform kesiapan aplikasi beasiswa. Dibuat untuk demo alur produk, bukan produksi.
 
 ## Menjalankan lokal
