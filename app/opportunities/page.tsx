@@ -122,56 +122,59 @@ export default function OpportunitiesPage() {
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-9 sm:py-11">
+      <section className="container-page pt-9 sm:pt-12">
+        <div className="animate-fade-in">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Eyebrow>Direktori</Eyebrow>
                 <Badge tone="amber">Data contoh</Badge>
               </div>
-              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="mt-3 max-w-3xl text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Semua peluang, dengan syarat yang bisa dibaca.
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-2xl text-sm leading-relaxed text-ink-muted sm:text-base">
                 {profile
                   ? "Status kelayakan di bawah dihitung dari profilmu. Kamu tetap bisa menjelajahi program di luar target jenjang."
                   : "Isi profil untuk melihat status kelayakan dan alasan per peluang. Tanpa profil, direktori tetap bisa dijelajahi."}
               </p>
             </div>
-            <div className="flex flex-wrap gap-2 text-xs font-semibold text-slate-600">
-              <span className="rounded-full bg-slate-100 px-3 py-1.5">
+            <div className="flex flex-wrap gap-2 text-xs font-semibold text-ink-muted">
+              <span className="rounded-full bg-surface px-3 py-2 ring-1 ring-inset ring-line shadow-sm">
                 {OPPORTUNITIES.length} peluang contoh
               </span>
-              <span className="rounded-full bg-slate-100 px-3 py-1.5">
+              <span className="rounded-full bg-surface px-3 py-2 ring-1 ring-inset ring-line shadow-sm">
                 {saved.length} disimpan
               </span>
             </div>
           </div>
 
           {!profile && hydrated && (
-            <div className="mt-6 flex flex-col gap-3 rounded-2xl border border-brand-200 bg-brand-50 p-4 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-7 flex flex-col gap-4 rounded-card border border-brand-100 bg-brand-50 p-5 shadow-soft sm:flex-row sm:items-center sm:justify-between sm:p-6">
               <div className="flex items-start gap-3">
-                <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" aria-hidden="true" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-brand-600 shadow-sm">
+                  <Sparkles className="h-4 w-4" aria-hidden="true" />
+                </span>
                 <div>
                   <p className="text-sm font-bold text-brand-900">
                     Status kelayakan belum aktif.
                   </p>
-                  <p className="text-xs leading-relaxed text-brand-800">
+                  <p className="mt-0.5 text-xs leading-relaxed text-brand-800 sm:text-sm">
                     Isi profil tiga menit, atau pakai data contoh untuk melihat
                     cara kerjanya.
                   </p>
                 </div>
               </div>
-              <div className="flex shrink-0 gap-2">
+              <div className="flex shrink-0 flex-wrap gap-2">
                 <Button
                   variant="secondary"
                   size="sm"
+                  className="min-h-10"
                   onClick={() => setProfile(SAMPLE_PROFILE)}
                 >
                   Data contoh
                 </Button>
-                <ButtonLink href="/assessment" size="sm">
+                <ButtonLink href="/assessment" size="sm" className="min-h-10">
                   Isi profil
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </ButtonLink>
@@ -182,15 +185,17 @@ export default function OpportunitiesPage() {
       </section>
 
       <section className="container-page py-8">
-        <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-soft">
-          <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
-            <SlidersHorizontal className="h-4 w-4 text-slate-500" aria-hidden="true" />
-            <p className="text-sm font-bold text-slate-800">Filter</p>
+        <div className="animate-stage-in surface-card p-4 sm:p-5">
+          <div className="flex items-center gap-3 border-b border-line pb-4">
+            <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface2 text-ink-muted">
+              <SlidersHorizontal className="h-4 w-4" aria-hidden="true" />
+            </span>
+            <p className="text-sm font-bold text-ink">Filter</p>
             {activeFilters > 0 && (
               <button
                 type="button"
                 onClick={resetFilters}
-                className="ml-auto inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline"
+                className="ml-auto inline-flex min-h-10 items-center gap-1.5 rounded-full px-3 text-xs font-semibold text-brand-700 transition-colors hover:bg-brand-50"
               >
                 <X className="h-3.5 w-3.5" aria-hidden="true" />
                 Hapus {activeFilters} filter
@@ -198,17 +203,17 @@ export default function OpportunitiesPage() {
             )}
           </div>
 
-          <div className="mt-3 grid gap-3 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,0.7fr))]">
-            <div className="relative">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,0.7fr))]">
+            <div className="relative sm:col-span-2 lg:col-span-1">
               <Search
-                className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-500"
+                className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
                 aria-hidden="true"
               />
               <Input
                 value={search}
                 onChange={(event) => setSearch(event.target.value)}
                 placeholder="Cari beasiswa, negara, atau penyelenggara"
-                className="pl-9"
+                className="pl-10"
                 aria-label="Cari peluang"
               />
             </div>
@@ -253,16 +258,18 @@ export default function OpportunitiesPage() {
             </Select>
           </div>
 
-          <div className="mt-3 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-xs font-medium text-slate-500">
+          <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
+            <p className="text-xs font-medium text-ink-muted">
               {filtered.length} dari {OPPORTUNITIES.length} peluang ditampilkan
             </p>
-            <div className="flex items-center gap-2">
-              <span className="text-xs font-medium text-slate-500">Urutkan</span>
+            <div className="flex items-center gap-3">
+              <span className="shrink-0 text-xs font-medium text-ink-muted">
+                Urutkan
+              </span>
               <Select
                 value={sort}
                 onChange={(event) => setSort(event.target.value as SortOption)}
-                className="h-9 w-auto min-w-44 text-xs"
+                className="min-w-0 flex-1 sm:w-48 sm:flex-none"
                 aria-label="Urutkan peluang"
               >
                 <option value="deadline">Tenggat terdekat</option>
@@ -292,12 +299,18 @@ export default function OpportunitiesPage() {
           </div>
         ) : (
           <div className="mt-6 grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-            {filtered.map(({ opportunity, match }) => (
-              <OpportunityCard
+            {filtered.map(({ opportunity, match }, index) => (
+              <div
                 key={opportunity.id}
-                opportunity={opportunity}
-                match={match}
-              />
+                className="animate-stage-in"
+                style={{ animationDelay: `${Math.min(index, 8) * 45}ms` }}
+              >
+                <OpportunityCard
+                  opportunity={opportunity}
+                  match={match}
+                  className="h-full"
+                />
+              </div>
             ))}
           </div>
         )}

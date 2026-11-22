@@ -22,8 +22,12 @@ import {
   Button,
   ButtonLink,
   Callout,
+  Card,
   EmptyState,
   Eyebrow,
+  Skeleton,
+  Stage,
+  StatusDot,
 } from "@/components/ui";
 import {
   DATA_NOTICE,
@@ -103,13 +107,17 @@ export default function DashboardPage() {
 
   if (!hydrated) {
     return (
-      <div className="container-page py-16">
-        <div className="h-8 w-52 animate-pulse rounded-lg bg-slate-200" />
-        <div className="mt-4 h-4 w-80 animate-pulse rounded bg-slate-100" />
-        <div className="mt-8 grid gap-4 sm:grid-cols-3">
-          {[0, 1, 2].map((item) => (
-            <div key={item} className="h-28 animate-pulse rounded-2xl bg-white ring-1 ring-slate-200" />
+      <div className="container-page py-12 sm:py-16">
+        <Skeleton className="h-8 w-52" />
+        <Skeleton className="mt-4 h-4 w-full max-w-md" />
+        <div className="mt-8 grid grid-cols-2 gap-4 lg:grid-cols-4">
+          {[0, 1, 2, 3].map((item) => (
+            <Skeleton key={item} className="h-28 rounded-card" />
           ))}
+        </div>
+        <div className="mt-8 grid gap-4 md:grid-cols-2">
+          <Skeleton className="h-64 rounded-card" />
+          <Skeleton className="h-64 rounded-card" />
         </div>
       </div>
     );
@@ -117,78 +125,84 @@ export default function DashboardPage() {
 
   if (!profile) {
     return (
-      <section className="container-page py-14 sm:py-20">
-        <div className="mx-auto max-w-3xl">
+      <section className="container-page py-12 sm:py-20">
+        <Stage className="mx-auto max-w-3xl p-6 text-center sm:p-10">
           <Eyebrow>Dashboard</Eyebrow>
-          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
             Belum ada profil kelayakan.
           </h1>
-          <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600">
+          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">
             Isi empat langkah singkat untuk melihat peluang yang benar-benar
             terbuka, bukan semua beasiswa yang ada di internet.
           </p>
-          <div className="mt-6 flex flex-col gap-3 sm:flex-row">
-            <ButtonLink href="/assessment" size="lg">
+          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+            <ButtonLink href="/assessment" size="lg" className="rounded-full">
               Isi profil kelayakan
               <ArrowRight className="h-4 w-4" aria-hidden="true" />
             </ButtonLink>
             <Button
               variant="secondary"
               size="lg"
+              className="rounded-full"
               onClick={() => setProfile(SAMPLE_PROFILE)}
             >
               <Sparkles className="h-4 w-4" aria-hidden="true" />
               Coba data contoh
             </Button>
           </div>
-          <div className="mt-8">
+          <div className="mt-8 text-left">
             <EmptyState
               icon={<Compass className="h-6 w-6" />}
               title="Hasil akan muncul di sini"
               description="Setelah profil tersimpan, dashboard menampilkan status layak, alasan kecocokan, tenggat terdekat, dan dokumen yang masih kurang."
             />
           </div>
-        </div>
+        </Stage>
       </section>
     );
   }
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-9 sm:py-11">
+      <section className="container-page py-8 sm:py-12">
+        <Stage className="animate-stage-in p-5 sm:p-7">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Eyebrow>Dashboard</Eyebrow>
                 <Badge tone="amber">Data contoh</Badge>
               </div>
-              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Halo, {firstName(profile.name)}.
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
                 {counts.eligible} peluang layak, {counts.needsAction} perlu
                 dilengkapi, dan {counts.notEligible} belum memenuhi syarat dari{" "}
                 {counts.total} program yang sesuai jenjang {profile.targetLevel}.
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
-              <ButtonLink href="/assessment" variant="secondary" size="sm">
+              <ButtonLink
+                href="/assessment"
+                variant="secondary"
+                size="sm"
+                className="rounded-full"
+              >
                 <PencilLine className="h-4 w-4" aria-hidden="true" />
                 Ubah profil
               </ButtonLink>
-              <ButtonLink href="/opportunities" size="sm">
+              <ButtonLink href="/opportunities" size="sm" className="rounded-full">
                 <Plus className="h-4 w-4" aria-hidden="true" />
                 Tambah peluang
               </ButtonLink>
             </div>
           </div>
 
-          <div className="mt-6 flex flex-wrap gap-2">
+          <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
             <SummaryChip label={profile.targetLevel} />
             <SummaryChip label={`Semester ${profile.semester}`} />
             <SummaryChip label={`IPK ${profile.gpa.toFixed(2)}`} />
-            <SummaryChip label={`${profile.major}`} />
+            <SummaryChip label={profile.major} />
             <SummaryChip
               label={
                 profile.englishTest === "Belum ada"
@@ -196,13 +210,19 @@ export default function DashboardPage() {
                   : `${profile.englishTest} ${profile.englishScore}`
               }
             />
-            <SummaryChip label={profile.fundingNeed === "Penuh" ? "Butuh dana penuh" : `Dana ${profile.fundingNeed.toLowerCase()}`} />
+            <SummaryChip
+              label={
+                profile.fundingNeed === "Penuh"
+                  ? "Butuh dana penuh"
+                  : `Dana ${profile.fundingNeed.toLowerCase()}`
+              }
+            />
           </div>
-        </div>
+        </Stage>
       </section>
 
-      <section className="container-page py-8">
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="container-page pb-8 sm:pb-10">
+        <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
           <StatCard
             icon={<CheckCircle2 className="h-5 w-5" />}
             label="Layak"
@@ -214,7 +234,7 @@ export default function DashboardPage() {
             icon={<AlertTriangle className="h-5 w-5" />}
             label="Perlu dilengkapi"
             value={counts.needsAction}
-            tone="amber"
+            tone="warm"
             description="Ada langkah sebelum bisa daftar."
           />
           <StatCard
@@ -234,19 +254,19 @@ export default function DashboardPage() {
         </div>
       </section>
 
-      <section className="container-page pb-14">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_330px]">
+      <section className="container-page pb-16 sm:pb-20">
+        <div className="grid grid-cols-[minmax(0,1fr)] items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
           <div>
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
               <div>
-                <h2 className="font-display text-xl font-bold tracking-tight text-slate-900">
+                <h2 className="font-display text-xl font-bold tracking-tight text-ink sm:text-2xl">
                   Rekomendasi untukmu
                 </h2>
-                <p className="mt-1 text-xs text-slate-500">
+                <p className="mt-1 text-xs text-ink-faint">
                   Diurutkan dari status kelayakan, lalu kecocokan.
                 </p>
               </div>
-              <div className="no-scrollbar -mx-1 flex gap-1 overflow-x-auto px-1">
+              <div className="no-scrollbar flex max-w-full gap-1.5 overflow-x-auto py-1">
                 {tabs.map((item) => {
                   const count =
                     item.value === "all"
@@ -261,18 +281,19 @@ export default function DashboardPage() {
                       key={item.value}
                       type="button"
                       onClick={() => setTab(item.value)}
+                      aria-pressed={tab === item.value}
                       className={cn(
-                        "shrink-0 rounded-full px-3 py-1.5 text-xs font-semibold transition-colors",
+                        "shrink-0 rounded-full px-3.5 py-2 text-xs font-semibold transition-all",
                         tab === item.value
-                          ? "bg-slate-900 text-white"
-                          : "bg-white text-slate-500 ring-1 ring-inset ring-slate-200 hover:text-slate-800",
+                          ? "bg-ink text-white shadow-sm"
+                          : "bg-surface text-ink-muted ring-1 ring-inset ring-line hover:text-ink",
                       )}
                     >
                       {item.label}
                       <span
                         className={cn(
                           "ml-1.5",
-                          tab === item.value ? "text-slate-300" : "text-slate-500",
+                          tab === item.value ? "text-brand-200" : "text-ink-faint",
                         )}
                       >
                         {count}
@@ -290,7 +311,12 @@ export default function DashboardPage() {
                   title="Belum ada peluang di kategori ini"
                   description="Coba kategori lain, atau lihat direktori lengkap untuk peluang di luar target jenjangmu."
                   action={
-                    <ButtonLink href="/opportunities" variant="secondary" size="sm">
+                    <ButtonLink
+                      href="/opportunities"
+                      variant="secondary"
+                      size="sm"
+                      className="rounded-full"
+                    >
                       Buka direktori
                     </ButtonLink>
                   }
@@ -298,13 +324,18 @@ export default function DashboardPage() {
               </div>
             ) : (
               <div className="mt-5 grid gap-4 md:grid-cols-2">
-                {filtered.map(({ opportunity, match }) => (
-                  <OpportunityCard
+                {filtered.map(({ opportunity, match }, index) => (
+                  <div
                     key={opportunity.id}
-                    opportunity={opportunity}
-                    match={match}
-                    showReasons
-                  />
+                    className="animate-stage-in"
+                    style={{ animationDelay: `${Math.min(index, 6) * 50}ms` }}
+                  >
+                    <OpportunityCard
+                      opportunity={opportunity}
+                      match={match}
+                      showReasons
+                    />
+                  </div>
                 ))}
               </div>
             )}
@@ -314,16 +345,18 @@ export default function DashboardPage() {
             </Callout>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
+          <aside className="space-y-4 lg:sticky lg:top-20">
+            <Card className="p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold text-slate-900">
+                <h2 className="font-display text-sm font-bold text-ink">
                   Tenggat terdekat
                 </h2>
-                <CalendarDays className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                <span className="flex h-8 w-8 items-center justify-center rounded-full bg-surface2 text-ink-faint">
+                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                </span>
               </div>
               {deadlines.length === 0 ? (
-                <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted">
                   Belum ada peluang dengan syarat yang bisa dipenuhi.
                 </p>
               ) : (
@@ -338,52 +371,39 @@ export default function DashboardPage() {
                           {opportunity.flag}
                         </span>
                         <span className="min-w-0 flex-1">
-                          <span className="block truncate text-xs font-bold text-slate-800 group-hover:text-brand-700">
+                          <span className="block truncate text-xs font-bold text-ink group-hover:text-brand-700">
                             {opportunity.title}
                           </span>
-                          <span className="mt-0.5 block text-[11px] text-slate-500">
+                          <span className="mt-0.5 block text-[11px] text-ink-faint">
                             {formatShortDate(opportunity.deadline)} ·{" "}
                             <span className={deadlineTone(match.daysLeft)}>
                               {pluralDays(match.daysLeft)}
                             </span>
                           </span>
                         </span>
-                        <span
-                          className={cn(
-                            "mt-1.5 h-2 w-2 shrink-0 rounded-full",
-                            match.status === "eligible"
-                              ? "bg-emerald-500"
-                              : "bg-amber-500",
-                          )}
-                          title={
-                            match.status === "eligible"
-                              ? "Layak"
-                              : "Perlu dilengkapi"
-                          }
-                          aria-hidden="true"
-                        />
-                        <span className="sr-only">
-                          {match.status === "eligible"
-                            ? "Layak"
-                            : "Perlu dilengkapi"}
+                        <span className="mt-1.5">
+                          <StatusDot status={match.status} />
                         </span>
                       </Link>
                     </li>
                   ))}
                 </ul>
               )}
-            </div>
+            </Card>
 
             {priorityGaps.length > 0 && (
-              <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5">
-                <h2 className="flex items-center gap-2 font-display text-sm font-bold text-amber-900">
+              <Card className="border-warm-200 bg-warm-50 p-5">
+                <h2 className="flex items-center gap-2 font-display text-sm font-bold text-warm-900">
                   <AlertTriangle className="h-4 w-4" aria-hidden="true" />
                   Yang paling sering kurang
                 </h2>
                 <ul className="mt-3 space-y-2.5">
                   {priorityGaps.map(([gap, count]) => (
-                    <li key={gap} className="flex gap-2 text-xs leading-relaxed text-amber-800">
-                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-amber-500" />
+                    <li
+                      key={gap}
+                      className="flex gap-2 text-xs leading-relaxed text-warm-800"
+                    >
+                      <span className="mt-1 h-1.5 w-1.5 shrink-0 rounded-full bg-warm-500" />
                       <span>
                         {gap}
                         <span className="ml-1 font-semibold">
@@ -393,22 +413,22 @@ export default function DashboardPage() {
                     </li>
                   ))}
                 </ul>
-              </div>
+              </Card>
             )}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
+            <Card className="p-5">
               <div className="flex items-center justify-between">
-                <h2 className="font-display text-sm font-bold text-slate-900">
+                <h2 className="font-display text-sm font-bold text-ink">
                   Disimpan
                 </h2>
                 <Badge tone="slate">{savedOpportunities.length}</Badge>
               </div>
               {savedOpportunities.length === 0 ? (
-                <p className="mt-3 text-xs leading-relaxed text-slate-500">
+                <p className="mt-3 text-xs leading-relaxed text-ink-muted">
                   Tekan ikon simpan pada kartu peluang untuk memantau di sini.
                 </p>
               ) : (
-                <ul className="mt-3 divide-y divide-slate-100">
+                <ul className="mt-3 divide-y divide-line">
                   {savedOpportunities.map((opportunity) => {
                     const days = daysUntil(opportunity.deadline);
                     return (
@@ -418,10 +438,15 @@ export default function DashboardPage() {
                           className="flex items-center gap-2.5 text-xs"
                         >
                           <span aria-hidden="true">{opportunity.flag}</span>
-                          <span className="min-w-0 flex-1 truncate font-semibold text-slate-700 hover:text-brand-700">
+                          <span className="min-w-0 flex-1 truncate font-semibold text-ink hover:text-brand-700">
                             {opportunity.title}
                           </span>
-                          <span className={cn("shrink-0 text-[10px] font-medium", deadlineTone(days))}>
+                          <span
+                            className={cn(
+                              "shrink-0 text-[10px] font-medium",
+                              deadlineTone(days),
+                            )}
+                          >
                             {pluralDays(days)}
                           </span>
                         </Link>
@@ -434,13 +459,13 @@ export default function DashboardPage() {
                 href="/opportunities"
                 variant="secondary"
                 size="sm"
-                className="mt-4 w-full"
+                className="mt-4 w-full rounded-full"
               >
                 Cari peluang lain
               </ButtonLink>
-            </div>
+            </Card>
 
-            <div className="rounded-2xl border border-brand-200 bg-brand-50 p-5">
+            <Card className="border-brand-200 bg-brand-50 p-5">
               <div className="flex items-center gap-2">
                 <ShieldCheck className="h-4 w-4 text-brand-700" aria-hidden="true" />
                 <h2 className="font-display text-sm font-bold text-brand-900">
@@ -452,7 +477,7 @@ export default function DashboardPage() {
                 atau Lemah mengurutkan kecocokan preferensi. Tidak ada persentase
                 karena skor belum divalidasi terhadap penilaian manual.
               </p>
-            </div>
+            </Card>
           </aside>
         </div>
       </section>
@@ -462,7 +487,7 @@ export default function DashboardPage() {
 
 function SummaryChip({ label }: { label: string }) {
   return (
-    <span className="inline-flex items-center rounded-full bg-slate-100 px-3 py-1 text-xs font-semibold text-slate-600">
+    <span className="inline-flex items-center rounded-full border border-line bg-surface2 px-3 py-1 text-xs font-semibold text-ink-muted">
       {label}
     </span>
   );
@@ -478,18 +503,18 @@ function StatCard({
   icon: React.ReactNode;
   label: string;
   value: number;
-  tone: "emerald" | "amber" | "rose" | "brand";
+  tone: "emerald" | "warm" | "rose" | "brand";
   description: string;
 }) {
   const tones = {
-    emerald: "bg-emerald-50 text-emerald-600 ring-emerald-100",
-    amber: "bg-amber-50 text-amber-700 ring-amber-100",
-    rose: "bg-rose-50 text-rose-600 ring-rose-100",
-    brand: "bg-brand-50 text-brand-600 ring-brand-100",
+    emerald: "bg-emerald-50 text-emerald-700 ring-emerald-100",
+    warm: "bg-warm-50 text-warm-700 ring-warm-100",
+    rose: "bg-rose-50 text-rose-700 ring-rose-100",
+    brand: "bg-brand-50 text-brand-700 ring-brand-100",
   };
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-      <div className="flex items-start justify-between gap-3">
+    <Card className="p-4 sm:p-5">
+      <div className="flex items-start justify-between gap-2">
         <span
           className={cn(
             "flex h-9 w-9 items-center justify-center rounded-xl ring-1 ring-inset",
@@ -498,14 +523,14 @@ function StatCard({
         >
           {icon}
         </span>
-        <span className="font-display text-3xl font-extrabold tracking-tight text-slate-900">
+        <span className="font-display text-3xl font-extrabold tracking-tight text-ink">
           {value}
         </span>
       </div>
-      <p className="mt-3 text-sm font-bold text-slate-800">{label}</p>
-      <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+      <p className="mt-3 text-sm font-bold text-ink">{label}</p>
+      <p className="mt-0.5 text-xs leading-relaxed text-ink-faint">
         {description}
       </p>
-    </div>
+    </Card>
   );
 }

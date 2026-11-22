@@ -32,7 +32,9 @@ import {
   ButtonLink,
   Callout,
   Eyebrow,
+  IconButton,
   Select,
+  Skeleton,
   StatusBadge,
   Textarea,
 } from "@/components/ui";
@@ -57,11 +59,11 @@ function formatBytes(bytes: number) {
 function ReviewerSkeleton() {
   return (
     <div className="container-page py-16">
-      <div className="h-8 w-48 animate-pulse rounded-lg bg-slate-200" />
-      <div className="mt-4 h-4 w-80 animate-pulse rounded bg-slate-100" />
-      <div className="mt-8 grid gap-6 lg:grid-cols-[1fr_360px]">
-        <div className="h-96 animate-pulse rounded-3xl bg-white ring-1 ring-slate-200" />
-        <div className="h-72 animate-pulse rounded-3xl bg-white ring-1 ring-slate-200" />
+      <Skeleton className="h-8 w-48" />
+      <Skeleton className="mt-4 h-4 w-80" />
+      <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
+        <Skeleton className="h-96 rounded-stage" />
+        <Skeleton className="h-72 rounded-stage" />
       </div>
     </div>
   );
@@ -144,7 +146,7 @@ function ReviewerContent() {
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-line bg-surface">
         <div className="container-page py-9 sm:py-11">
           <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
             <div>
@@ -152,10 +154,10 @@ function ReviewerContent() {
                 <Eyebrow>Review dokumen</Eyebrow>
                 <Badge tone="amber">Prototipe</Badge>
               </div>
-              <h1 className="mt-2 max-w-2xl text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="mt-2 max-w-2xl text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Satu dokumen, satu reviewer, rubric program.
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
                 Bukan penulisan ulang dan bukan jaminan diterima. Kamu mendapat
                 penilaian per komponen, catatan prioritas, dan contoh perbaikan
                 yang bisa langsung dipakai.
@@ -166,7 +168,7 @@ function ReviewerContent() {
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
                 Maksimal 48 jam
               </span>
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-slate-100 px-3 py-1.5 text-slate-600">
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-surface2 px-3 py-1.5 text-ink-muted ring-1 ring-inset ring-line">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
                 File tidak diunggah di prototipe
               </span>
@@ -178,20 +180,20 @@ function ReviewerContent() {
       <section className="container-page py-8 sm:py-10">
         {paid && reviewOrder && paidProgram ? (
           <div className="mx-auto max-w-3xl">
-            <div className="rounded-3xl border border-emerald-200 bg-white shadow-soft">
-              <div className="flex flex-col gap-3 border-b border-slate-100 p-6 sm:flex-row sm:items-start sm:justify-between">
+            <div className="animate-stage-in overflow-hidden rounded-stage border border-emerald-200 bg-surface shadow-stage">
+              <div className="flex flex-col gap-3 border-b border-line p-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
-                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
+                  <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
                     <CheckCircle2 className="h-6 w-6" aria-hidden="true" />
                   </span>
-                  <div>
+                  <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
                       Pembayaran diterima
                     </p>
-                    <h2 className="mt-1 font-display text-2xl font-bold text-slate-900">
+                    <h2 className="mt-1 font-display text-2xl font-bold text-ink">
                       Review sedang dikerjakan.
                     </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-slate-500">
+                    <p className="mt-1 text-sm leading-relaxed text-ink-muted">
                       Estimasi hasil dikirim{" "}
                       {formatDate(
                         new Date(
@@ -210,7 +212,7 @@ function ReviewerContent() {
 
               <div className="grid gap-6 p-6 sm:grid-cols-2">
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">
                     Pesanan
                   </p>
                   <dl className="mt-3 space-y-2.5 text-sm">
@@ -222,7 +224,7 @@ function ReviewerContent() {
                 </div>
 
                 <div>
-                  <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                  <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">
                     Status
                   </p>
                   <ol className="mt-3 space-y-3">
@@ -233,7 +235,7 @@ function ReviewerContent() {
                 </div>
               </div>
 
-              <div className="flex flex-col gap-2 border-t border-slate-100 p-6 sm:flex-row">
+              <div className="flex flex-col gap-2 border-t border-line p-6 sm:flex-row">
                 <ButtonLink href="#contoh-review" variant="secondary">
                   Lihat contoh keluaran
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -247,38 +249,33 @@ function ReviewerContent() {
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
-            <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft sm:p-7">
+            <div className="stage animate-stage-in p-5 sm:p-7">
               <div className="space-y-6">
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-ink">
                     1. Unggah dokumen
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-ink-faint">
                     PDF atau DOCX, maksimal 5 MB. Di prototipe ini file tidak
                     dikirim ke server.
                   </p>
 
                   {file ? (
-                    <div className="mt-3 flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 p-4">
-                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-white text-brand-600 ring-1 ring-inset ring-slate-200">
+                    <div className="mt-3 flex items-center gap-3 rounded-card border border-line bg-surface2 p-4">
+                      <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface text-brand-600 ring-1 ring-inset ring-line">
                         <FileText className="h-5 w-5" aria-hidden="true" />
                       </span>
                       <div className="min-w-0 flex-1">
-                        <p className="truncate text-sm font-semibold text-slate-800">
+                        <p className="truncate text-sm font-semibold text-ink">
                           {file.name}
                         </p>
-                        <p className="text-xs text-slate-500">
+                        <p className="text-xs text-ink-faint">
                           {formatBytes(file.size)} · siap direview
                         </p>
                       </div>
-                      <button
-                        type="button"
-                        onClick={() => setFile(null)}
-                        className="rounded-lg p-1.5 text-slate-500 hover:bg-white hover:text-slate-700"
-                        aria-label="Hapus file"
-                      >
+                      <IconButton label="Hapus file" onClick={() => setFile(null)}>
                         <X className="h-4 w-4" />
-                      </button>
+                      </IconButton>
                     </div>
                   ) : (
                     <button
@@ -289,15 +286,15 @@ function ReviewerContent() {
                         event.preventDefault();
                         acceptFile(event.dataTransfer.files?.[0]);
                       }}
-                      className="mt-3 flex w-full flex-col items-center justify-center rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50/60 px-6 py-10 text-center transition-colors hover:border-brand-300 hover:bg-brand-50/40"
+                      className="mt-3 flex min-h-40 w-full flex-col items-center justify-center rounded-card border-2 border-dashed border-line bg-surface2/60 px-6 py-10 text-center transition-colors hover:border-brand-600 hover:bg-brand-50/50"
                     >
-                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-white text-brand-600 shadow-sm ring-1 ring-inset ring-slate-200">
+                      <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-surface text-brand-600 shadow-sm ring-1 ring-inset ring-line">
                         <UploadCloud className="h-5 w-5" aria-hidden="true" />
                       </span>
-                      <span className="mt-3 text-sm font-semibold text-slate-800">
+                      <span className="mt-3 text-sm font-semibold text-ink">
                         Klik atau tarik file ke sini
                       </span>
-                      <span className="mt-1 text-xs text-slate-500">
+                      <span className="mt-1 text-xs text-ink-faint">
                         PDF atau DOCX · maksimal 5 MB
                       </span>
                     </button>
@@ -313,7 +310,7 @@ function ReviewerContent() {
                 </div>
 
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-ink">
                     2. Pilih jenis dokumen
                   </p>
                   <div className="mt-3 grid grid-cols-3 gap-2">
@@ -325,10 +322,10 @@ function ReviewerContent() {
                           onClick={() => setDocumentType(option)}
                           aria-pressed={documentType === option}
                           className={cn(
-                            "rounded-xl border px-3 py-3 text-sm font-semibold transition-colors",
+                            "min-h-11 min-w-0 rounded-card border px-2 py-3 text-xs transition-colors sm:px-3 sm:text-sm",
                             documentType === option
-                              ? "border-brand-600 bg-brand-50 text-brand-800 ring-1 ring-brand-600"
-                              : "border-slate-200 bg-white text-slate-600 hover:border-slate-300",
+                              ? "border-brand-600 bg-brand-50 font-semibold text-brand-700 ring-1 ring-brand-600"
+                              : "border-line bg-surface font-semibold text-ink-muted hover:border-ink/25",
                           )}
                         >
                           {option}
@@ -339,10 +336,10 @@ function ReviewerContent() {
                 </div>
 
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-ink">
                     3. Pilih program tujuan
                   </p>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-ink-faint">
                     Rubric review mengikuti program yang dipilih.
                   </p>
                   <Select
@@ -359,12 +356,12 @@ function ReviewerContent() {
                   </Select>
 
                   {match && program && (
-                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-xl bg-slate-50 p-3 text-xs text-slate-600">
+                    <div className="mt-3 flex flex-wrap items-center gap-2 rounded-card bg-surface2 p-3 text-xs text-ink-muted">
                       <StatusBadge
                         status={match.status}
                         className="px-2 py-0.5 text-[10px]"
                       />
-                      <span className="min-w-0 flex-1">
+                      <span className="min-w-0 flex-1 break-words">
                         {match.status === "eligible"
                           ? "Syarat keras profilmu terpenuhi untuk program ini."
                           : match.gaps[0] ?? match.blockers[0]}
@@ -373,7 +370,7 @@ function ReviewerContent() {
                   )}
 
                   {!profile && hydrated && (
-                    <p className="mt-2 text-xs text-slate-500">
+                    <p className="mt-2 text-xs text-ink-faint">
                       Belum ada profil. Status kelayakan tidak dihitung, tapi
                       review tetap bisa dilakukan.
                     </p>
@@ -381,9 +378,9 @@ function ReviewerContent() {
                 </div>
 
                 <div>
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-ink">
                     4. Tambahkan catatan{" "}
-                    <span className="font-normal text-slate-500">(opsional)</span>
+                    <span className="font-normal text-ink-faint">(opsional)</span>
                   </p>
                   <Textarea
                     value={notes}
@@ -392,13 +389,13 @@ function ReviewerContent() {
                     className="mt-3"
                     maxLength={500}
                   />
-                  <p className="mt-1 text-right text-[11px] text-slate-500">
+                  <p className="mt-1 text-right text-[11px] text-ink-faint">
                     {notes.length}/500
                   </p>
                 </div>
 
                 {error && (
-                  <div className="flex items-start gap-2 rounded-xl border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
+                  <div className="flex items-start gap-2 rounded-card border border-rose-200 bg-rose-50 p-3 text-xs font-medium text-rose-700">
                     <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     {error}
                   </div>
@@ -409,8 +406,8 @@ function ReviewerContent() {
                   Lanjut ke pembayaran · {formatRupiah(PRICE)}
                 </Button>
 
-                <div className="flex items-start gap-2 text-[11px] leading-relaxed text-slate-500">
-                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                <div className="flex items-start gap-2 text-[11px] leading-relaxed text-ink-faint">
+                  <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                   Prototipe: tidak ada file yang dikirim, tidak ada transaksi
                   nyata. Di produk, file disimpan maksimal 30 hari dan tidak
                   dipakai untuk melatih model.
@@ -419,12 +416,15 @@ function ReviewerContent() {
             </div>
 
             <aside className="space-y-4 lg:sticky lg:top-24">
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-                <div className="flex items-center justify-between">
-                  <p className="font-display text-sm font-bold text-slate-900">
+              <div
+                className="surface-card animate-fade-in p-5"
+                style={{ animationDelay: "90ms" }}
+              >
+                <div className="flex items-center justify-between gap-3">
+                  <p className="font-display text-sm font-bold text-ink">
                     Ringkasan pesanan
                   </p>
-                  <CreditCard className="h-4 w-4 text-slate-500" aria-hidden="true" />
+                  <CreditCard className="h-4 w-4 shrink-0 text-ink-faint" aria-hidden="true" />
                 </div>
                 <dl className="mt-3 space-y-2.5 text-xs">
                   <OrderRow
@@ -434,21 +434,24 @@ function ReviewerContent() {
                   <OrderRow label="Jenis" value={documentType} />
                   <OrderRow label="Program" value={program?.title ?? "—"} />
                 </dl>
-                <div className="mt-4 flex items-end justify-between border-t border-slate-100 pt-3">
-                  <span className="text-xs font-medium text-slate-500">
+                <div className="mt-4 flex items-end justify-between border-t border-line pt-3">
+                  <span className="text-xs font-medium text-ink-faint">
                     Total
                   </span>
-                  <span className="font-display text-2xl font-extrabold text-slate-900">
+                  <span className="font-display text-2xl font-extrabold text-ink">
                     {formatRupiah(PRICE)}
                   </span>
                 </div>
-                <p className="mt-1 text-[11px] text-slate-500">
+                <p className="mt-1 text-[11px] text-ink-faint">
                   Satu dokumen · maksimal 5 halaman
                 </p>
               </div>
 
-              <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-                <p className="font-display text-sm font-bold text-slate-900">
+              <div
+                className="surface-card animate-fade-in p-5"
+                style={{ animationDelay: "150ms" }}
+              >
+                <p className="font-display text-sm font-bold text-ink">
                   Yang kamu dapat
                 </p>
                 <ul className="mt-3 space-y-2.5">
@@ -458,14 +461,14 @@ function ReviewerContent() {
                     "Dua contoh perbaikan kalimat",
                     "Balasan maksimal 48 jam kerja",
                   ].map((item) => (
-                    <li key={item} className="flex gap-2 text-xs leading-relaxed text-slate-600">
-                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+                    <li key={item} className="flex gap-2 text-xs leading-relaxed text-ink-muted">
+                      <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                       {item}
                     </li>
                   ))}
                 </ul>
-                <div className="mt-4 rounded-xl bg-slate-50 p-3 text-[11px] leading-relaxed text-slate-500">
-                  <p className="font-semibold text-slate-700">Bukan yang kamu dapat</p>
+                <div className="mt-4 rounded-card bg-surface2 p-3 text-[11px] leading-relaxed text-ink-faint">
+                  <p className="font-semibold text-ink-muted">Bukan yang kamu dapat</p>
                   <p className="mt-1">
                     Penulisan ulang dokumen, jaminan lolos seleksi, atau
                     konsultasi visa.
@@ -473,7 +476,10 @@ function ReviewerContent() {
                 </div>
               </div>
 
-              <div className="flex items-start gap-2.5 rounded-2xl border border-amber-200 bg-amber-50 p-4 text-[11px] leading-relaxed text-amber-800">
+              <div
+                className="flex animate-fade-in items-start gap-2.5 rounded-card border border-warm-200 bg-warm-50 p-4 text-[11px] leading-relaxed text-warm-700"
+                style={{ animationDelay: "210ms" }}
+              >
                 <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {DATA_NOTICE}
               </div>
@@ -482,20 +488,20 @@ function ReviewerContent() {
         )}
       </section>
 
-      <section id="contoh-review" className="border-t border-slate-200 bg-slate-50">
+      <section id="contoh-review" className="border-t border-line bg-surface2">
         <div className="container-page py-14 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
-            <div>
+            <div className="min-w-0">
               <Eyebrow>Contoh keluaran</Eyebrow>
-              <h2 className="mt-2 text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950">
+              <h2 className="mt-2 text-balance font-display text-3xl font-extrabold tracking-tight text-ink">
                 Ini bentuk hasilnya, bukan testimoni.
               </h2>
-              <p className="mt-3 max-w-md text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 max-w-md text-sm leading-relaxed text-ink-muted">
                 Contoh di samping memakai rubric IISMA untuk esai motivasi.
                 Setiap catatan menyebut komponen, alasan, dan perbaikan yang
                 bisa dicoba.
               </p>
-              <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
+              <ul className="mt-5 space-y-2.5 text-sm text-ink">
                 {[
                   "Skor 4 komponen, bukan satu angka tanpa penjelasan",
                   "Catatan menyebut bagian dokumen",
@@ -503,7 +509,7 @@ function ReviewerContent() {
                   "Tidak menghapus suara penulis",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
-                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-accent-500" aria-hidden="true" />
+                    <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
                     {item}
                   </li>
                 ))}
@@ -513,7 +519,9 @@ function ReviewerContent() {
                 menampilkan testimoni yang belum ada.
               </Callout>
             </div>
-            <SampleReview />
+            <div className="min-w-0 animate-stage-in">
+              <SampleReview />
+            </div>
           </div>
         </div>
       </section>
@@ -542,8 +550,8 @@ function ReviewerContent() {
 function OrderRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
-      <dt className="w-20 shrink-0 text-slate-500">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-right font-semibold text-slate-700">
+      <dt className="w-20 shrink-0 text-ink-faint">{label}</dt>
+      <dd className="min-w-0 flex-1 truncate text-right font-semibold text-ink">
         {value}
       </dd>
     </div>
@@ -565,14 +573,14 @@ function TimelineItem({
         className={cn(
           "flex h-6 w-6 shrink-0 items-center justify-center rounded-full border",
           done && "border-emerald-200 bg-emerald-50 text-emerald-600",
-          active && "border-brand-200 bg-brand-50 text-brand-600",
-          !done && !active && "border-slate-200 bg-white text-slate-300",
+          active && "border-brand-200 bg-brand-50 text-brand-700",
+          !done && !active && "border-line bg-surface text-ink-faint",
         )}
       >
         {done ? (
           <Check className="h-3.5 w-3.5" />
         ) : active ? (
-          <span className="h-2 w-2 animate-pulse-soft rounded-full bg-brand-600" />
+          <span className="h-2 w-2 animate-pulse rounded-full bg-brand-600" />
         ) : (
           <Clock className="h-3.5 w-3.5" />
         )}
@@ -580,9 +588,9 @@ function TimelineItem({
       <span
         className={cn(
           "font-medium",
-          done && "text-slate-700",
-          active && "font-semibold text-brand-800",
-          !done && !active && "text-slate-500",
+          done && "text-ink",
+          active && "font-semibold text-brand-700",
+          !done && !active && "text-ink-faint",
         )}
       >
         {label}

@@ -45,20 +45,20 @@ export function OpportunityCard({
   return (
     <article
       className={cn(
-        "card-hover relative flex flex-col rounded-2xl border border-slate-200 bg-white p-5 shadow-soft",
+        "card-hover relative flex flex-col rounded-card border border-line bg-surface p-4 shadow-soft sm:p-5",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-2.5">
+        <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="flex h-10 w-10 items-center justify-center rounded-xl bg-slate-50 text-xl ring-1 ring-inset ring-slate-200"
+            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface2 text-xl ring-1 ring-inset ring-line"
             aria-hidden="true"
           >
             {opportunity.flag}
           </span>
-          <div>
-            <p className="text-xs font-semibold text-slate-500">
+          <div className="min-w-0">
+            <p className="truncate text-xs font-semibold text-ink-muted">
               {opportunity.country}
             </p>
             <div className="mt-1 flex flex-wrap gap-1.5">
@@ -73,10 +73,8 @@ export function OpportunityCard({
           type="button"
           onClick={() => toggleSaved(opportunity.id)}
           className={cn(
-            "rounded-lg p-2 transition-colors",
-            isSaved
-              ? "bg-brand-50 text-brand-600"
-              : "text-slate-500 hover:bg-slate-100 hover:text-slate-600",
+            "icon-button h-9 w-9",
+            isSaved && "border-brand-200 bg-brand-50 text-brand-600",
           )}
           aria-label={
             isSaved
@@ -86,9 +84,9 @@ export function OpportunityCard({
           aria-pressed={isSaved}
         >
           {isSaved ? (
-            <BookmarkCheck className="h-5 w-5" />
+            <BookmarkCheck className="h-4 w-4" />
           ) : (
-            <Bookmark className="h-5 w-5" />
+            <Bookmark className="h-4 w-4" />
           )}
         </button>
       </div>
@@ -98,12 +96,12 @@ export function OpportunityCard({
           href={`/opportunities/${opportunity.id}`}
           className="group inline-flex items-start gap-1.5"
         >
-          <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-slate-900 group-hover:text-brand-700">
+          <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-ink group-hover:text-brand-600">
             {opportunity.title}
           </h3>
-          <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition-colors group-hover:text-brand-600" />
+          <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-brand-600" />
         </Link>
-        <p className="mt-1 text-sm text-slate-500">{opportunity.organizer}</p>
+        <p className="mt-1 text-sm text-ink-muted">{opportunity.organizer}</p>
 
         {match && (
           <div className="mt-3 flex flex-wrap items-center gap-2">
@@ -117,17 +115,17 @@ export function OpportunityCard({
             {match.reasons.slice(0, 2).map((reason) => (
               <p
                 key={reason}
-                className="flex items-start gap-1.5 text-xs leading-relaxed text-slate-600"
+                className="flex items-start gap-1.5 text-xs leading-relaxed text-ink-muted"
               >
                 <CheckCircle2
-                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                  className="mt-0.5 h-3.5 w-3.5 shrink-0 text-brand-600"
                   aria-hidden="true"
                 />
                 {reason}
               </p>
             ))}
             {firstGap && (
-              <p className="flex items-start gap-1.5 text-xs leading-relaxed text-amber-700">
+              <p className="flex items-start gap-1.5 text-xs leading-relaxed text-warm-700">
                 <AlertCircle
                   className="mt-0.5 h-3.5 w-3.5 shrink-0"
                   aria-hidden="true"
@@ -151,7 +149,7 @@ export function OpportunityCard({
           {opportunity.levels.map((level) => (
             <span
               key={level}
-              className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-semibold text-slate-600"
+              className="rounded-md bg-surface2 px-2 py-0.5 text-[11px] font-semibold text-ink-muted"
             >
               {level}
             </span>
@@ -159,7 +157,7 @@ export function OpportunityCard({
           {opportunity.tags.slice(0, 2).map((tag) => (
             <span
               key={tag}
-              className="rounded-md bg-slate-50 px-2 py-0.5 text-[11px] font-medium text-slate-500 ring-1 ring-inset ring-slate-200"
+              className="rounded-md bg-surface px-2 py-0.5 text-[11px] font-medium text-ink-faint ring-1 ring-inset ring-line"
             >
               {tag}
             </span>
@@ -167,10 +165,10 @@ export function OpportunityCard({
         </div>
       </div>
 
-      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-slate-100 pt-3.5">
+      <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
         <div>
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-slate-700">
-            <CalendarDays className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+          <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+            <CalendarDays className="h-3.5 w-3.5 text-ink-faint" aria-hidden="true" />
             {formatShortDate(opportunity.deadline)}
           </p>
           <p className={cn("mt-0.5 text-xs font-medium", deadlineTone(days))}>

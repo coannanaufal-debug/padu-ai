@@ -9,7 +9,7 @@ import {
   ShieldCheck,
   Smartphone,
 } from "lucide-react";
-import { cn, formatRupiah } from "@/lib/utils";
+import { formatRupiah } from "@/lib/utils";
 import { Button, Modal } from "./ui";
 
 function QrSample() {
@@ -78,7 +78,7 @@ function QrSample() {
             width={1}
             height={1}
             rx={0.18}
-            fill="#0f172a"
+            fill="#161616"
           />,
         );
       }
@@ -121,9 +121,9 @@ export function PaymentModal({
     <Modal open={open} onClose={onClose} title={paid ? "Review diterima" : "Pembayaran"}>
       {paid ? (
         <div className="space-y-5">
-          <div className="flex items-start gap-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+          <div className="flex animate-pop-in items-start gap-3 rounded-card border border-emerald-200 bg-emerald-50 p-4">
             <CheckCircle2
-              className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600"
+              className="mt-0.5 h-5 w-5 shrink-0 text-emerald-700"
               aria-hidden="true"
             />
             <div>
@@ -136,9 +136,9 @@ export function PaymentModal({
               </p>
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm">
-            <p className="font-semibold text-slate-800">{title}</p>
-            <p className="mt-1 text-slate-500">
+          <div className="rounded-card border border-line bg-surface2 p-4 text-sm">
+            <p className="break-words font-semibold text-ink">{title}</p>
+            <p className="mt-1 text-ink-faint">
               Status: menunggu reviewer · Estimasi 48 jam
             </p>
           </div>
@@ -148,47 +148,53 @@ export function PaymentModal({
         </div>
       ) : (
         <div className="space-y-5">
-          <div className="flex items-center justify-between rounded-2xl border border-slate-200 bg-slate-50 p-4">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+          <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-surface2 p-4">
+            <div className="min-w-0">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
                 Pesanan
               </p>
-              <p className="mt-1 text-sm font-semibold text-slate-800">{title}</p>
+              <p className="mt-1 break-words text-sm font-semibold text-ink">
+                {title}
+              </p>
             </div>
-            <p className="font-display text-xl font-bold text-slate-900">
+            <p className="font-display text-xl font-bold text-ink">
               {formatRupiah(amount)}
             </p>
           </div>
 
           <div>
-            <p className="mb-2 text-sm font-semibold text-slate-800">
+            <p className="mb-2 text-sm font-semibold text-ink">
               Metode pembayaran
             </p>
             <div className="grid grid-cols-3 gap-2">
-              <div className="flex flex-col items-center gap-1.5 rounded-xl border-2 border-brand-600 bg-brand-50 p-3 text-center">
+              <div className="flex min-w-0 flex-col items-center gap-1.5 rounded-card border-2 border-brand-600 bg-brand-50 p-3 text-center">
                 <QrCode className="h-5 w-5 text-brand-700" aria-hidden="true" />
-                <span className="text-xs font-semibold text-brand-800">QRIS</span>
+                <span className="text-xs font-semibold text-brand-700">QRIS</span>
               </div>
-              <div className="flex cursor-not-allowed flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center opacity-60">
-                <Building2 className="h-5 w-5" aria-hidden="true" />
-                <span className="text-xs font-semibold">Virtual account</span>
+              <div className="flex min-w-0 cursor-not-allowed flex-col items-center gap-1.5 rounded-card border border-line bg-surface2 p-3 text-center opacity-60">
+                <Building2 className="h-5 w-5 text-ink-faint" aria-hidden="true" />
+                <span className="break-words text-xs font-semibold text-ink-muted">
+                  Virtual account
+                </span>
               </div>
-              <div className="flex cursor-not-allowed flex-col items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 p-3 text-center opacity-60">
-                <Smartphone className="h-5 w-5" aria-hidden="true" />
-                <span className="text-xs font-semibold">E-wallet</span>
+              <div className="flex min-w-0 cursor-not-allowed flex-col items-center gap-1.5 rounded-card border border-line bg-surface2 p-3 text-center opacity-60">
+                <Smartphone className="h-5 w-5 text-ink-faint" aria-hidden="true" />
+                <span className="break-words text-xs font-semibold text-ink-muted">
+                  E-wallet
+                </span>
               </div>
             </div>
           </div>
 
-          <div className="flex flex-col items-center rounded-2xl border border-slate-200 p-5">
+          <div className="flex flex-col items-center rounded-card border border-line bg-surface p-5">
             <QrSample />
-            <p className="mt-2 text-xs font-medium text-slate-500">
+            <p className="mt-2 text-center text-xs font-medium text-ink-faint">
               QR contoh, tidak bisa dipindai
             </p>
           </div>
 
-          <div className="flex items-start gap-2 text-xs leading-relaxed text-slate-500">
-            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
+          <div className="flex items-start gap-2 text-xs leading-relaxed text-ink-faint">
+            <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
             Prototipe: tombol di bawah tidak memproses uang. Gunakan untuk
             mendemokan status setelah pembayaran.
           </div>

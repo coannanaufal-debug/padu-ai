@@ -19,7 +19,6 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import {
-  Badge,
   Button,
   Callout,
   Chip,
@@ -283,15 +282,15 @@ export default function AssessmentPage() {
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-white">
+      <section className="border-b border-line bg-surface">
         <div className="container-page py-9 sm:py-11">
           <div className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
               <Eyebrow>Profil kelayakan</Eyebrow>
-              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Empat langkah, sekitar tiga menit.
               </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-slate-600">
+              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
                 Kami menyaring syarat dan preferensi, bukan menilai bakat atau
                 kepribadian. Data tersimpan di browser ini dan bisa dihapus
                 kapan saja.
@@ -304,7 +303,7 @@ export default function AssessmentPage() {
               </Button>
               <Link
                 href="/"
-                className="inline-flex h-9 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-slate-500 hover:bg-slate-100 hover:text-slate-800"
+                className="inline-flex h-10 items-center gap-1.5 rounded-xl px-3 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface2 hover:text-ink"
               >
                 <ArrowLeft className="h-4 w-4" aria-hidden="true" />
                 Beranda
@@ -315,8 +314,8 @@ export default function AssessmentPage() {
       </section>
 
       <section className="container-page py-10">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_320px]">
-          <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-soft sm:p-8">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_320px]">
+          <div className="stage animate-stage-in p-5 sm:p-8">
             <div className="hidden items-center gap-2 sm:flex">
               {steps.map((item, index) => {
                 const Icon = item.icon;
@@ -334,7 +333,7 @@ export default function AssessmentPage() {
                             "border-emerald-200 bg-emerald-50 text-emerald-700",
                           !active &&
                             !done &&
-                            "border-slate-200 bg-white text-slate-500",
+                            "border-line bg-surface text-ink-faint",
                         )}
                       >
                         {done ? <Check className="h-4 w-4" /> : <Icon className="h-4 w-4" />}
@@ -342,7 +341,7 @@ export default function AssessmentPage() {
                       <span
                         className={cn(
                           "text-xs font-semibold",
-                          active ? "text-slate-900" : "text-slate-500",
+                          active ? "text-ink" : "text-ink-faint",
                         )}
                       >
                         {item.label}
@@ -352,7 +351,7 @@ export default function AssessmentPage() {
                       <span
                         className={cn(
                           "h-px flex-1",
-                          index < step ? "bg-emerald-200" : "bg-slate-200",
+                          index < step ? "bg-emerald-200" : "bg-line",
                         )}
                       />
                     )}
@@ -362,7 +361,7 @@ export default function AssessmentPage() {
             </div>
 
             <div className="mt-4 sm:hidden">
-              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-slate-500">
+              <div className="mb-1.5 flex items-center justify-between text-xs font-semibold text-ink-faint">
                 <span>
                   Langkah {step + 1} dari {steps.length}
                 </span>
@@ -525,7 +524,7 @@ export default function AssessmentPage() {
                   />
 
                   <div>
-                    <p className="mb-2 text-sm font-semibold text-slate-800">
+                    <p className="mb-2 text-sm font-semibold text-ink">
                       Jenjang yang kamu cari
                     </p>
                     <div className="grid gap-2 sm:grid-cols-3">
@@ -538,21 +537,21 @@ export default function AssessmentPage() {
                             aria-pressed={selected}
                             onClick={() => update("targetLevel", option.value)}
                             className={cn(
-                              "rounded-xl border p-3.5 text-left transition-colors",
+                              "min-h-11 rounded-card border p-3.5 text-left transition-colors",
                               selected
                                 ? "border-brand-600 bg-brand-50 ring-1 ring-brand-600"
-                                : "border-slate-200 bg-white hover:border-slate-300",
+                                : "border-line bg-surface hover:border-ink/25",
                             )}
                           >
-                            <span className="flex items-center justify-between">
-                              <span className="text-sm font-bold text-slate-900">
+                            <span className="flex items-center justify-between gap-2">
+                              <span className="text-sm font-bold text-ink">
                                 {option.title}
                               </span>
                               {selected && (
-                                <CircleCheck className="h-4 w-4 text-brand-600" />
+                                <CircleCheck className="h-4 w-4 shrink-0 text-brand-600" />
                               )}
                             </span>
-                            <span className="mt-1 block text-xs leading-relaxed text-slate-500">
+                            <span className="mt-1 block text-xs leading-relaxed text-ink-faint">
                               {option.description}
                             </span>
                           </button>
@@ -562,10 +561,10 @@ export default function AssessmentPage() {
                   </div>
 
                   <div>
-                    <p className="mb-1 text-sm font-semibold text-slate-800">
+                    <p className="mb-1 text-sm font-semibold text-ink">
                       Negara tujuan
                     </p>
-                    <p className="mb-3 text-xs text-slate-500">
+                    <p className="mb-3 text-xs text-ink-faint">
                       Pilih beberapa, atau Fleksibel kalau belum menentukan.
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -580,17 +579,17 @@ export default function AssessmentPage() {
                       ))}
                     </div>
                     {errors.targetCountries && (
-                      <p className="mt-2 text-xs font-medium text-rose-600">
+                      <p className="mt-2 text-xs font-medium text-rose-700">
                         {errors.targetCountries}
                       </p>
                     )}
                   </div>
 
                   <div>
-                    <p className="mb-1 text-sm font-semibold text-slate-800">
+                    <p className="mb-1 text-sm font-semibold text-ink">
                       Bidang studi
                     </p>
-                    <p className="mb-3 text-xs text-slate-500">
+                    <p className="mb-3 text-xs text-ink-faint">
                       Pilih “Semua bidang” kalau kamu terbuka untuk apa saja.
                     </p>
                     <div className="flex flex-wrap gap-2">
@@ -605,7 +604,7 @@ export default function AssessmentPage() {
                       ))}
                     </div>
                     {errors.targetFields && (
-                      <p className="mt-2 text-xs font-medium text-rose-600">
+                      <p className="mt-2 text-xs font-medium text-rose-700">
                         {errors.targetFields}
                       </p>
                     )}
@@ -651,15 +650,15 @@ export default function AssessmentPage() {
                     </Field>
                   </div>
 
-                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 sm:p-5">
-                    <div className="flex items-center justify-between">
-                      <p className="text-sm font-bold text-slate-900">
+                  <div className="rounded-card border border-line bg-surface2 p-4 sm:p-5">
+                    <div className="flex items-center justify-between gap-3">
+                      <p className="text-sm font-bold text-ink">
                         Ringkasan profil
                       </p>
                       <button
                         type="button"
                         onClick={() => setStep(0)}
-                        className="text-xs font-semibold text-brand-700 hover:underline"
+                        className="-my-3 shrink-0 rounded-lg px-2 py-3 text-xs font-semibold text-brand-700 hover:bg-brand-50 hover:underline"
                       >
                         Ubah
                       </button>
@@ -706,21 +705,21 @@ export default function AssessmentPage() {
                     </dl>
                   </div>
 
-                  <label className="flex cursor-pointer items-start gap-3 rounded-2xl border border-slate-200 p-4">
+                  <label className="flex cursor-pointer items-start gap-3 rounded-card border border-line bg-surface p-4">
                     <input
                       type="checkbox"
                       checked={draft.consent}
                       onChange={(event) => update("consent", event.target.checked)}
-                      className="mt-0.5 h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                      className="mt-0.5 h-4 w-4 shrink-0 rounded border-line text-brand-600 focus:ring-brand-600"
                     />
-                    <span className="text-sm leading-relaxed text-slate-600">
+                    <span className="text-sm leading-relaxed text-ink-muted">
                       Saya setuju profil ini disimpan di browser untuk
                       menampilkan rekomendasi. Saya bisa menghapusnya kapan saja
                       dari halaman profil.
                     </span>
                   </label>
                   {errors.consent && (
-                    <p className="text-xs font-medium text-rose-600">
+                    <p className="text-xs font-medium text-rose-700">
                       {errors.consent}
                     </p>
                   )}
@@ -734,7 +733,7 @@ export default function AssessmentPage() {
               )}
             </div>
 
-            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-slate-100 pt-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="mt-8 flex flex-col-reverse gap-3 border-t border-line pt-5 sm:flex-row sm:items-center sm:justify-between">
               <div className="flex gap-2">
                 {step > 0 && (
                   <Button
@@ -750,7 +749,7 @@ export default function AssessmentPage() {
                 )}
               </div>
               <div className="flex items-center gap-3">
-                <span className="hidden text-xs text-slate-500 sm:block">
+                <span className="hidden text-xs text-ink-faint sm:block">
                   {ready ? "Draft tersimpan di browser" : "Memuat draft…"}
                 </span>
                 <Button onClick={goNext}>
@@ -762,7 +761,10 @@ export default function AssessmentPage() {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
+            <div
+              className="surface-card animate-fade-in p-5"
+              style={{ animationDelay: "90ms" }}
+            >
               <Eyebrow>Yang dinilai</Eyebrow>
               <ul className="mt-3 space-y-3">
                 {[
@@ -788,14 +790,14 @@ export default function AssessmentPage() {
                   },
                 ].map((item) => (
                   <li key={item.label} className="flex gap-2.5">
-                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-slate-50 text-slate-500 ring-1 ring-inset ring-slate-200">
+                    <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-surface2 text-brand-600 ring-1 ring-inset ring-line">
                       {item.icon}
                     </span>
-                    <div>
-                      <p className="text-xs font-bold text-slate-800">
+                    <div className="min-w-0">
+                      <p className="text-xs font-bold text-ink">
                         {item.label}
                       </p>
-                      <p className="text-xs leading-relaxed text-slate-500">
+                      <p className="text-xs leading-relaxed text-ink-faint">
                         {item.text}
                       </p>
                     </div>
@@ -804,21 +806,27 @@ export default function AssessmentPage() {
               </ul>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div
+              className="rounded-card border border-line bg-surface2 p-5 animate-fade-in"
+              style={{ animationDelay: "150ms" }}
+            >
               <div className="flex items-center gap-2">
-                <Lock className="h-4 w-4 text-slate-500" aria-hidden="true" />
-                <p className="text-sm font-bold text-slate-800">
+                <Lock className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+                <p className="text-sm font-bold text-ink">
                   Yang tidak kami tanya
                 </p>
               </div>
-              <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-slate-500">
+              <ul className="mt-2.5 space-y-1.5 text-xs leading-relaxed text-ink-faint">
                 <li>Tes kepribadian atau “minat bakat”.</li>
                 <li>Nomor KTP, NISN, atau nomor induk mahasiswa.</li>
                 <li>CV dan esai, sebelum kamu memilih review.</li>
               </ul>
             </div>
 
-            <div className="flex items-start gap-2.5 rounded-2xl border border-emerald-200 bg-emerald-50 p-4 text-xs leading-relaxed text-emerald-800">
+            <div
+              className="flex items-start gap-2.5 rounded-card border border-emerald-200 bg-emerald-50 p-4 text-xs leading-relaxed text-emerald-800 animate-fade-in"
+              style={{ animationDelay: "210ms" }}
+            >
               <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
               Prototipe: data profil tidak dikirim ke server. Hapus kapan saja
               dari halaman profil.
@@ -839,10 +847,10 @@ function StepHeading({
 }) {
   return (
     <div>
-      <h2 className="font-display text-xl font-bold tracking-tight text-slate-900">
+      <h2 className="font-display text-xl font-bold tracking-tight text-ink">
         {title}
       </h2>
-      <p className="mt-1 max-w-xl text-sm leading-relaxed text-slate-500">
+      <p className="mt-1 max-w-xl text-sm leading-relaxed text-ink-muted">
         {description}
       </p>
     </div>
@@ -852,10 +860,12 @@ function StepHeading({
 function SummaryRow({ label, value }: { label: string; value: string }) {
   return (
     <div className="flex gap-2">
-      <dt className="w-24 shrink-0 text-xs font-medium text-slate-500">
+      <dt className="w-24 shrink-0 text-xs font-medium text-ink-faint">
         {label}
       </dt>
-      <dd className="min-w-0 text-xs font-semibold text-slate-700">{value}</dd>
+      <dd className="min-w-0 break-words text-xs font-semibold text-ink">
+        {value}
+      </dd>
     </div>
   );
 }

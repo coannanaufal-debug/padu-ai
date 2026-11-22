@@ -187,14 +187,14 @@ export function OpportunityDetail({ id }: { id: string }) {
   if (!opportunity) {
     return (
       <section className="container-page py-20">
-        <div className="mx-auto max-w-lg text-center">
-          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
-            <FileText className="h-6 w-6" />
+        <div className="animate-stage-in mx-auto max-w-lg rounded-stage border border-line bg-surface px-6 py-14 text-center shadow-stage">
+          <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <FileText className="h-6 w-6" aria-hidden="true" />
           </span>
-          <h1 className="mt-4 font-display text-2xl font-bold text-slate-900">
+          <h1 className="mt-5 font-display text-2xl font-bold text-ink">
             Peluang tidak ditemukan
           </h1>
-          <p className="mt-2 text-sm leading-relaxed text-slate-500">
+          <p className="mt-2 text-sm leading-relaxed text-ink-muted">
             Data contoh ini mungkin sudah dihapus atau tautannya salah.
           </p>
           <ButtonLink href="/opportunities" className="mt-6">
@@ -216,13 +216,13 @@ export function OpportunityDetail({ id }: { id: string }) {
 
   return (
     <>
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-8 sm:py-10">
+      <section className="container-page pt-7 sm:pt-9">
+        <div className="animate-fade-in">
           <Link
             href="/opportunities"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-800"
+            className="-ml-3 inline-flex min-h-10 items-center gap-2 rounded-full px-3 text-xs font-semibold text-ink-muted transition-colors hover:bg-surface2 hover:text-ink"
           >
-            <ArrowLeft className="h-3.5 w-3.5" aria-hidden="true" />
+            <ArrowLeft className="h-4 w-4" aria-hidden="true" />
             Direktori peluang
           </Link>
 
@@ -243,29 +243,31 @@ export function OpportunityDetail({ id }: { id: string }) {
                 ))}
                 <Badge tone="amber">Data contoh</Badge>
               </div>
-              <h1 className="mt-3 max-w-3xl text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              <h1 className="mt-4 max-w-3xl text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 {opportunity.title}
               </h1>
-              <p className="mt-2 text-sm text-slate-500">
+              <p className="mt-2 text-sm text-ink-muted">
                 {opportunity.organizer} · {opportunity.country}
               </p>
-              <div className="mt-3 flex flex-wrap items-center gap-3">
+              <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
                 <VerifiedStamp date={opportunity.verifiedAt} />
-                <span className="text-slate-200">|</span>
+                <span className="text-line" aria-hidden="true">
+                  |
+                </span>
                 <a
                   href={opportunity.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
-                  className="inline-flex items-center gap-1 text-xs font-semibold text-brand-700 hover:underline"
+                  className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-brand-700 transition-colors hover:text-brand-600 hover:underline"
                 >
                   Sumber resmi
-                  <ExternalLink className="h-3 w-3" aria-hidden="true" />
+                  <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
             </div>
 
             {match && (
-              <div className="flex flex-wrap items-center gap-2 rounded-2xl border border-slate-200 bg-slate-50 p-3">
+              <div className="animate-pop-in flex flex-wrap items-center gap-2 rounded-card border border-line bg-surface p-4 shadow-soft">
                 <StatusBadge status={match.status} />
                 {match.label && <MatchBadge label={match.label} />}
               </div>
@@ -275,14 +277,14 @@ export function OpportunityDetail({ id }: { id: string }) {
       </section>
 
       <section className="container-page py-8 sm:py-10">
-        <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,1fr)_330px]">
+        <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_330px]">
           <div className="space-y-6">
             {match ? (
               <div
                 className={cn(
-                  "rounded-2xl border p-5 sm:p-6",
-                  match.status === "eligible" && "border-emerald-200 bg-emerald-50",
-                  match.status === "needs-action" && "border-amber-200 bg-amber-50",
+                  "animate-stage-in rounded-card border p-5 shadow-soft sm:p-7",
+                  match.status === "eligible" && "border-brand-200 bg-brand-50",
+                  match.status === "needs-action" && "border-warm-200 bg-warm-50",
                   match.status === "not-eligible" && "border-rose-200 bg-rose-50",
                 )}
               >
@@ -290,7 +292,7 @@ export function OpportunityDetail({ id }: { id: string }) {
                   <StatusBadge status={match.status} />
                   {match.label && <MatchBadge label={match.label} />}
                 </div>
-                <h2 className="mt-3 font-display text-lg font-bold text-slate-900">
+                <h2 className="mt-4 font-display text-lg font-bold text-ink sm:text-xl">
                   {match.status === "eligible" &&
                     "Syarat keras terpenuhi. Tinggal siapkan dokumen."}
                   {match.status === "needs-action" &&
@@ -299,20 +301,20 @@ export function OpportunityDetail({ id }: { id: string }) {
                     "Belum memenuhi syarat untuk periode ini."}
                 </h2>
 
-                <div className="mt-3 grid gap-4 sm:grid-cols-2">
+                <div className="mt-4 grid gap-5 sm:grid-cols-2">
                   {match.reasons.length > 0 && (
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">
                         Yang sudah cocok
                       </p>
-                      <ul className="mt-2 space-y-1.5">
+                      <ul className="mt-2.5 space-y-2">
                         {match.reasons.map((reason) => (
                           <li
                             key={reason}
-                            className="flex gap-2 text-xs leading-relaxed text-slate-700"
+                            className="flex gap-2 text-xs leading-relaxed text-ink-muted sm:text-sm"
                           >
                             <CheckCircle2
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0 text-emerald-600"
+                              className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
                               aria-hidden="true"
                             />
                             {reason}
@@ -323,17 +325,17 @@ export function OpportunityDetail({ id }: { id: string }) {
                   )}
                   {(match.gaps.length > 0 || match.blockers.length > 0) && (
                     <div>
-                      <p className="text-xs font-bold uppercase tracking-wide text-slate-500">
+                      <p className="text-xs font-bold uppercase tracking-wide text-ink-faint">
                         Yang perlu diselesaikan
                       </p>
-                      <ul className="mt-2 space-y-1.5">
+                      <ul className="mt-2.5 space-y-2">
                         {match.blockers.map((blocker) => (
                           <li
                             key={blocker}
-                            className="flex gap-2 text-xs leading-relaxed text-rose-700"
+                            className="flex gap-2 text-xs leading-relaxed text-rose-700 sm:text-sm"
                           >
                             <CircleX
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                              className="mt-0.5 h-4 w-4 shrink-0"
                               aria-hidden="true"
                             />
                             {blocker}
@@ -342,10 +344,10 @@ export function OpportunityDetail({ id }: { id: string }) {
                         {match.gaps.map((gap) => (
                           <li
                             key={gap}
-                            className="flex gap-2 text-xs leading-relaxed text-amber-800"
+                            className="flex gap-2 text-xs leading-relaxed text-warm-700 sm:text-sm"
                           >
                             <CircleAlert
-                              className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                              className="mt-0.5 h-4 w-4 shrink-0"
                               aria-hidden="true"
                             />
                             {gap}
@@ -357,34 +359,37 @@ export function OpportunityDetail({ id }: { id: string }) {
                 </div>
 
                 {match.cautions.length > 0 && (
-                  <p className="mt-4 flex gap-2 border-t border-slate-900/10 pt-3 text-xs leading-relaxed text-slate-600">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <p className="mt-5 flex gap-2 border-t border-ink/10 pt-4 text-xs leading-relaxed text-ink-muted">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     {match.cautions.join(" · ")}
                   </p>
                 )}
               </div>
             ) : (
-              <div className="rounded-2xl border border-brand-200 bg-brand-50 p-5 sm:p-6">
+              <div className="animate-stage-in rounded-card border border-brand-100 bg-brand-50 p-5 shadow-soft sm:p-7">
                 <div className="flex items-start gap-3">
-                  <Sparkles className="mt-0.5 h-5 w-5 shrink-0 text-brand-700" aria-hidden="true" />
+                  <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-brand-600 shadow-sm">
+                    <Sparkles className="h-5 w-5" aria-hidden="true" />
+                  </span>
                   <div>
-                    <h2 className="font-display text-lg font-bold text-brand-950">
+                    <h2 className="font-display text-lg font-bold text-ink">
                       Lihat status kelayakanmu untuk program ini.
                     </h2>
-                    <p className="mt-1 text-sm leading-relaxed text-brand-800">
+                    <p className="mt-2 text-sm leading-relaxed text-ink-muted">
                       Isi profil tiga menit untuk tahu apakah IPK, semester, dan
                       skor bahasamu memenuhi syarat. Atau pakai data contoh untuk
                       melihat tampilan hasilnya.
                     </p>
                     {hydrated && (
-                      <div className="mt-4 flex flex-wrap gap-2">
-                        <ButtonLink href="/assessment" size="sm">
+                      <div className="mt-5 flex flex-wrap gap-2">
+                        <ButtonLink href="/assessment" size="sm" className="min-h-10">
                           Isi profil
                           <ArrowRight className="h-4 w-4" aria-hidden="true" />
                         </ButtonLink>
                         <Button
                           variant="secondary"
                           size="sm"
+                          className="min-h-10"
                           onClick={() => setProfile(SAMPLE_PROFILE)}
                         >
                           Coba data contoh
@@ -396,24 +401,24 @@ export function OpportunityDetail({ id }: { id: string }) {
               </div>
             )}
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-7">
-              <h2 className="font-display text-xl font-bold tracking-tight text-slate-900">
+            <div className="animate-stage-in surface-card p-5 sm:p-7">
+              <h2 className="font-display text-xl font-bold tracking-tight text-ink">
                 Tentang program
               </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
+              <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
                 {opportunity.description}
               </p>
 
-              <div className="mt-5">
-                <h3 className="text-sm font-bold text-slate-800">Yang kamu dapat</h3>
-                <ul className="mt-2 grid gap-2 sm:grid-cols-2">
+              <div className="mt-6">
+                <h3 className="text-sm font-bold text-ink">Yang kamu dapat</h3>
+                <ul className="mt-3 grid gap-3 sm:grid-cols-2">
                   {opportunity.benefits.map((benefit) => (
                     <li
                       key={benefit}
-                      className="flex gap-2 text-sm leading-relaxed text-slate-600"
+                      className="flex gap-2.5 text-sm leading-relaxed text-ink-muted"
                     >
                       <CheckCircle2
-                        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                        className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
                         aria-hidden="true"
                       />
                       {benefit}
@@ -422,38 +427,38 @@ export function OpportunityDetail({ id }: { id: string }) {
                 </ul>
               </div>
 
-              <div className="mt-6">
-                <div className="flex items-center justify-between gap-3">
-                  <h3 className="text-sm font-bold text-slate-800">
+              <div className="mt-7">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h3 className="text-sm font-bold text-ink">
                     Syarat utama
                   </h3>
                   {!profile && (
-                    <span className="text-[11px] font-medium text-slate-500">
+                    <span className="text-xs font-medium text-ink-faint">
                       Status menyesuaikan profil
                     </span>
                   )}
                 </div>
-                <div className="mt-3 overflow-hidden rounded-xl border border-slate-200">
+                <div className="mt-4 overflow-hidden rounded-card border border-line">
                   {rows.map((row, index) => (
                     <div
                       key={row.label}
                       className={cn(
-                        "flex items-start gap-3 px-4 py-3",
-                        index !== rows.length - 1 && "border-b border-slate-100",
+                        "flex items-start gap-3 px-4 py-3.5",
+                        index !== rows.length - 1 && "border-b border-line",
                       )}
                     >
                       <RequirementIcon state={row.state} />
                       <div className="min-w-0 flex-1">
                         <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-                          <p className="text-sm font-semibold text-slate-800">
+                          <p className="text-sm font-semibold text-ink">
                             {row.label}
                           </p>
-                          <p className="text-xs font-bold text-slate-500">
+                          <p className="text-xs font-bold text-ink-muted">
                             {row.required}
                           </p>
                         </div>
                         {row.note && (
-                          <p className="mt-0.5 text-xs leading-relaxed text-slate-500">
+                          <p className="mt-1 text-xs leading-relaxed text-ink-faint">
                             {row.note}
                           </p>
                         )}
@@ -462,21 +467,21 @@ export function OpportunityDetail({ id }: { id: string }) {
                   ))}
                 </div>
                 {opportunity.requirements.note && (
-                  <p className="mt-2 flex gap-1.5 text-xs leading-relaxed text-slate-500">
-                    <Info className="mt-0.5 h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+                  <p className="mt-3 flex gap-2 text-xs leading-relaxed text-ink-faint">
+                    <Info className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                     {opportunity.requirements.note}
                   </p>
                 )}
               </div>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft sm:p-7">
+            <div className="animate-stage-in surface-card p-5 sm:p-7">
               <div className="flex flex-wrap items-start justify-between gap-3">
                 <div>
-                  <h2 className="font-display text-xl font-bold tracking-tight text-slate-900">
+                  <h2 className="font-display text-xl font-bold tracking-tight text-ink">
                     Dokumen yang perlu disiapkan
                   </h2>
-                  <p className="mt-1 text-xs text-slate-500">
+                  <p className="mt-1 text-xs text-ink-faint">
                     Checklist tersimpan di browser ini.
                   </p>
                 </div>
@@ -488,36 +493,36 @@ export function OpportunityDetail({ id }: { id: string }) {
               <Progress
                 value={readiness}
                 label="Kesiapan dokumen"
-                className="mt-4"
+                className="mt-5"
               />
 
-              <ul className="mt-4 divide-y divide-slate-100">
+              <ul className="mt-5 divide-y divide-line">
                 {opportunity.documents.map((document) => {
                   const isChecked = checked.includes(document);
                   return (
                     <li key={document}>
-                      <label className="flex cursor-pointer items-center gap-3 py-3">
+                      <label className="flex min-h-11 cursor-pointer items-center gap-3 py-3">
                         <input
                           type="checkbox"
                           checked={isChecked}
                           onChange={() =>
                             toggleDocument(opportunity.id, document)
                           }
-                          className="h-4 w-4 rounded border-slate-300 text-brand-600 focus:ring-brand-500"
+                          className="h-4 w-4 shrink-0 rounded border-line accent-brand-600 focus:ring-brand-600"
                         />
                         <span
                           className={cn(
-                            "text-sm",
+                            "text-sm leading-snug",
                             isChecked
-                              ? "text-slate-500 line-through"
-                              : "font-medium text-slate-700",
+                              ? "text-ink-faint line-through"
+                              : "font-medium text-ink",
                           )}
                         >
                           {document}
                         </span>
                         {isChecked && (
                           <CheckCircle2
-                            className="ml-auto h-4 w-4 text-emerald-600"
+                            className="ml-auto h-4 w-4 shrink-0 text-brand-600"
                             aria-hidden="true"
                           />
                         )}
@@ -528,7 +533,7 @@ export function OpportunityDetail({ id }: { id: string }) {
               </ul>
 
               {readiness === 100 && (
-                <Callout tone="success" title="Semua dokumen tercentang" className="mt-4">
+                <Callout tone="success" title="Semua dokumen tercentang" className="mt-5">
                   Sebelum kirim, pastikan format file dan penamaan sesuai
                   ketentuan program. Review dokumen bisa membantu mengecek
                   kelengkapan argumen dan struktur.
@@ -536,14 +541,16 @@ export function OpportunityDetail({ id }: { id: string }) {
               )}
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-slate-50 p-5">
+            <div className="animate-stage-in rounded-card border border-line bg-surface2 p-5 sm:p-7">
               <div className="flex items-start gap-3">
-                <ShieldCheck className="mt-0.5 h-5 w-5 shrink-0 text-emerald-600" aria-hidden="true" />
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-surface text-brand-600 shadow-sm">
+                  <ShieldCheck className="h-5 w-5" aria-hidden="true" />
+                </span>
                 <div className="min-w-0">
-                  <p className="text-sm font-bold text-slate-900">
+                  <p className="text-sm font-bold text-ink">
                     Sumber dan verifikasi
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-600">
+                  <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
                     Data terakhir dicek {formatDate(opportunity.verifiedAt)}.
                     Prototipe ini memakai data contoh, jadi selalu buka
                     pengumuman resmi sebelum mendaftar.
@@ -552,10 +559,10 @@ export function OpportunityDetail({ id }: { id: string }) {
                     href={opportunity.sourceUrl}
                     target="_blank"
                     rel="noreferrer"
-                    className="mt-2 inline-flex items-center gap-1 break-all text-xs font-semibold text-brand-700 hover:underline"
+                    className="mt-2.5 inline-flex min-h-10 items-center gap-1.5 break-all text-xs font-semibold text-brand-700 hover:underline"
                   >
                     {opportunity.sourceUrl}
-                    <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />
+                    <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
                   </a>
                 </div>
               </div>
@@ -563,18 +570,20 @@ export function OpportunityDetail({ id }: { id: string }) {
           </div>
 
           <aside className="space-y-4 lg:sticky lg:top-24">
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-              <div className="flex items-center gap-2 text-xs font-semibold uppercase tracking-wide text-slate-500">
-                <CalendarDays className="h-4 w-4" aria-hidden="true" />
+            <div className="animate-stage-in surface-card p-5">
+              <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wide text-ink-faint">
+                <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface2 text-ink-muted">
+                  <CalendarDays className="h-4 w-4" aria-hidden="true" />
+                </span>
                 Tenggat
               </div>
-              <p className="mt-2 font-display text-xl font-bold text-slate-900">
+              <p className="mt-3 font-display text-xl font-bold text-ink">
                 {formatDate(opportunity.deadline)}
               </p>
               <p className={cn("mt-1 text-sm font-semibold", deadlineTone(days))}>
                 {pluralDays(days)}
               </p>
-              <div className="mt-4 space-y-2">
+              <div className="mt-5 space-y-2">
                 <ButtonLink href={`/reviewer?opportunity=${opportunity.id}`} className="w-full">
                   Review dokumen
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -592,23 +601,23 @@ export function OpportunityDetail({ id }: { id: string }) {
                   {isSaved ? "Tersimpan" : "Simpan peluang"}
                 </Button>
               </div>
-              <p className="mt-3 text-center text-[11px] leading-relaxed text-slate-500">
+              <p className="mt-3 text-center text-xs leading-relaxed text-ink-faint">
                 Review Rp 39.000 · balasan maksimal 48 jam
               </p>
             </div>
 
-            <div className="rounded-2xl border border-slate-200 bg-white p-5 shadow-soft">
-              <h2 className="font-display text-sm font-bold text-slate-900">
+            <div className="animate-stage-in surface-card p-5">
+              <h2 className="font-display text-sm font-bold text-ink">
                 Ringkasan
               </h2>
-              <dl className="mt-3 space-y-2.5 text-xs">
+              <dl className="mt-4 space-y-3 text-xs">
                 <FactRow label="Jenis" value={opportunity.type} />
                 <FactRow label="Jenjang" value={opportunity.levels.join(", ")} />
                 <FactRow label="Pendanaan" value={opportunity.funding} />
                 <FactRow label="Negara" value={`${opportunity.flag} ${opportunity.country}`} />
                 <FactRow label="Penyelenggara" value={opportunity.organizer} />
               </dl>
-              <div className="mt-4 flex flex-wrap gap-1.5 border-t border-slate-100 pt-3">
+              <div className="mt-5 flex flex-wrap gap-1.5 border-t border-line pt-4">
                 {opportunity.tags.map((tag) => (
                   <Badge key={tag} tone="slate">
                     {tag}
@@ -617,32 +626,38 @@ export function OpportunityDetail({ id }: { id: string }) {
               </div>
             </div>
 
-            <div className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-xs leading-relaxed text-amber-800">
+            <div className="animate-stage-in rounded-card border border-warm-100 bg-warm-50 p-4 text-xs leading-relaxed text-warm-700">
               {DATA_NOTICE}
             </div>
           </aside>
         </div>
 
         {related.length > 0 && (
-          <div className="mt-12">
-            <div className="flex items-end justify-between gap-3">
+          <div className="mt-14">
+            <div className="flex flex-wrap items-end justify-between gap-3">
               <div>
                 <Eyebrow>Peluang lain</Eyebrow>
-                <h2 className="mt-1 font-display text-2xl font-bold tracking-tight text-slate-900">
+                <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-ink">
                   Yang mungkin juga relevan
                 </h2>
               </div>
-              <ButtonLink href="/opportunities" variant="secondary" size="sm">
+              <ButtonLink href="/opportunities" variant="secondary" size="sm" className="min-h-10">
                 Semua peluang
               </ButtonLink>
             </div>
-            <div className="mt-5 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
-              {related.map((item) => (
-                <OpportunityCard
+            <div className="mt-6 grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+              {related.map((item, index) => (
+                <div
                   key={item.id}
-                  opportunity={item}
-                  match={profile ? evaluateOpportunity(profile, item) : null}
-                />
+                  className="animate-stage-in"
+                  style={{ animationDelay: `${Math.min(index, 3) * 45}ms` }}
+                >
+                  <OpportunityCard
+                    opportunity={item}
+                    match={profile ? evaluateOpportunity(profile, item) : null}
+                    className="h-full"
+                  />
+                </div>
               ))}
             </div>
           </div>
@@ -656,7 +671,7 @@ function RequirementIcon({ state }: { state: RequirementState }) {
   if (state === "pass") {
     return (
       <CheckCircle2
-        className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+        className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
         aria-label="Memenuhi"
       />
     );
@@ -664,7 +679,7 @@ function RequirementIcon({ state }: { state: RequirementState }) {
   if (state === "action") {
     return (
       <AlertTriangle
-        className="mt-0.5 h-4 w-4 shrink-0 text-amber-500"
+        className="mt-0.5 h-4 w-4 shrink-0 text-warm-700"
         aria-label="Perlu dilengkapi"
       />
     );
@@ -672,19 +687,19 @@ function RequirementIcon({ state }: { state: RequirementState }) {
   if (state === "fail") {
     return (
       <CircleX
-        className="mt-0.5 h-4 w-4 shrink-0 text-rose-500"
+        className="mt-0.5 h-4 w-4 shrink-0 text-rose-600"
         aria-label="Belum memenuhi"
       />
     );
   }
-  return <Circle className="mt-0.5 h-4 w-4 shrink-0 text-slate-300" aria-label="Belum dinilai" />;
+  return <Circle className="mt-0.5 h-4 w-4 shrink-0 text-ink-faint" aria-label="Belum dinilai" />;
 }
 
 function FactRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex gap-2">
-      <dt className="w-24 shrink-0 text-slate-500">{label}</dt>
-      <dd className="min-w-0 font-semibold text-slate-700">{value}</dd>
+    <div className="flex gap-3">
+      <dt className="w-24 shrink-0 text-ink-faint">{label}</dt>
+      <dd className="min-w-0 font-semibold text-ink">{value}</dd>
     </div>
   );
 }

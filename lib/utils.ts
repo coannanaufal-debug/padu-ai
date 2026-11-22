@@ -74,9 +74,9 @@ export function pluralDays(days: number) {
 }
 
 export function deadlineTone(days: number) {
-  if (days <= 21) return "text-rose-600";
-  if (days <= 60) return "text-amber-700";
-  return "text-slate-500";
+  if (days <= 21) return "text-rose-700";
+  if (days <= 60) return "text-warm-700";
+  return "text-ink-faint";
 }
 
 export function uid(prefix = "id") {

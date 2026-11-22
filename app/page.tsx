@@ -1,3 +1,6 @@
+"use client";
+
+import { useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowRight,
@@ -5,7 +8,8 @@ import {
   Check,
   CheckCircle2,
   ChevronDown,
-  CircleAlert,
+  ChevronLeft,
+  ChevronRight,
   FileCheck2,
   FileText,
   ListChecks,
@@ -14,7 +18,6 @@ import {
   ShieldCheck,
   Sparkles,
   Upload,
-  X,
 } from "lucide-react";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { SampleReview } from "@/components/sample-review";
@@ -22,8 +25,12 @@ import {
   Badge,
   ButtonLink,
   Callout,
+  Card,
   Eyebrow,
+  IconButton,
   MatchBadge,
+  SectionHeading,
+  Stage,
   StatusBadge,
 } from "@/components/ui";
 import {
@@ -109,25 +116,39 @@ const faqs = [
 ];
 
 export default function LandingPage() {
+  const carouselRef = useRef<HTMLDivElement>(null);
+  const [active, setActive] = useState(0);
+
+  function goTo(index: number) {
+    const next = (index + sampleMatches.length) % sampleMatches.length;
+    setActive(next);
+    const node = carouselRef.current?.children[next] as HTMLElement | undefined;
+    node?.scrollIntoView({
+      behavior: "smooth",
+      block: "nearest",
+      inline: "start",
+    });
+  }
+
   return (
     <>
-      <section className="relative overflow-hidden border-b border-slate-200 bg-white">
+      <section className="relative overflow-hidden border-b border-line">
         <div className="hero-glow absolute inset-0" aria-hidden="true" />
-        <div className="dot-grid absolute inset-0 opacity-60" aria-hidden="true" />
-        <div className="container-page relative py-16 sm:py-20 lg:py-24">
-          <div className="grid items-center gap-12 lg:grid-cols-[1.05fr_0.95fr]">
-            <div className="animate-fade-up">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white/80 px-3 py-1.5 text-xs font-semibold text-slate-600 shadow-sm backdrop-blur">
-                <span className="h-1.5 w-1.5 rounded-full bg-amber-500" />
+        <div className="dot-grid absolute inset-0 opacity-70" aria-hidden="true" />
+        <div className="container-page relative py-12 sm:py-16 lg:py-20">
+          <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
+            <div className="min-w-0 animate-stage-in">
+              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs font-semibold text-ink-muted shadow-sm backdrop-blur">
+                <span className="h-1.5 w-1.5 rounded-full bg-warm-500" />
                 Prototipe frontend · data contoh
-              </div>
+              </span>
 
-              <h1 className="mt-5 max-w-xl text-balance font-display text-4xl font-extrabold leading-[1.08] tracking-tight text-slate-950 sm:text-5xl lg:text-[3.4rem]">
+              <h1 className="mt-6 max-w-xl text-balance font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.4rem]">
                 Peluang mana yang{" "}
                 <span className="relative whitespace-nowrap text-brand-600">
-                  layak kamu kejar
+                  layak kamu kejar?
                   <svg
-                    className="absolute -bottom-2 left-0 w-full text-accent-400"
+                    className="absolute -bottom-2 left-0 w-full text-accent-300"
                     viewBox="0 0 300 12"
                     fill="none"
                     aria-hidden="true"
@@ -140,63 +161,70 @@ export default function LandingPage() {
                     />
                   </svg>
                 </span>
-                ?
               </h1>
 
-              <p className="mt-7 max-w-lg text-base leading-relaxed text-slate-600 sm:text-lg">
+              <p className="mt-8 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
                 Isi profil kelayakan dalam tiga menit. Padu.ai menyaring syarat
                 resmi, menjelaskan alasan kecocokan, dan menunjukkan dokumen
                 yang masih kurang.
               </p>
 
               <div className="mt-8 flex flex-col gap-3 sm:flex-row">
-                <ButtonLink href="/assessment" size="lg">
+                <ButtonLink href="/assessment" size="lg" className="rounded-full">
                   Cek kelayakan saya
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </ButtonLink>
-                <ButtonLink href="#contoh" variant="secondary" size="lg">
+                <ButtonLink
+                  href="#contoh"
+                  variant="secondary"
+                  size="lg"
+                  className="rounded-full"
+                >
                   Lihat contoh hasil
                 </ButtonLink>
               </div>
 
-              <div className="mt-7 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-slate-500">
+              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-faint">
                 <span className="inline-flex items-center gap-1.5">
-                  <Check className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  <Check className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
                   Gratis untuk mulai
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <Lock className="h-3.5 w-3.5 text-slate-500" aria-hidden="true" />
+                  <Lock className="h-3.5 w-3.5" aria-hidden="true" />
                   Tanpa kartu kredit
                 </span>
                 <span className="inline-flex items-center gap-1.5">
-                  <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+                  <ShieldCheck className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
                   Data bisa dihapus
                 </span>
               </div>
             </div>
 
-            <div className="relative animate-fade-up lg:pl-4">
-              <div className="rounded-3xl border border-slate-200 bg-white p-4 shadow-lift sm:p-5">
-                <div className="flex items-center justify-between border-b border-slate-100 pb-3">
+            <div
+              className="relative min-w-0 animate-stage-in lg:pl-4"
+              style={{ animationDelay: "90ms" }}
+            >
+              <Stage className="p-4 sm:p-6">
+                <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
                   <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-slate-500">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
                       Profil kelayakan
                     </p>
-                    <p className="mt-0.5 font-display text-sm font-bold text-slate-900">
+                    <p className="mt-1 font-display text-sm font-bold text-ink">
                       Nadia · S1, semester 5
                     </p>
                   </div>
                   <Badge tone="emerald">Siap</Badge>
                 </div>
 
-                <div className="grid grid-cols-2 gap-2 border-b border-slate-100 py-3 text-xs sm:grid-cols-4">
+                <div className="grid grid-cols-2 gap-3 border-b border-line py-4 sm:grid-cols-4">
                   <PreviewFact label="IPK" value="3.42" />
                   <PreviewFact label="Bahasa" value="IELTS 6.5" />
                   <PreviewFact label="Target" value="S1" />
                   <PreviewFact label="Dana" value="Penuh" />
                 </div>
 
-                <div className="mt-3 space-y-2">
+                <div className="mt-4 space-y-2">
                   <MiniMatch
                     title="GKS 2027"
                     flag="🇰🇷"
@@ -222,18 +250,19 @@ export default function LandingPage() {
                     deadline="2027-01-15"
                   />
                 </div>
-              </div>
+              </Stage>
 
-              <div className="absolute -bottom-5 -left-3 hidden rounded-2xl border border-slate-200 bg-white p-3 shadow-lift sm:block">
+              <div
+                className="absolute -bottom-5 -left-2 hidden animate-pop-in rounded-2xl border border-line bg-surface p-3 shadow-float sm:block"
+                style={{ animationDelay: "350ms" }}
+              >
                 <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-50 text-emerald-600">
+                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600">
                     <ShieldCheck className="h-4 w-4" aria-hidden="true" />
                   </span>
                   <div>
-                    <p className="text-xs font-bold text-slate-900">
-                      Sumber terverifikasi
-                    </p>
-                    <p className="text-[10px] text-slate-500">
+                    <p className="text-xs font-bold text-ink">Sumber terverifikasi</p>
+                    <p className="text-[10px] text-ink-faint">
                       Diperbarui 12 Nov 2026
                     </p>
                   </div>
@@ -244,8 +273,8 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section className="border-b border-slate-200 bg-slate-50/70">
-        <div className="container-page grid gap-4 py-5 sm:grid-cols-3">
+      <section className="container-page -mt-1 py-6 sm:py-8">
+        <Stage className="grid gap-5 p-5 sm:grid-cols-3 sm:divide-x sm:divide-line sm:p-6">
           <TrustItem
             icon={<ShieldCheck className="h-4 w-4" aria-hidden="true" />}
             title="Syarat resmi, bukan tebakan"
@@ -261,24 +290,16 @@ export default function LandingPage() {
             title="Review dengan rubric program"
             text="Bukan komentar generik. Rubric mengikuti yang dinilai penyelenggara."
           />
-        </div>
+        </Stage>
       </section>
 
-      <section className="container-page py-16 sm:py-20">
-        <div className="max-w-2xl">
-          <Eyebrow>Masalahnya</Eyebrow>
-          <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-            Bukan kekurangan informasi. Kekurangan cara menyaring dan
-            menyelesaikan.
-          </h2>
-          <p className="mt-4 text-base leading-relaxed text-slate-600">
-            Mahasiswa bisa menemukan puluhan tautan beasiswa dalam satu malam.
-            Yang tidak selesai: menilai mana yang benar-benar terbuka, membaca
-            semua syarat, dan menyiapkan dokumen sebelum tenggat.
-          </p>
-        </div>
-
-        <div className="mt-10 grid gap-4 md:grid-cols-3">
+      <section className="container-page py-12 sm:py-20">
+        <SectionHeading
+          eyebrow="Masalahnya"
+          title="Bukan kekurangan informasi. Kekurangan cara menyaring dan menyelesaikan."
+          description="Mahasiswa bisa menemukan puluhan tautan beasiswa dalam satu malam. Yang tidak selesai: menilai mana yang benar-benar terbuka, membaca semua syarat, dan menyiapkan dokumen sebelum tenggat."
+        />
+        <div className="mt-8 grid gap-4 md:grid-cols-3">
           <ProblemCard
             icon={<Search className="h-5 w-5" aria-hidden="true" />}
             title="Informasi tersebar dan cepat basi"
@@ -297,21 +318,13 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="cara-kerja" className="border-y border-slate-200 bg-white">
-        <div className="container-page py-16 sm:py-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <Eyebrow>Cara kerja</Eyebrow>
-              <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                Tiga langkah, satu alur yang bisa diselesaikan.
-              </h2>
-            </div>
-            <p className="max-w-sm text-sm leading-relaxed text-slate-500">
-              Mulai dari profil, bukan dari daftar tautan. Setiap langkah
-              menghasilkan keputusan yang bisa dipakai.
-            </p>
-          </div>
-
+      <section id="cara-kerja" className="border-y border-line bg-surface">
+        <div className="container-page py-12 sm:py-20">
+          <SectionHeading
+            eyebrow="Cara kerja"
+            title="Tiga langkah, satu alur yang bisa diselesaikan."
+            description="Mulai dari profil, bukan dari daftar tautan. Setiap langkah menghasilkan keputusan yang bisa dipakai."
+          />
           <div className="mt-10 grid gap-4 lg:grid-cols-3">
             <StepCard
               step="Langkah 1"
@@ -320,7 +333,7 @@ export default function LandingPage() {
               text="Empat layar: akademik, bahasa, preferensi, dan target. Tersimpan otomatis, bisa diubah kapan saja."
               footer="± 3 menit"
             >
-              <div className="space-y-2 rounded-xl bg-slate-50 p-3 text-xs">
+              <div className="space-y-2 rounded-xl bg-surface2 p-3 text-xs">
                 {[
                   ["Jenjang", "S1 · Semester 5"],
                   ["Akademik", "Teknik Informatika · IPK 3.42"],
@@ -328,10 +341,8 @@ export default function LandingPage() {
                   ["Target", "Jepang, Korea, multi-negara"],
                 ].map(([label, value]) => (
                   <div key={label} className="flex justify-between gap-3">
-                    <span className="text-slate-500">{label}</span>
-                    <span className="text-right font-semibold text-slate-700">
-                      {value}
-                    </span>
+                    <span className="text-ink-faint">{label}</span>
+                    <span className="text-right font-semibold text-ink">{value}</span>
                   </div>
                 ))}
               </div>
@@ -351,25 +362,17 @@ export default function LandingPage() {
                   </span>
                   <StatusBadge status="eligible" />
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-amber-200 bg-amber-50 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-warm-200 bg-warm-50 px-3 py-2.5">
                   <div>
-                    <p className="text-xs font-semibold text-amber-900">
-                      IISMA 2027
-                    </p>
-                    <p className="text-[10px] text-amber-700">
-                      Butuh nominasi kampus
-                    </p>
+                    <p className="text-xs font-semibold text-warm-900">IISMA 2027</p>
+                    <p className="text-[10px] text-warm-700">Butuh nominasi kampus</p>
                   </div>
                   <MatchBadge label="Kuat" />
                 </div>
-                <div className="flex items-center justify-between rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5">
+                <div className="flex items-center justify-between gap-2 rounded-xl border border-line bg-surface2 px-3 py-2.5">
                   <div>
-                    <p className="text-xs font-semibold text-slate-700">
-                      LPDP 2027
-                    </p>
-                    <p className="text-[10px] text-slate-500">
-                      Butuh ijazah S1
-                    </p>
+                    <p className="text-xs font-semibold text-ink">LPDP 2027</p>
+                    <p className="text-[10px] text-ink-faint">Butuh ijazah S1</p>
                   </div>
                   <StatusBadge status="not-eligible" />
                 </div>
@@ -394,24 +397,22 @@ export default function LandingPage() {
                     <span
                       className={
                         done
-                          ? "flex h-4 w-4 items-center justify-center rounded-full bg-emerald-600 text-white"
-                          : "h-4 w-4 rounded-full border border-slate-300 bg-white"
+                          ? "flex h-4 w-4 items-center justify-center rounded-full bg-brand-600 text-white"
+                          : "h-4 w-4 rounded-full border border-line bg-white"
                       }
                     >
                       {done ? <Check className="h-2.5 w-2.5" /> : null}
                     </span>
                     <span
                       className={
-                        done
-                          ? "text-slate-500 line-through"
-                          : "font-medium text-slate-700"
+                        done ? "text-ink-faint line-through" : "font-medium text-ink"
                       }
                     >
                       {label}
                     </span>
                   </div>
                 ))}
-                <div className="mt-2 rounded-lg bg-slate-50 px-3 py-2 text-[11px] font-medium text-slate-500">
+                <div className="mt-2 rounded-lg bg-surface2 px-3 py-2 text-[11px] font-medium text-ink-faint">
                   Kesiapan dokumen: 2 dari 4
                 </div>
               </div>
@@ -420,51 +421,73 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <section id="contoh" className="border-b border-slate-200 bg-slate-50">
-        <div className="container-page py-16 sm:py-20">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
-            <div className="max-w-2xl">
-              <Eyebrow>Contoh hasil</Eyebrow>
-              <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-                Tiga peluang, tiga alasan yang berbeda.
-              </h2>
-              <p className="mt-3 text-sm leading-relaxed text-slate-600">
-                Contoh untuk profil Nadia: S1 semester 5, IPK 3.42, IELTS 6.5,
-                target Jepang, Korea, dan multi-negara.
-              </p>
+      <section id="contoh" className="container-page py-12 sm:py-20">
+        <SectionHeading
+          eyebrow="Contoh hasil"
+          title="Tiga peluang, tiga alasan yang berbeda."
+          description="Contoh untuk profil Nadia: S1 semester 5, IPK 3.42, IELTS 6.5, target Jepang, Korea, dan multi-negara."
+          action={
+            <div className="flex items-center gap-2">
+              <IconButton
+                label="Contoh sebelumnya"
+                onClick={() => goTo(active - 1)}
+              >
+                <ChevronLeft className="h-4 w-4" />
+              </IconButton>
+              <IconButton label="Contoh berikutnya" onClick={() => goTo(active + 1)}>
+                <ChevronRight className="h-4 w-4" />
+              </IconButton>
             </div>
-            <ButtonLink href="/opportunities" variant="secondary" size="sm">
-              Lihat semua peluang
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </ButtonLink>
-          </div>
+          }
+        />
 
-          <div className="mt-8 grid gap-4 lg:grid-cols-3">
-            {sampleMatches.map(({ opportunity, match }) => (
-              <OpportunityCard
+        <div className="mt-8 flex items-center justify-between gap-4">
+          <div className="flex gap-1.5" aria-hidden="true">
+            {sampleMatches.map(({ opportunity }, index) => (
+              <span
                 key={opportunity.id}
-                opportunity={opportunity}
-                match={match}
-                showReasons
+                className={`h-1 rounded-full transition-all duration-300 ${
+                  index === active ? "w-8 bg-ink" : "w-3 bg-line"
+                }`}
               />
             ))}
           </div>
-
-          <Callout tone="warning" className="mt-6">
-            {DATA_NOTICE}
-          </Callout>
+          <Link
+            href="/opportunities"
+            className="text-xs font-semibold text-brand-700 hover:text-brand-800"
+          >
+            Lihat semua peluang →
+          </Link>
         </div>
+
+        <div
+          ref={carouselRef}
+          className="no-scrollbar mt-4 flex snap-x snap-mandatory gap-4 overflow-x-auto pb-3"
+        >
+          {sampleMatches.map(({ opportunity, match }) => (
+            <div
+              key={opportunity.id}
+              className="w-[86%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]"
+            >
+              <OpportunityCard opportunity={opportunity} match={match} showReasons />
+            </div>
+          ))}
+        </div>
+
+        <Callout tone="warning" className="mt-4">
+          {DATA_NOTICE}
+        </Callout>
       </section>
 
-      <section className="border-b border-slate-200 bg-white">
-        <div className="container-page py-16 sm:py-20">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
+      <section className="border-y border-line bg-surface">
+        <div className="container-page py-12 sm:py-20">
+          <Stage className="grid items-center gap-8 p-5 sm:p-8 lg:grid-cols-2 lg:gap-12">
             <div>
               <Eyebrow>Review dokumen</Eyebrow>
-              <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
+              <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Umpan balik yang menyebut bagian mana dan rubric apa.
               </h2>
-              <p className="mt-4 max-w-lg text-base leading-relaxed text-slate-600">
+              <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted">
                 Reviewer menilai dengan rubric program, bukan kesan umum. Kamu
                 mendapat skor per komponen, catatan prioritas, dan contoh
                 perbaikan kalimat.
@@ -477,9 +500,9 @@ export default function LandingPage() {
                   "Contoh perbaikan, bukan hanya kritik",
                   "File dihapus maksimal 30 hari setelah review",
                 ].map((item) => (
-                  <li key={item} className="flex gap-2.5 text-sm text-slate-700">
+                  <li key={item} className="flex gap-2.5 text-sm text-ink">
                     <CheckCircle2
-                      className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600"
+                      className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
                       aria-hidden="true"
                     />
                     {item}
@@ -488,34 +511,35 @@ export default function LandingPage() {
               </ul>
 
               <div className="mt-8 flex flex-wrap items-center gap-3">
-                <ButtonLink href="/reviewer">
+                <ButtonLink href="/reviewer" className="rounded-full">
                   Review dokumen saya
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
                 </ButtonLink>
-                <span className="text-sm font-semibold text-slate-500">
+                <span className="text-sm font-semibold text-ink-faint">
                   Rp 39.000 per dokumen
                 </span>
               </div>
             </div>
-
             <SampleReview compact />
-          </div>
+          </Stage>
         </div>
       </section>
 
-      <section className="container-page py-16 sm:py-20">
-        <div className="max-w-2xl">
-          <Eyebrow>Perbandingan</Eyebrow>
-          <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-slate-950 sm:text-4xl">
-            Kenapa bukan direktori biasa atau chat AI generik.
-          </h2>
-        </div>
-
-        <div className="mt-8 overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-soft">
-          <div className="overflow-x-auto">
+      <section className="container-page py-12 sm:py-20">
+        <SectionHeading
+          eyebrow="Perbandingan"
+          title="Kenapa bukan direktori biasa atau chat AI generik."
+        />
+        <Stage className="mt-8 overflow-hidden">
+          <div
+            className="overflow-x-auto [contain:paint]"
+            role="region"
+            aria-label="Tabel perbandingan"
+            tabIndex={0}
+          >
             <table className="w-full min-w-[640px] text-left text-sm">
               <thead>
-                <tr className="border-b border-slate-200 bg-slate-50 text-xs uppercase tracking-wide text-slate-500">
+                <tr className="border-b border-line bg-surface2 text-xs uppercase tracking-wide text-ink-faint">
                   <th className="px-5 py-3.5 font-semibold">Yang penting</th>
                   <th className="px-5 py-3.5 text-center font-semibold">
                     Direktori beasiswa
@@ -530,10 +554,8 @@ export default function LandingPage() {
               </thead>
               <tbody>
                 {comparisonRows.map((row) => (
-                  <tr key={row.label} className="border-b border-slate-100 last:border-0">
-                    <td className="px-5 py-3.5 font-medium text-slate-700">
-                      {row.label}
-                    </td>
+                  <tr key={row.label} className="border-b border-line last:border-0">
+                    <td className="px-5 py-3.5 font-medium text-ink">{row.label}</td>
                     <ComparisonCell value={row.directory} />
                     <ComparisonCell value={row.chat} />
                     <ComparisonCell value={row.padu} highlight />
@@ -542,49 +564,56 @@ export default function LandingPage() {
               </tbody>
             </table>
           </div>
-        </div>
+        </Stage>
       </section>
 
-      <section className="border-y border-slate-200 bg-white">
-        <div className="container-page py-16 sm:py-20">
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="rounded-3xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
-              <Badge tone="slate">Gratis</Badge>
-              <h2 className="mt-4 font-display text-2xl font-bold text-slate-900">
-                Mulai dari profil kelayakan
-              </h2>
-              <p className="mt-2 text-sm leading-relaxed text-slate-600">
-                Untuk tahu peluang mana yang layak dikejar dan apa yang masih
-                kurang.
-              </p>
-              <ul className="mt-5 space-y-2.5 text-sm text-slate-700">
-                {[
-                  "Profil kelayakan 4 langkah",
-                  "Rekomendasi dengan alasan",
-                  "Direktori dan checklist dokumen",
-                  "Tautan sumber dan tanggal verifikasi",
-                ].map((item) => (
-                  <li key={item} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-emerald-600" aria-hidden="true" />
-                    {item}
-                  </li>
-                ))}
-              </ul>
-              <ButtonLink href="/assessment" variant="secondary" className="mt-6 w-full">
-                Cek kelayakan
-              </ButtonLink>
-            </div>
+      <section className="container-page py-4 sm:py-8">
+        <Stage className="grid gap-4 overflow-hidden p-5 sm:p-8 lg:grid-cols-2">
+          <Card className="border-line bg-surface2 p-6 sm:p-7">
+            <Badge tone="slate">Gratis</Badge>
+            <h2 className="mt-4 font-display text-2xl font-bold text-ink">
+              Mulai dari profil kelayakan
+            </h2>
+            <p className="mt-2 text-sm leading-relaxed text-ink-muted">
+              Untuk tahu peluang mana yang layak dikejar dan apa yang masih
+              kurang.
+            </p>
+            <ul className="mt-5 space-y-2.5 text-sm text-ink">
+              {[
+                "Profil kelayakan 4 langkah",
+                "Rekomendasi dengan alasan",
+                "Direktori dan checklist dokumen",
+                "Tautan sumber dan tanggal verifikasi",
+              ].map((item) => (
+                <li key={item} className="flex gap-2">
+                  <Check
+                    className="mt-0.5 h-4 w-4 shrink-0 text-brand-600"
+                    aria-hidden="true"
+                  />
+                  {item}
+                </li>
+              ))}
+            </ul>
+            <ButtonLink
+              href="/assessment"
+              variant="secondary"
+              className="mt-6 w-full rounded-full"
+            >
+              Cek kelayakan
+            </ButtonLink>
+          </Card>
 
-            <div className="relative overflow-hidden rounded-3xl border border-brand-200 bg-brand-600 p-6 text-white shadow-lift sm:p-8">
-              <div
-                className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-white/10"
-                aria-hidden="true"
-              />
+          <div className="relative overflow-hidden rounded-card bg-ink p-6 text-white shadow-lift sm:p-7">
+            <div
+              className="absolute -right-16 -top-16 h-48 w-48 rounded-full bg-brand-500/20"
+              aria-hidden="true"
+            />
+            <div className="relative">
               <Badge tone="amber">Paling relevan</Badge>
               <h2 className="mt-4 font-display text-2xl font-bold">
                 Review dokumen
               </h2>
-              <p className="mt-2 text-sm leading-relaxed text-brand-50">
+              <p className="mt-2 text-sm leading-relaxed text-brand-100">
                 Satu dokumen, satu reviewer, rubric program, balasan maksimal 48
                 jam.
               </p>
@@ -592,9 +621,9 @@ export default function LandingPage() {
                 <span className="font-display text-4xl font-extrabold">
                   Rp 39.000
                 </span>
-                <span className="pb-1 text-sm text-brand-50">/ dokumen</span>
+                <span className="pb-1 text-sm text-brand-100">/ dokumen</span>
               </div>
-              <ul className="mt-4 space-y-2.5 text-sm text-brand-50">
+              <ul className="mt-4 space-y-2.5 text-sm text-brand-100">
                 {[
                   "Skor per komponen rubric",
                   "Lima catatan prioritas",
@@ -602,55 +631,62 @@ export default function LandingPage() {
                   "Bisa tambah review ke-2 dan ke-3",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
-                    <Check className="mt-0.5 h-4 w-4 shrink-0 text-accent-300" aria-hidden="true" />
+                    <Check
+                      className="mt-0.5 h-4 w-4 shrink-0 text-accent-300"
+                      aria-hidden="true"
+                    />
                     {item}
                   </li>
                 ))}
               </ul>
-              <ButtonLink href="/pricing" variant="accent" className="mt-6 w-full">
+              <ButtonLink
+                href="/pricing"
+                variant="accent"
+                className="mt-6 w-full rounded-full"
+              >
                 Lihat paket review
               </ButtonLink>
             </div>
           </div>
-        </div>
+        </Stage>
       </section>
 
-      <section className="container-page py-16 sm:py-20">
-        <div className="grid gap-10 lg:grid-cols-[0.8fr_1.2fr]">
+      <section className="container-page py-12 sm:py-20">
+        <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-14">
           <div>
             <Eyebrow>Pertanyaan</Eyebrow>
-            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-slate-950">
+            <h2 className="mt-3 font-display text-3xl font-extrabold tracking-tight text-ink">
               Hal yang biasanya ditanya lebih dulu.
             </h2>
-            <p className="mt-3 text-sm leading-relaxed text-slate-500">
+            <p className="mt-3 text-sm leading-relaxed text-ink-faint">
               Kalau ada yang belum terjawab, bagian ini yang pertama kami
               perbarui.
             </p>
           </div>
 
-          <div className="divide-y divide-slate-200 rounded-2xl border border-slate-200 bg-white px-5 shadow-soft">
+          <Stage className="divide-y divide-line px-5">
             {faqs.map((faq) => (
               <details key={faq.question} className="group py-4">
-                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-slate-800 [&::-webkit-details-marker]:hidden">
+                <summary className="flex cursor-pointer list-none items-center justify-between gap-4 text-sm font-semibold text-ink [&::-webkit-details-marker]:hidden">
                   {faq.question}
-                  <ChevronDown className="h-4 w-4 shrink-0 text-slate-500 transition-transform group-open:rotate-180" />
+                  <ChevronDown className="h-4 w-4 shrink-0 text-ink-faint transition-transform group-open:rotate-180" />
                 </summary>
-                <p className="mt-2.5 text-sm leading-relaxed text-slate-600">
+                <p className="mt-2.5 text-sm leading-relaxed text-ink-muted">
                   {faq.answer}
                 </p>
               </details>
             ))}
-          </div>
+          </Stage>
         </div>
       </section>
 
-      <section className="container-page pb-4">
-        <div className="relative overflow-hidden rounded-3xl bg-slate-950 px-6 py-12 text-center shadow-lift sm:px-12 sm:py-16">
+      <section className="container-page pb-6 sm:pb-10">
+        <div className="relative overflow-hidden rounded-stage bg-ink px-6 py-14 text-center shadow-stage sm:px-12 sm:py-20">
           <div
-            className="absolute inset-0 opacity-40"
+            className="absolute inset-0 opacity-50"
             style={{
               background:
-                "radial-gradient(ellipse 50% 70% at 50% 0%, rgba(37,99,235,0.5), transparent), radial-gradient(ellipse 30% 50% at 85% 100%, rgba(245,158,11,0.25), transparent)",
+                "radial-gradient(ellipse 50% 70% at 50% 0%, rgba(11,127,112,0.55), transparent), radial-gradient(ellipse 30% 50% at 85% 100%, rgba(240,90,34,0.28), transparent)",
             }}
             aria-hidden="true"
           />
@@ -661,12 +697,12 @@ export default function LandingPage() {
             <h2 className="mx-auto mt-3 max-w-2xl text-balance font-display text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
               Mulai dari profil, bukan dari daftar seratus tautan.
             </h2>
-            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-slate-300">
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-brand-100">
               Tiga menit untuk tahu peluang mana yang layak dikejar, dan apa
               yang masih perlu disiapkan.
             </p>
             <div className="mt-7 flex flex-col justify-center gap-3 sm:flex-row">
-              <ButtonLink href="/assessment" variant="accent" size="lg">
+              <ButtonLink href="/assessment" variant="accent" size="lg" className="rounded-full">
                 Cek kelayakan saya
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </ButtonLink>
@@ -674,7 +710,7 @@ export default function LandingPage() {
                 href="/opportunities"
                 variant="secondary"
                 size="lg"
-                className="border-white/20 bg-white/10 text-white hover:border-white/30 hover:bg-white/15"
+                className="rounded-full border-white/20 bg-white/10 text-white hover:border-white/30 hover:bg-white/15"
               >
                 Lihat direktori
               </ButtonLink>
@@ -689,10 +725,10 @@ export default function LandingPage() {
 function PreviewFact({ label, value }: { label: string; value: string }) {
   return (
     <div>
-      <p className="text-[10px] font-semibold uppercase tracking-wide text-slate-500">
+      <p className="text-[10px] font-semibold uppercase tracking-wide text-ink-faint">
         {label}
       </p>
-      <p className="mt-0.5 text-xs font-bold text-slate-800">{value}</p>
+      <p className="mt-0.5 text-xs font-bold text-ink">{value}</p>
     </div>
   );
 }
@@ -719,21 +755,21 @@ function MiniMatch({
     ),
   );
   return (
-    <div className="flex items-center gap-3 rounded-xl border border-slate-200 p-3">
+    <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
       <span className="text-xl" aria-hidden="true">
         {flag}
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex flex-wrap items-center gap-1.5">
-          <p className="truncate text-xs font-bold text-slate-900">{title}</p>
+          <p className="truncate text-xs font-bold text-ink">{title}</p>
           <MatchBadge label={label} />
         </div>
-        <p className="mt-0.5 truncate text-[11px] text-slate-500">{note}</p>
+        <p className="mt-0.5 truncate text-[11px] text-ink-faint">{note}</p>
       </div>
       <div className="shrink-0 text-right">
         <StatusBadge status={status} className="px-2 py-0.5 text-[10px]" />
-        <p className="mt-1 text-[10px] font-medium text-slate-500">
-          {pluralDays(days)}
+        <p className="mt-1 text-[10px] font-medium text-ink-faint">
+          {formatShortDate(deadline)} · {pluralDays(days)}
         </p>
       </div>
     </div>
@@ -750,13 +786,13 @@ function TrustItem({
   text: string;
 }) {
   return (
-    <div className="flex gap-3">
-      <span className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-white text-brand-600 ring-1 ring-inset ring-slate-200">
+    <div className="flex gap-3 sm:px-2">
+      <span className="mt-0.5 flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-brand-50 text-brand-600 ring-1 ring-inset ring-brand-100">
         {icon}
       </span>
       <div>
-        <p className="text-sm font-bold text-slate-800">{title}</p>
-        <p className="mt-0.5 text-xs leading-relaxed text-slate-500">{text}</p>
+        <p className="text-sm font-bold text-ink">{title}</p>
+        <p className="mt-0.5 text-xs leading-relaxed text-ink-muted">{text}</p>
       </div>
     </div>
   );
@@ -772,15 +808,13 @@ function ProblemCard({
   text: string;
 }) {
   return (
-    <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">
+    <Card className="p-6">
       <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
         {icon}
       </span>
-      <h3 className="mt-5 font-display text-lg font-bold text-slate-900">
-        {title}
-      </h3>
-      <p className="mt-2 text-sm leading-relaxed text-slate-600">{text}</p>
-    </div>
+      <h3 className="mt-5 font-display text-lg font-bold text-ink">{title}</h3>
+      <p className="mt-2 text-sm leading-relaxed text-ink-muted">{text}</p>
+    </Card>
   );
 }
 
@@ -800,24 +834,22 @@ function StepCard({
   children: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col rounded-2xl border border-slate-200 bg-white p-6 shadow-soft">
-      <div className="flex items-center justify-between">
+    <Card className="flex flex-col p-6">
+      <div className="flex items-center justify-between gap-3">
         <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
           {icon}
         </span>
-        <span className="text-xs font-bold uppercase tracking-[0.12em] text-slate-500">
+        <span className="text-xs font-bold uppercase tracking-[0.12em] text-ink-faint">
           {step}
         </span>
       </div>
-      <h3 className="mt-4 font-display text-lg font-bold text-slate-900">
-        {title}
-      </h3>
-      <p className="mt-1.5 text-sm leading-relaxed text-slate-600">{text}</p>
-      <div className="mt-4 flex-1">{children}</div>
-      <p className="mt-4 border-t border-slate-100 pt-3 text-xs font-semibold text-slate-500">
+      <h3 className="mt-5 font-display text-lg font-bold text-ink">{title}</h3>
+      <p className="mt-2 flex-1 text-sm leading-relaxed text-ink-muted">{text}</p>
+      <div className="mt-5">{children}</div>
+      <p className="mt-4 border-t border-line pt-3 text-xs font-semibold text-brand-700">
         {footer}
       </p>
-    </div>
+    </Card>
   );
 }
 
@@ -825,24 +857,30 @@ function ComparisonCell({
   value,
   highlight = false,
 }: {
-  value: boolean | string;
+  value: string | boolean;
   highlight?: boolean;
 }) {
   return (
-    <td className={highlight ? "bg-brand-50/60 px-5 py-3.5" : "px-5 py-3.5"}>
-      <div className="flex justify-center">
-        {value === true ? (
-          <span className="inline-flex items-center gap-1 text-xs font-semibold text-emerald-700">
-            <CheckCircle2 className="h-4 w-4" aria-hidden="true" /> Ya
+    <td
+      className={`px-5 py-3.5 text-center ${
+        highlight ? "bg-brand-50/60 font-semibold text-brand-700" : "text-ink-muted"
+      }`}
+    >
+      {value === true ? (
+        <>
+          <CheckCircle2 className="mx-auto h-4 w-4 text-brand-600" aria-hidden="true" />
+          <span className="sr-only">Ya</span>
+        </>
+      ) : value === false ? (
+        <>
+          <span aria-hidden="true" className="text-ink-faint">
+            —
           </span>
-        ) : value === false ? (
-          <span className="inline-flex items-center gap-1 text-xs font-medium text-slate-500">
-            <X className="h-4 w-4" aria-hidden="true" /> Tidak
-          </span>
-        ) : (
-          <span className="text-xs font-medium text-amber-700">{value}</span>
-        )}
-      </div>
+          <span className="sr-only">Tidak</span>
+        </>
+      ) : (
+        value
+      )}
     </td>
   );
 }

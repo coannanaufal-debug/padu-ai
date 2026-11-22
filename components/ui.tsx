@@ -16,19 +16,18 @@ type Variant = "primary" | "secondary" | "ghost" | "outline" | "dark" | "accent"
 type Size = "sm" | "md" | "lg";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-colors disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 focus-visible:ring-offset-2";
+  "inline-flex items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 disabled:pointer-events-none disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2";
 
 const variants: Record<Variant, string> = {
-  primary:
-    "bg-brand-600 text-white shadow-sm hover:bg-brand-700 active:bg-brand-800",
+  primary: "bg-ink text-white shadow-sm hover:bg-ink/90 active:bg-ink",
   secondary:
-    "border border-slate-200 bg-white text-slate-800 shadow-sm hover:border-slate-300 hover:bg-slate-50",
-  ghost: "text-slate-600 hover:bg-slate-100 hover:text-slate-900",
+    "border border-line bg-white text-ink shadow-sm hover:border-ink/25 hover:bg-surface2",
+  ghost: "text-ink-muted hover:bg-surface2 hover:text-ink",
   outline:
     "border border-brand-200 bg-brand-50 text-brand-700 hover:border-brand-300 hover:bg-brand-100",
-  dark: "bg-slate-900 text-white shadow-sm hover:bg-slate-800",
+  dark: "bg-ink text-white shadow-sm hover:bg-ink/90",
   accent:
-    "bg-accent-500 text-slate-950 shadow-sm hover:bg-accent-400 active:bg-accent-600",
+    "bg-warm-600 text-white shadow-sm hover:bg-warm-500 active:bg-warm-700",
 };
 
 const sizes: Record<Size, string> = {
@@ -54,12 +53,7 @@ export function Button({
   variant?: Variant;
   size?: Size;
 }) {
-  return (
-    <button
-      className={buttonClass(variant, size, className)}
-      {...props}
-    />
-  );
+  return <button className={buttonClass(variant, size, className)} {...props} />;
 }
 
 export function ButtonLink({
@@ -97,9 +91,9 @@ type Tone = "brand" | "emerald" | "amber" | "rose" | "slate" | "sky";
 const badgeTones: Record<Tone, string> = {
   brand: "bg-brand-50 text-brand-700 ring-brand-200",
   emerald: "bg-emerald-50 text-emerald-700 ring-emerald-200",
-  amber: "bg-amber-50 text-amber-700 ring-amber-200",
+  amber: "bg-warm-50 text-warm-700 ring-warm-200",
   rose: "bg-rose-50 text-rose-700 ring-rose-200",
-  slate: "bg-slate-100 text-slate-600 ring-slate-200",
+  slate: "bg-surface2 text-ink-muted ring-line",
   sky: "bg-sky-50 text-sky-700 ring-sky-200",
 };
 
@@ -155,6 +149,35 @@ export function StatusBadge({
   );
 }
 
+export function StatusDot({ status }: { status: EligibilityStatus }) {
+  return (
+    <span
+      className={cn(
+        "inline-block h-2 w-2 shrink-0 rounded-full",
+        status === "eligible"
+          ? "bg-emerald-500"
+          : status === "needs-action"
+            ? "bg-warm-500"
+            : "bg-rose-500",
+      )}
+      title={
+        status === "eligible"
+          ? "Layak"
+          : status === "needs-action"
+            ? "Perlu dilengkapi"
+            : "Belum layak"
+      }
+      aria-label={
+        status === "eligible"
+          ? "Layak"
+          : status === "needs-action"
+            ? "Perlu dilengkapi"
+            : "Belum layak"
+      }
+    />
+  );
+}
+
 export function MatchBadge({
   label,
   className,
@@ -182,11 +205,11 @@ export function VerifiedStamp({
   return (
     <span
       className={cn(
-        "inline-flex items-center gap-1.5 text-xs font-medium text-slate-500",
+        "inline-flex items-center gap-1.5 text-xs font-medium text-ink-faint",
         className,
       )}
     >
-      <ShieldCheck className="h-3.5 w-3.5 text-emerald-600" aria-hidden="true" />
+      <ShieldCheck className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
       Diverifikasi {formatShortDate(date)}
     </span>
   );
@@ -209,16 +232,13 @@ export function Field({
 }) {
   return (
     <div className={cn("space-y-1.5", className)}>
-      <label
-        htmlFor={htmlFor}
-        className="block text-sm font-semibold text-slate-800"
-      >
+      <label htmlFor={htmlFor} className="block text-sm font-semibold text-ink">
         {label}
       </label>
       {children}
-      {hint && !error && <p className="text-xs text-slate-500">{hint}</p>}
+      {hint && !error && <p className="text-xs text-ink-faint">{hint}</p>}
       {error && (
-        <p className="flex items-center gap-1.5 text-xs font-medium text-rose-600">
+        <p className="flex items-center gap-1.5 text-xs font-medium text-rose-700">
           <AlertTriangle className="h-3.5 w-3.5" aria-hidden="true" />
           {error}
         </p>
@@ -228,7 +248,7 @@ export function Field({
 }
 
 const fieldClass =
-  "h-11 w-full rounded-xl border border-slate-200 bg-white px-3.5 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-500 hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100";
+  "h-11 w-full rounded-xl border border-line bg-white px-3.5 text-sm text-ink shadow-sm transition-colors placeholder:text-ink-faint hover:border-ink/20 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100";
 
 export function Input({
   className,
@@ -256,7 +276,7 @@ export function Textarea({
   return (
     <textarea
       className={cn(
-        "min-h-24 w-full rounded-xl border border-slate-200 bg-white px-3.5 py-3 text-sm text-slate-900 shadow-sm transition-colors placeholder:text-slate-500 hover:border-slate-300 focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-100",
+        "min-h-24 w-full rounded-xl border border-line bg-white px-3.5 py-3 text-sm text-ink shadow-sm transition-colors placeholder:text-ink-faint hover:border-ink/20 focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-100",
         className,
       )}
       {...props}
@@ -281,10 +301,10 @@ export function Chip({
       aria-pressed={selected}
       onClick={onClick}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-colors",
+        "inline-flex items-center gap-1.5 rounded-full border px-3.5 py-2 text-sm font-medium transition-all",
         selected
-          ? "border-brand-600 bg-brand-600 text-white"
-          : "border-slate-200 bg-white text-slate-600 hover:border-slate-300 hover:text-slate-900",
+          ? "border-ink bg-ink text-white shadow-sm"
+          : "border-line bg-white text-ink-muted hover:border-ink/25 hover:text-ink",
         className,
       )}
     >
@@ -306,13 +326,13 @@ export function Progress({
   return (
     <div className={cn("space-y-2", className)}>
       {label && (
-        <div className="flex items-center justify-between text-xs font-medium text-slate-500">
+        <div className="flex items-center justify-between text-xs font-medium text-ink-muted">
           <span>{label}</span>
           <span>{Math.round(value)}%</span>
         </div>
       )}
       <div
-        className="h-2 w-full overflow-hidden rounded-full bg-slate-200"
+        className="h-2 w-full overflow-hidden rounded-full bg-line"
         role="progressbar"
         aria-valuenow={Math.round(value)}
         aria-valuemin={0}
@@ -324,6 +344,153 @@ export function Progress({
           style={{ width: `${Math.min(100, Math.max(0, value))}%` }}
         />
       </div>
+    </div>
+  );
+}
+
+export function Stage({
+  children,
+  className,
+}: {
+  children: React.ReactNode;
+  className?: string;
+}) {
+  return <div className={cn("stage", className)}>{children}</div>;
+}
+
+export function Card({
+  children,
+  className,
+  interactive = false,
+}: {
+  children: React.ReactNode;
+  className?: string;
+  interactive?: boolean;
+}) {
+  return (
+    <div
+      className={cn(
+        "surface-card",
+        interactive && "card-hover",
+        className,
+      )}
+    >
+      {children}
+    </div>
+  );
+}
+
+export function IconButton({
+  label,
+  onClick,
+  children,
+  className,
+  type = "button",
+}: {
+  label: string;
+  onClick?: () => void;
+  children: React.ReactNode;
+  className?: string;
+  type?: "button" | "submit";
+}) {
+  return (
+    <button
+      type={type}
+      onClick={onClick}
+      aria-label={label}
+      className={cn("icon-button", className)}
+    >
+      {children}
+    </button>
+  );
+}
+
+export function Skeleton({ className }: { className?: string }) {
+  return <div className={cn("skeleton rounded-xl", className)} aria-hidden="true" />;
+}
+
+export function Stepper({
+  steps,
+  current,
+}: {
+  steps: string[];
+  current: number;
+}) {
+  return (
+    <ol className="flex w-full items-center gap-2" aria-label="Progres pengisian">
+      {steps.map((step, index) => {
+        const number = index + 1;
+        const done = number < current;
+        const active = number === current;
+        return (
+          <li key={step} className="flex min-w-0 flex-1 items-center gap-2 last:flex-none">
+            <span
+              className={cn(
+                "flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all",
+                done && "bg-brand-600 text-white",
+                active && "bg-ink text-white shadow-sm",
+                !done && !active && "bg-surface2 text-ink-faint ring-1 ring-inset ring-line",
+              )}
+              aria-current={active ? "step" : undefined}
+            >
+              {done ? <Check className="h-3.5 w-3.5" aria-hidden="true" /> : number}
+            </span>
+            <span
+              className={cn(
+                "hidden truncate text-xs font-semibold sm:block",
+                active ? "text-ink" : "text-ink-faint",
+              )}
+            >
+              {step}
+            </span>
+            {index < steps.length - 1 && (
+              <span
+                className={cn(
+                  "h-px flex-1 transition-colors",
+                  done ? "bg-brand-600" : "bg-line",
+                )}
+                aria-hidden="true"
+              />
+            )}
+          </li>
+        );
+      })}
+    </ol>
+  );
+}
+
+export function SectionHeading({
+  eyebrow,
+  title,
+  description,
+  action,
+  className,
+}: {
+  eyebrow: string;
+  title: string;
+  description?: string;
+  action?: React.ReactNode;
+  className?: string;
+}) {
+  return (
+    <div
+      className={cn(
+        "flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between",
+        className,
+      )}
+    >
+      <div className="max-w-2xl">
+        <Eyebrow>{eyebrow}</Eyebrow>
+        <h2 className="mt-3 text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+          {title}
+        </h2>
+        {description && (
+          <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
+            {description}
+          </p>
+        )}
+      </div>
+      {action && <div className="shrink-0">{action}</div>}
     </div>
   );
 }
@@ -359,7 +526,7 @@ export function Modal({
 
   return (
     <div
-      className="fixed inset-0 z-50 flex items-end justify-center bg-slate-950/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-ink/50 p-0 backdrop-blur-sm sm:items-center sm:p-6"
       role="presentation"
       onMouseDown={(event) => {
         if (event.target === event.currentTarget) onClose();
@@ -370,7 +537,7 @@ export function Modal({
         aria-modal="true"
         aria-labelledby="modal-title"
         className={cn(
-          "max-h-[92vh] w-full overflow-y-auto rounded-t-3xl bg-white p-6 shadow-lift sm:rounded-3xl",
+          "max-h-[92vh] w-full overflow-y-auto rounded-t-stage border border-line bg-surface p-6 shadow-float sm:rounded-stage",
           size === "sm" && "sm:max-w-md",
           size === "md" && "sm:max-w-lg",
           size === "lg" && "sm:max-w-2xl",
@@ -379,18 +546,13 @@ export function Modal({
         <div className="mb-5 flex items-start justify-between gap-4">
           <h2
             id="modal-title"
-            className="font-display text-xl font-bold tracking-tight text-slate-900"
+            className="font-display text-xl font-bold tracking-tight text-ink"
           >
             {title}
           </h2>
-          <button
-            type="button"
-            onClick={onClose}
-            className="rounded-lg p-1.5 text-slate-500 transition-colors hover:bg-slate-100 hover:text-slate-700"
-            aria-label="Tutup"
-          >
+          <IconButton label="Tutup" onClick={onClose}>
             <X className="h-5 w-5" />
-          </button>
+          </IconButton>
         </div>
         {children}
       </div>
@@ -410,16 +572,16 @@ export function Callout({
   className?: string;
 }) {
   const styles = {
-    brand: "border-brand-200 bg-brand-50 text-brand-900",
-    warning: "border-amber-200 bg-amber-50 text-amber-900",
-    success: "border-emerald-200 bg-emerald-50 text-emerald-900",
-    slate: "border-slate-200 bg-slate-50 text-slate-700",
+    brand: "border-brand-100 bg-brand-50 text-brand-900",
+    warning: "border-warm-100 bg-warm-50 text-warm-900",
+    success: "border-emerald-100 bg-emerald-50 text-emerald-900",
+    slate: "border-line bg-surface2 text-ink",
   };
   const Icon = tone === "warning" ? AlertTriangle : tone === "success" ? Check : Info;
   return (
     <div
       className={cn(
-        "flex gap-3 rounded-2xl border p-4 text-sm",
+        "flex gap-3 rounded-card border p-4 text-sm",
         styles[tone],
         className,
       )}
@@ -445,12 +607,12 @@ export function EmptyState({
   action?: React.ReactNode;
 }) {
   return (
-    <div className="flex flex-col items-center justify-center rounded-3xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
-      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-100 text-slate-500">
+    <div className="flex flex-col items-center justify-center rounded-stage border border-dashed border-line bg-white px-6 py-14 text-center">
+      <div className="mb-4 flex h-12 w-12 items-center justify-center rounded-2xl bg-surface2 text-brand-600">
         {icon}
       </div>
-      <h3 className="font-display text-lg font-bold text-slate-900">{title}</h3>
-      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-slate-500">
+      <h2 className="font-display text-lg font-bold text-ink">{title}</h2>
+      <p className="mt-1.5 max-w-md text-sm leading-relaxed text-ink-muted">
         {description}
       </p>
       {action && <div className="mt-5">{action}</div>}
@@ -468,7 +630,7 @@ export function Eyebrow({
   return (
     <p
       className={cn(
-        "text-xs font-bold uppercase tracking-[0.16em] text-brand-600",
+        "text-xs font-bold uppercase tracking-[0.16em] text-brand-700",
         className,
       )}
     >

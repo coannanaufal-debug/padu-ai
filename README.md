@@ -60,6 +60,10 @@ Alamat situs: `https://<username>.github.io/<nama-repo>/`. Workflow menghitung b
 | `/pricing` | Perbandingan paket gratis, review tunggal, dan paket 3 review |
 | `/profile` | Profil tersimpan, ekspor data, hapus data |
 
+## Arah visual
+
+Antarmuka memakai kanvas abu-abu muda, "stage" putih melayang, tipografi charcoal, aksen teal untuk aksi dan oranye untuk tenggat. Komponen dan motion dirancang agar tetap ringan di layar 360 px, dengan fokus keyboard dan kontras yang memenuhi WCAG AA.
+
 ## Batasan prototipe
 
 - Tidak ada backend, autentikasi, atau pembayaran nyata.
