@@ -2,6 +2,8 @@
 
 import { useRef, useState } from "react";
 import Link from "next/link";
+import { useGSAP } from "@gsap/react";
+import gsap from "gsap";
 import {
   ArrowRight,
   CalendarCheck2,
@@ -19,6 +21,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
+import { Hero3DClient } from "@/components/hero-3d-client";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { SampleReview } from "@/components/sample-review";
 import {
@@ -41,6 +44,8 @@ import {
 import { evaluateOpportunity } from "@/lib/matching";
 import type { EligibilityStatus, MatchLabel } from "@/lib/types";
 import { formatShortDate, pluralDays } from "@/lib/utils";
+
+gsap.registerPlugin(useGSAP);
 
 const sampleIds = ["gks-2027", "iisma-2027", "stipendium-hungaricum-2027"];
 
@@ -116,8 +121,25 @@ const faqs = [
 ];
 
 export default function LandingPage() {
+  const rootRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+
+  useGSAP(() => {
+    const mm = gsap.matchMedia();
+    mm.add("(prefers-reduced-motion: no-preference)", () => {
+      const tl = gsap.timeline({ defaults: { ease: "power3.out" } });
+      tl.from(".hero-badge", { y: 12, opacity: 0, duration: 0.45 })
+        .from(".hero-title", { y: 22, opacity: 0, duration: 0.7 }, "-=0.2")
+        .from(".hero-copy", { y: 16, opacity: 0, duration: 0.6 }, "-=0.35")
+        .from(
+          ".hero-stage",
+          { y: 26, opacity: 0, scale: 0.98, duration: 0.8 },
+          "-=0.55",
+        );
+    });
+    return () => mm.revert();
+  }, { scope: rootRef });
 
   function goTo(index: number) {
     const next = (index + sampleMatches.length) % sampleMatches.length;
@@ -131,19 +153,19 @@ export default function LandingPage() {
   }
 
   return (
-    <>
+    <div ref={rootRef}>
       <section className="relative overflow-hidden border-b border-line">
         <div className="hero-glow absolute inset-0" aria-hidden="true" />
         <div className="dot-grid absolute inset-0 opacity-70" aria-hidden="true" />
         <div className="container-page relative py-12 sm:py-16 lg:py-20">
           <div className="grid grid-cols-[minmax(0,1fr)] items-center gap-10 lg:grid-cols-[1.05fr_0.95fr] lg:gap-14">
-            <div className="min-w-0 animate-stage-in">
-              <span className="inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs font-semibold text-ink-muted shadow-sm backdrop-blur">
+            <div className="min-w-0">
+              <span className="hero-badge inline-flex items-center gap-2 rounded-full border border-line bg-surface/80 px-3.5 py-1.5 text-xs font-semibold text-ink-muted shadow-sm backdrop-blur">
                 <span className="h-1.5 w-1.5 rounded-full bg-warm-500" />
                 Prototipe frontend · data contoh
               </span>
 
-              <h1 className="mt-6 max-w-xl text-balance font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.4rem]">
+              <h1 className="hero-title mt-6 max-w-xl text-balance font-display text-[2rem] font-extrabold leading-[1.08] tracking-[-0.03em] text-ink sm:text-5xl lg:text-[3.4rem]">
                 Peluang mana yang{" "}
                 <span className="relative whitespace-nowrap text-brand-600">
                   layak kamu kejar?
@@ -163,13 +185,13 @@ export default function LandingPage() {
                 </span>
               </h1>
 
-              <p className="mt-8 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
+              <p className="hero-copy mt-8 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
                 Isi profil kelayakan dalam tiga menit. Padu.ai menyaring syarat
                 resmi, menjelaskan alasan kecocokan, dan menunjukkan dokumen
                 yang masih kurang.
               </p>
 
-              <div className="mt-8 flex flex-col gap-3 sm:flex-row">
+              <div className="hero-cta animate-stage-in mt-8 flex flex-col gap-3 sm:flex-row" style={{ animationDelay: "220ms" }}>
                 <ButtonLink href="/assessment" size="lg" className="rounded-full">
                   Cek kelayakan saya
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
@@ -184,7 +206,7 @@ export default function LandingPage() {
                 </ButtonLink>
               </div>
 
-              <div className="mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-faint">
+              <div className="hero-trust animate-stage-in mt-8 flex flex-wrap gap-x-5 gap-y-2 text-xs font-medium text-ink-faint" style={{ animationDelay: "320ms" }}>
                 <span className="inline-flex items-center gap-1.5">
                   <Check className="h-3.5 w-3.5 text-brand-600" aria-hidden="true" />
                   Gratis untuk mulai
@@ -200,74 +222,84 @@ export default function LandingPage() {
               </div>
             </div>
 
-            <div
-              className="relative min-w-0 animate-stage-in lg:pl-4"
-              style={{ animationDelay: "90ms" }}
-            >
-              <Stage className="p-4 sm:p-6">
-                <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
-                  <div>
-                    <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
-                      Profil kelayakan
-                    </p>
-                    <p className="mt-1 font-display text-sm font-bold text-ink">
-                      Nadia · S1, semester 5
-                    </p>
+            <div className="hero-stage relative min-w-0 lg:pl-4">
+              <Hero3DClient
+                poster={
+                  <div className="relative">
+                    <Stage className="p-4 sm:p-6">
+                      <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
+                        <div>
+                          <p className="text-xs font-semibold uppercase tracking-wide text-ink-faint">
+                            Profil kelayakan
+                          </p>
+                          <p className="mt-1 font-display text-sm font-bold text-ink">
+                            Nadia · S1, semester 5
+                          </p>
+                        </div>
+                        <Badge tone="emerald">Siap</Badge>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-3 border-b border-line py-4 sm:grid-cols-4">
+                        <PreviewFact label="IPK" value="3.42" />
+                        <PreviewFact label="Bahasa" value="IELTS 6.5" />
+                        <PreviewFact label="Target" value="S1" />
+                        <PreviewFact label="Dana" value="Penuh" />
+                      </div>
+
+                      <div className="mt-4 space-y-2">
+                        <MiniMatch
+                          title="GKS 2027"
+                          flag="🇰🇷"
+                          status="eligible"
+                          label="Kuat"
+                          note="Negara dan bahasa sesuai"
+                          deadline="2027-03-15"
+                        />
+                        <MiniMatch
+                          title="IISMA 2027"
+                          flag="🌏"
+                          status="needs-action"
+                          label="Kuat"
+                          note="Butuh nominasi kampus"
+                          deadline="2027-01-15"
+                        />
+                        <MiniMatch
+                          title="Stipendium Hungaricum"
+                          flag="🇭🇺"
+                          status="eligible"
+                          label="Cukup"
+                          note="Bidang cocok, negara di luar preferensi"
+                          deadline="2027-01-15"
+                        />
+                      </div>
+                    </Stage>
+
+                    <div
+                      className="absolute -bottom-5 -left-2 hidden animate-pop-in rounded-2xl border border-line bg-surface p-3 shadow-float sm:block"
+                      style={{ animationDelay: "350ms" }}
+                    >
+                      <div className="flex items-center gap-2">
+                        <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+                          <ShieldCheck className="h-4 w-4" aria-hidden="true" />
+                        </span>
+                        <div>
+                          <p className="text-xs font-bold text-ink">
+                            Sumber terverifikasi
+                          </p>
+                          <p className="text-[10px] text-ink-faint">
+                            Diperbarui 12 Nov 2026
+                          </p>
+                        </div>
+                      </div>
+                    </div>
                   </div>
-                  <Badge tone="emerald">Siap</Badge>
-                </div>
-
-                <div className="grid grid-cols-2 gap-3 border-b border-line py-4 sm:grid-cols-4">
-                  <PreviewFact label="IPK" value="3.42" />
-                  <PreviewFact label="Bahasa" value="IELTS 6.5" />
-                  <PreviewFact label="Target" value="S1" />
-                  <PreviewFact label="Dana" value="Penuh" />
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <MiniMatch
-                    title="GKS 2027"
-                    flag="🇰🇷"
-                    status="eligible"
-                    label="Kuat"
-                    note="Negara dan bahasa sesuai"
-                    deadline="2027-03-15"
-                  />
-                  <MiniMatch
-                    title="IISMA 2027"
-                    flag="🌏"
-                    status="needs-action"
-                    label="Kuat"
-                    note="Butuh nominasi kampus"
-                    deadline="2027-01-15"
-                  />
-                  <MiniMatch
-                    title="Stipendium Hungaricum"
-                    flag="🇭🇺"
-                    status="eligible"
-                    label="Cukup"
-                    note="Bidang cocok, negara di luar preferensi"
-                    deadline="2027-01-15"
-                  />
-                </div>
-              </Stage>
-
-              <div
-                className="absolute -bottom-5 -left-2 hidden animate-pop-in rounded-2xl border border-line bg-surface p-3 shadow-float sm:block"
-                style={{ animationDelay: "350ms" }}
-              >
-                <div className="flex items-center gap-2">
-                  <span className="flex h-8 w-8 items-center justify-center rounded-full bg-brand-50 text-brand-600">
-                    <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-                  </span>
-                  <div>
-                    <p className="text-xs font-bold text-ink">Sumber terverifikasi</p>
-                    <p className="text-[10px] text-ink-faint">
-                      Diperbarui 12 Nov 2026
-                    </p>
-                  </div>
-                </div>
-              </div>
+                }
+              />
+              <p className="sr-only">
+                Contoh kartu program dalam adegan tiga dimensi: GKS 2027, IISMA
+                2027, Stipendium Hungaricum 2027, dan Global UGRAD 2027,
+                masing-masing dengan status kelayakan dan tenggat.
+              </p>
             </div>
           </div>
         </div>
@@ -718,7 +750,7 @@ export default function LandingPage() {
           </div>
         </div>
       </section>
-    </>
+    </div>
   );
 }
 
