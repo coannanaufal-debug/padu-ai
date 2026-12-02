@@ -20,7 +20,9 @@ import {
   Sparkles,
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
+import { DownloadPdfButton } from "@/components/download-pdf-button";
 import { OpportunityCard } from "@/components/opportunity-card";
+import { RoadmapPanel } from "@/components/roadmap-panel";
 import {
   Badge,
   Button,
@@ -32,6 +34,7 @@ import {
   StatusBadge,
   VerifiedStamp,
 } from "@/components/ui";
+import { CATEGORY_META } from "@/lib/categories";
 import { DATA_NOTICE, OPPORTUNITIES, SAMPLE_PROFILE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
 import type { MatchResult, Opportunity, Profile } from "@/lib/types";
@@ -60,19 +63,25 @@ function requirementRows(
   const { requirements } = opportunity;
   const rows: RequirementRow[] = [];
 
+  const isInternship = opportunity.category === "Magang";
+  const gpaPass = profile ? profile.gpa >= requirements.gpaMin : false;
   const gpaState: RequirementState = !profile
     ? "neutral"
-    : profile.gpa >= requirements.gpaMin
+    : gpaPass
       ? "pass"
-      : "fail";
+      : isInternship
+        ? "action"
+        : "fail";
   rows.push({
-    label: "IPK minimum",
+    label: isInternship ? "IPK (preferensi)" : "IPK minimum",
     required: requirements.gpaMin.toFixed(2),
     state: gpaState,
     note: profile
-      ? profile.gpa >= requirements.gpaMin
+      ? gpaPass
         ? `IPK kamu ${profile.gpa.toFixed(2)}`
-        : `IPK kamu ${profile.gpa.toFixed(2)}, masih di bawah minimum`
+        : isInternship
+          ? `IPK kamu ${profile.gpa.toFixed(2)} di bawah preferensi. CV dan portofolio ikut dinilai.`
+          : `IPK kamu ${profile.gpa.toFixed(2)}, masih di bawah minimum`
       : undefined,
   });
 
@@ -180,7 +189,8 @@ export function OpportunityDetail({ id }: { id: string }) {
     return OPPORTUNITIES.filter(
       (item) =>
         item.id !== opportunity.id &&
-        (item.type === opportunity.type || item.country === opportunity.country),
+        (item.category === opportunity.category ||
+          item.country === opportunity.country),
     ).slice(0, 3);
   }, [opportunity]);
 
@@ -232,8 +242,8 @@ export function OpportunityDetail({ id }: { id: string }) {
                 <span className="text-3xl" aria-hidden="true">
                   {opportunity.flag}
                 </span>
-                <Badge tone={opportunity.type === "Beasiswa" ? "brand" : "sky"}>
-                  {opportunity.type}
+                <Badge tone={CATEGORY_META[opportunity.category].tone}>
+                  {CATEGORY_META[opportunity.category].short}
                 </Badge>
                 <Badge tone="slate">{opportunity.funding}</Badge>
                 {opportunity.levels.map((level) => (
@@ -569,7 +579,7 @@ export function OpportunityDetail({ id }: { id: string }) {
             </div>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-24">
+          <div className="space-y-4 lg:sticky lg:top-24">
             <div className="animate-stage-in surface-card p-5">
               <div className="flex items-center gap-2.5 text-xs font-semibold uppercase tracking-wide text-ink-faint">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface2 text-ink-muted">
@@ -611,6 +621,10 @@ export function OpportunityDetail({ id }: { id: string }) {
                 Ringkasan
               </h2>
               <dl className="mt-4 space-y-3 text-xs">
+                <FactRow
+                  label="Kategori"
+                  value={CATEGORY_META[opportunity.category].short}
+                />
                 <FactRow label="Jenis" value={opportunity.type} />
                 <FactRow label="Jenjang" value={opportunity.levels.join(", ")} />
                 <FactRow label="Pendanaan" value={opportunity.funding} />
@@ -629,8 +643,35 @@ export function OpportunityDetail({ id }: { id: string }) {
             <div className="animate-stage-in rounded-card border border-warm-100 bg-warm-50 p-4 text-xs leading-relaxed text-warm-700">
               {DATA_NOTICE}
             </div>
-          </aside>
+          </div>
         </div>
+
+        {match && profile && (
+          <div className="mt-12 border-t border-line pt-8">
+            <RoadmapPanel
+              opportunity={opportunity}
+              profile={profile}
+              match={match}
+              action={
+                <DownloadPdfButton
+                  profile={profile}
+                  opportunity={opportunity}
+                  match={match}
+                  checklist={checked}
+                  recommendations={[
+                    { opportunity, match },
+                    ...related.map((item) => ({
+                      opportunity: item,
+                      match: evaluateOpportunity(profile, item),
+                    })),
+                  ]}
+                  variant="secondary"
+                  size="sm"
+                />
+              }
+            />
+          </div>
+        )}
 
         {related.length > 0 && (
           <div className="mt-14">

@@ -16,21 +16,19 @@ import {
   Button,
   ButtonLink,
   Callout,
+  Chip,
   EmptyState,
   Eyebrow,
   Input,
   Select,
 } from "@/components/ui";
+import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
 import { OPPORTUNITIES, SAMPLE_PROFILE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
-import type {
-  DegreeLevel,
-  Funding,
-  OpportunityType,
-} from "@/lib/types";
-import { daysUntil } from "@/lib/utils";
+import type { DegreeLevel, Funding, OpportunityCategory } from "@/lib/types";
+import { cn, daysUntil } from "@/lib/utils";
 
-type TypeFilter = "Semua" | OpportunityType;
+type CategoryFilter = "Semua" | OpportunityCategory;
 type LevelFilter = "Semua" | DegreeLevel;
 type FundingFilter = "Semua" | Funding;
 type SortOption = "deadline" | "relevan" | "judul";
@@ -43,7 +41,7 @@ const countries = [
 export default function OpportunitiesPage() {
   const { profile, setProfile, hydrated, saved } = useApp();
   const [search, setSearch] = useState("");
-  const [type, setType] = useState<TypeFilter>("Semua");
+  const [category, setCategory] = useState<CategoryFilter>("Semua");
   const [level, setLevel] = useState<LevelFilter>("Semua");
   const [country, setCountry] = useState("Semua");
   const [funding, setFunding] = useState<FundingFilter>("Semua");
@@ -58,31 +56,43 @@ export default function OpportunitiesPage() {
     [profile],
   );
 
-  const filtered = useMemo(() => {
+  const baseFiltered = useMemo(() => {
     const query = search.trim().toLowerCase();
-    const result = decorated.filter(({ opportunity }) => {
+    return decorated.filter(({ opportunity }) => {
       const matchesSearch =
         !query ||
         opportunity.title.toLowerCase().includes(query) ||
         opportunity.organizer.toLowerCase().includes(query) ||
         opportunity.country.toLowerCase().includes(query) ||
+        opportunity.category.toLowerCase().includes(query) ||
         opportunity.tags.some((tag) => tag.toLowerCase().includes(query)) ||
         opportunity.fields.some((field) => field.toLowerCase().includes(query));
-      const matchesType = type === "Semua" || opportunity.type === type;
       const matchesLevel =
         level === "Semua" || opportunity.levels.includes(level);
       const matchesCountry =
         country === "Semua" || opportunity.country === country;
       const matchesFunding =
         funding === "Semua" || opportunity.funding === funding;
-      return (
-        matchesSearch &&
-        matchesType &&
-        matchesLevel &&
-        matchesCountry &&
-        matchesFunding
-      );
+      return matchesSearch && matchesLevel && matchesCountry && matchesFunding;
     });
+  }, [decorated, search, level, country, funding]);
+
+  const categoryCounts = useMemo(() => {
+    const counts = { all: baseFiltered.length } as {
+      all: number;
+    } & Record<OpportunityCategory, number>;
+    for (const item of OPPORTUNITY_CATEGORIES) counts[item] = 0;
+    for (const { opportunity } of baseFiltered) {
+      counts[opportunity.category] += 1;
+    }
+    return counts;
+  }, [baseFiltered]);
+
+  const filtered = useMemo(() => {
+    const result = baseFiltered.filter(
+      ({ opportunity }) =>
+        category === "Semua" || opportunity.category === category,
+    );
 
     if (sort === "judul") {
       return result.sort((a, b) =>
@@ -103,18 +113,18 @@ export default function OpportunitiesPage() {
     return result.sort(
       (a, b) => daysUntil(a.opportunity.deadline) - daysUntil(b.opportunity.deadline),
     );
-  }, [decorated, search, type, level, country, funding, sort, profile]);
+  }, [baseFiltered, category, sort, profile]);
 
   const activeFilters =
     (search ? 1 : 0) +
-    (type !== "Semua" ? 1 : 0) +
+    (category !== "Semua" ? 1 : 0) +
     (level !== "Semua" ? 1 : 0) +
     (country !== "Semua" ? 1 : 0) +
     (funding !== "Semua" ? 1 : 0);
 
   function resetFilters() {
     setSearch("");
-    setType("Semua");
+    setCategory("Semua");
     setLevel("Semua");
     setCountry("Semua");
     setFunding("Semua");
@@ -203,7 +213,7 @@ export default function OpportunitiesPage() {
             )}
           </div>
 
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(4,minmax(0,0.7fr))]">
+          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1.4fr)_repeat(3,minmax(0,0.7fr))]">
             <div className="relative sm:col-span-2 lg:col-span-1">
               <Search
                 className="pointer-events-none absolute left-4 top-1/2 h-4 w-4 -translate-y-1/2 text-ink-faint"
@@ -217,15 +227,6 @@ export default function OpportunitiesPage() {
                 aria-label="Cari peluang"
               />
             </div>
-            <Select
-              value={type}
-              onChange={(event) => setType(event.target.value as TypeFilter)}
-              aria-label="Filter jenis"
-            >
-              <option value="Semua">Semua jenis</option>
-              <option value="Beasiswa">Beasiswa</option>
-              <option value="Exchange">Exchange</option>
-            </Select>
             <Select
               value={level}
               onChange={(event) => setLevel(event.target.value as LevelFilter)}
@@ -250,6 +251,7 @@ export default function OpportunitiesPage() {
             <Select
               value={funding}
               onChange={(event) => setFunding(event.target.value as FundingFilter)}
+              className="sm:col-span-2 lg:col-span-1"
               aria-label="Filter pendanaan"
             >
               <option value="Semua">Semua pendanaan</option>
@@ -280,6 +282,49 @@ export default function OpportunitiesPage() {
               </Select>
             </div>
           </div>
+        </div>
+
+        <div
+          className="no-scrollbar mt-4 flex max-w-full gap-1.5 overflow-x-auto py-1"
+          role="group"
+          aria-label="Filter kategori"
+        >
+          <Chip
+            selected={category === "Semua"}
+            onClick={() => setCategory("Semua")}
+            className="shrink-0"
+          >
+            Semua
+            <span
+              className={cn(
+                "tabular-nums",
+                category === "Semua" ? "text-white/70" : "text-ink-faint",
+              )}
+            >
+              {categoryCounts.all}
+            </span>
+          </Chip>
+          {OPPORTUNITY_CATEGORIES.map((item) => {
+            const isActive = category === item;
+            return (
+              <Chip
+                key={item}
+                selected={isActive}
+                onClick={() => setCategory(item)}
+                className="shrink-0"
+              >
+                {CATEGORY_META[item].short}
+                <span
+                  className={cn(
+                    "tabular-nums",
+                    isActive ? "text-white/70" : "text-ink-faint",
+                  )}
+                >
+                  {categoryCounts[item]}
+                </span>
+              </Chip>
+            );
+          })}
         </div>
 
         <h2 className="sr-only">Hasil peluang</h2>

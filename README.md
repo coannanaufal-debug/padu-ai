@@ -53,9 +53,9 @@ Alamat situs: `https://<username>.github.io/<nama-repo>/`. Workflow menghitung b
 | :--- | :--- |
 | `/` | Landing page, contoh output, cara kerja, perbandingan, FAQ |
 | `/assessment` | Profil kelayakan 4 langkah, tersimpan di localStorage |
-| `/dashboard` | Ringkasan kelayakan, peluang sesuai target jenjang, tenggat terdekat |
-| `/opportunities` | Direktori peluang dengan pencarian, filter, dan status kelayakan |
-| `/opportunities/[id]` | Detail, syarat per komponen, checklist dokumen, tautan sumber |
+| `/dashboard` | Ringkasan kelayakan, peluang sesuai target jenjang, tenggat terdekat, dan rencana belajar 12 minggu |
+| `/opportunities` | Direktori 4 kategori (nasional, internasional, exchange, magang) dengan pencarian, filter, dan status kelayakan |
+| `/opportunities/[id]` | Detail, syarat per komponen, rencana belajar, checklist dokumen, tautan sumber, dan unduh PDF |
 | `/reviewer` | Alur review dokumen concierge dan simulasi pembayaran |
 | `/pricing` | Perbandingan paket gratis, review tunggal, dan paket 3 review |
 | `/profile` | Profil tersimpan, ekspor data, hapus data |
@@ -64,11 +64,18 @@ Alamat situs: `https://<username>.github.io/<nama-repo>/`. Workflow menghitung b
 
 Antarmuka memakai kanvas abu-abu muda, "stage" putih melayang, tipografi charcoal, aksen teal untuk aksi dan oranye untuk tenggat. Komponen dan motion dirancang agar tetap ringan di layar 360 px, dengan fokus keyboard dan kontras yang memenuhi WCAG AA.
 
+## Rencana belajar dan PDF
+
+Setiap peluang yang cocok menghasilkan rencana belajar tiga fase (fondasi, persiapan, final) yang disusun deterministik dari profil dan syarat program. Rencana bisa diunduh sebagai PDF dari dashboard dan halaman detail; PDF dibuat di browser memakai jsPDF, tanpa mengirim data ke server.
+
+Menu mobile memakai drawer dari kanan dengan fokus keyboard, Esc, dan scroll lock. Hormati `prefers-reduced-motion`; animasi dimatikan otomatis oleh aturan global.
+
 ## Batasan prototipe
 
 - Tidak ada backend, autentikasi, atau pembayaran nyata.
-- Data peluang adalah contoh. Tanggal dan syarat bukan pengumuman resmi.
+- Data 26 program adalah contoh. Tanggal dan syarat bukan pengumuman resmi.
 - File yang dipilih di halaman review tidak diunggah ke server.
+- PDF dibuat di browser dan tidak disimpan di server.
 - Semua state disimpan di localStorage browser.
 
 ## Keputusan produk yang terlihat di UI

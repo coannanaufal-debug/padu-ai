@@ -1,4 +1,9 @@
-export type OpportunityType = "Beasiswa" | "Exchange";
+export type OpportunityType = "Beasiswa" | "Exchange" | "Magang";
+export type OpportunityCategory =
+  | "Beasiswa Nasional"
+  | "Beasiswa Internasional"
+  | "Exchange"
+  | "Magang";
 export type Funding = "Penuh" | "Sebagian";
 export type DegreeLevel = "S1" | "S2" | "S3";
 export type EnglishTest = "IELTS" | "TOEFL iBT" | "Duolingo" | "Belum ada";
@@ -26,6 +31,7 @@ export interface Opportunity {
   title: string;
   organizer: string;
   type: OpportunityType;
+  category: OpportunityCategory;
   country: string;
   flag: string;
   levels: DegreeLevel[];
@@ -78,6 +84,30 @@ export interface MatchResult {
   blockers: string[];
   components: MatchComponents;
   daysLeft: number;
+}
+
+export interface RoadmapStep {
+  id: string;
+  title: string;
+  detail: string;
+  doneWhen: string;
+  relatedGap?: string;
+}
+
+export interface RoadmapPhase {
+  id: "fondasi" | "persiapan" | "final";
+  title: string;
+  window: string;
+  goal: string;
+  steps: RoadmapStep[];
+}
+
+export interface LearningRoadmap {
+  opportunityId: string;
+  opportunityTitle: string;
+  generatedAt: string;
+  phases: RoadmapPhase[];
+  focusGaps: string[];
 }
 
 export interface ReviewOrder {

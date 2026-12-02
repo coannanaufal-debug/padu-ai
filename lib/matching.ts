@@ -29,15 +29,24 @@ export function evaluateOpportunity(
   opportunity: Opportunity,
 ): MatchResult {
   const { requirements } = opportunity;
+  const isInternship = opportunity.category === "Magang";
+  const gpaPreferenceFloor =
+    Math.round((requirements.gpaMin - 0.3) * 100) / 100;
   const blockers: string[] = [];
   const gaps: string[] = [];
   const cautions: string[] = [];
   const reasons: string[] = [];
 
   if (profile.gpa < requirements.gpaMin) {
-    blockers.push(
-      `IPK minimum ${requirements.gpaMin.toFixed(2)}, IPK kamu ${profile.gpa.toFixed(2)}`,
-    );
+    if (isInternship) {
+      cautions.push(
+        `IPK di bawah preferensi ${requirements.gpaMin.toFixed(2)}; CV dan portofolio ikut dinilai`,
+      );
+    } else {
+      blockers.push(
+        `IPK minimum ${requirements.gpaMin.toFixed(2)}, IPK kamu ${profile.gpa.toFixed(2)}`,
+      );
+    }
   }
 
   if (
@@ -106,6 +115,10 @@ export function evaluateOpportunity(
     );
   }
 
+  if (isInternship) {
+    reasons.push("Seleksi magang menilai CV, portofolio, dan pengalaman");
+  }
+
   if (requirements.nomination) {
     cautions.push("Seleksi dimulai dari kampus, bukan pendaftaran langsung");
   }
@@ -122,8 +135,13 @@ export function evaluateOpportunity(
             ? 3
             : 6
       : WEIGHTS.language,
-    academic:
-      profile.gpa >= requirements.gpaMin + 0.3
+    academic: isInternship
+      ? profile.gpa >= requirements.gpaMin
+        ? WEIGHTS.academic
+        : profile.gpa >= gpaPreferenceFloor
+          ? 18
+          : 10
+      : profile.gpa >= requirements.gpaMin + 0.3
         ? WEIGHTS.academic
         : profile.gpa >= requirements.gpaMin
           ? 20

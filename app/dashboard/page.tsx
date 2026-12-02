@@ -16,7 +16,9 @@ import {
   XCircle,
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
+import { DownloadPdfButton } from "@/components/download-pdf-button";
 import { OpportunityCard } from "@/components/opportunity-card";
+import { RoadmapPanel } from "@/components/roadmap-panel";
 import {
   Badge,
   Button,
@@ -25,10 +27,12 @@ import {
   Card,
   EmptyState,
   Eyebrow,
+  Select,
   Skeleton,
   Stage,
   StatusDot,
 } from "@/components/ui";
+import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
 import {
   DATA_NOTICE,
   OPPORTUNITIES,
@@ -54,9 +58,15 @@ const tabs: { value: Tab; label: string }[] = [
   { value: "not-eligible", label: "Belum layak" },
 ];
 
+const categoryCounts = OPPORTUNITY_CATEGORIES.map((category) => ({
+  category,
+  count: OPPORTUNITIES.filter((item) => item.category === category).length,
+}));
+
 export default function DashboardPage() {
-  const { hydrated, profile, setProfile, saved } = useApp();
+  const { hydrated, profile, setProfile, saved, checklists } = useApp();
   const [tab, setTab] = useState<Tab>("all");
+  const [roadmapId, setRoadmapId] = useState<string | null>(null);
 
   const results = useMemo(
     () => (profile ? getMatches(profile, OPPORTUNITIES) : []),
@@ -104,6 +114,31 @@ export default function DashboardPage() {
       .sort((a, b) => b[1] - a[1])
       .slice(0, 4);
   }, [results]);
+
+  const roadmapCandidates = useMemo(() => {
+    const actionable = results.filter(
+      ({ match }) => match.status !== "not-eligible",
+    );
+    return (actionable.length > 0 ? actionable : results).slice(0, 8);
+  }, [results]);
+
+  const selectedRoadmap = useMemo(
+    () =>
+      roadmapCandidates.find(
+        ({ opportunity }) => opportunity.id === roadmapId,
+      ) ??
+      roadmapCandidates[0] ??
+      null,
+    [roadmapCandidates, roadmapId],
+  );
+
+  const pdfRecommendations = useMemo(
+    () =>
+      results
+        .slice(0, 6)
+        .map(({ opportunity, match }) => ({ opportunity, match })),
+    [results],
+  );
 
   if (!hydrated) {
     return (
@@ -217,6 +252,18 @@ export default function DashboardPage() {
                   : `Dana ${profile.fundingNeed.toLowerCase()}`
               }
             />
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+            <span className="text-xs font-semibold text-ink-faint">
+              Kategori data
+            </span>
+            {categoryCounts.map(({ category, count }) => (
+              <Badge key={category} tone={CATEGORY_META[category].tone}>
+                {CATEGORY_META[category].short}
+                <span className="tabular-nums">{count}</span>
+              </Badge>
+            ))}
           </div>
         </Stage>
       </section>
@@ -345,7 +392,7 @@ export default function DashboardPage() {
             </Callout>
           </div>
 
-          <aside className="space-y-4 lg:sticky lg:top-20">
+          <div className="space-y-4 lg:sticky lg:top-20">
             <Card className="p-5">
               <div className="flex items-center justify-between">
                 <h2 className="font-display text-sm font-bold text-ink">
@@ -478,8 +525,60 @@ export default function DashboardPage() {
                 karena skor belum divalidasi terhadap penilaian manual.
               </p>
             </Card>
-          </aside>
+          </div>
         </div>
+
+        {selectedRoadmap && profile && (
+          <div className="mt-12 border-t border-line pt-8">
+            <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
+              <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
+                Susun langkah 12 minggu untuk program yang paling dekat dengan
+                profilmu, lalu unduh rencananya sebagai PDF.
+              </p>
+              <div className="w-full sm:w-80">
+                <label
+                  htmlFor="roadmap-select"
+                  className="mb-1.5 block text-xs font-semibold text-ink-muted"
+                >
+                  Pilih program
+                </label>
+                <Select
+                  id="roadmap-select"
+                  value={selectedRoadmap.opportunity.id}
+                  onChange={(event) => setRoadmapId(event.target.value)}
+                  aria-label="Pilih program untuk rencana belajar"
+                >
+                  {roadmapCandidates.map(({ opportunity }) => (
+                    <option key={opportunity.id} value={opportunity.id}>
+                      {opportunity.title}
+                    </option>
+                  ))}
+                </Select>
+              </div>
+            </div>
+
+            <div className="mt-6">
+              <RoadmapPanel
+                opportunity={selectedRoadmap.opportunity}
+                profile={profile}
+                match={selectedRoadmap.match}
+                action={
+                  <DownloadPdfButton
+                    profile={profile}
+                    opportunity={selectedRoadmap.opportunity}
+                    match={selectedRoadmap.match}
+                    checklist={
+                      checklists[selectedRoadmap.opportunity.id] ?? []
+                    }
+                    recommendations={pdfRecommendations}
+                    variant="secondary"
+                    size="sm"
+                  />
+                }
+              />
+            </div>
+          </div>
+        )}
       </section>
     </>
   );

@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { CATEGORY_META } from "@/lib/categories";
 import type { MatchResult, Opportunity } from "@/lib/types";
 import {
   cn,
@@ -62,8 +63,8 @@ export function OpportunityCard({
               {opportunity.country}
             </p>
             <div className="mt-1 flex flex-wrap gap-1.5">
-              <Badge tone={opportunity.type === "Beasiswa" ? "brand" : "sky"}>
-                {opportunity.type}
+              <Badge tone={CATEGORY_META[opportunity.category].tone}>
+                {CATEGORY_META[opportunity.category].short}
               </Badge>
               <Badge tone="slate">{opportunity.funding}</Badge>
             </div>

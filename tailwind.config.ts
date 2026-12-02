@@ -84,6 +84,10 @@ const config: Config = {
           "0%": { opacity: "0", transform: "translateX(18px)" },
           "100%": { opacity: "1", transform: "translateX(0)" },
         },
+        "drawer-in": {
+          "0%": { transform: "translateX(100%)" },
+          "100%": { transform: "translateX(0)" },
+        },
         "fade-in": {
           "0%": { opacity: "0" },
           "100%": { opacity: "1" },
@@ -97,6 +101,7 @@ const config: Config = {
         "stage-in": "stage-in 0.5s cubic-bezier(0.22,1,0.36,1) both",
         "pop-in": "pop-in 0.35s cubic-bezier(0.22,1,0.36,1) both",
         "slide-in": "slide-in 0.4s cubic-bezier(0.22,1,0.36,1) both",
+        "drawer-in": "drawer-in 0.28s cubic-bezier(0.22,1,0.36,1) both",
         "fade-in": "fade-in 0.3s ease both",
         shimmer: "shimmer 1.6s linear infinite",
       },
