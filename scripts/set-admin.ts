@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   const adminEmail = requireEnv("ADMIN_EMAIL");
 
   const query =
-    "update public.users u set role = 'admin' from auth.users a where u.id = a.id and a.email = $1";
+    "update public.users u set role = 'admin' from auth.users a where u.id = a.id and a.email = $1 returning u.id";
 
   const response = await fetch(
     `https://api.supabase.com/v1/projects/${projectRef}/database/query`,
