@@ -1,6 +1,10 @@
+import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
 
 import { OPPORTUNITIES } from "../lib/data";
+
+// Melayani dua kasus: environment CI yang sudah di-set, dan `.env.local` lokal.
+config({ path: ".env.local" });
 
 const supabaseUrl = process.env.SUPABASE_URL ?? process.env.NEXT_PUBLIC_SUPABASE_URL;
 const serviceRoleKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
