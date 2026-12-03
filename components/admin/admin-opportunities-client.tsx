@@ -549,6 +549,7 @@ export function AdminOpportunitiesClient() {
   if (checkingAuth) {
     return (
       <section className="container-page py-12">
+        <h1 className="sr-only">Kelola peluang</h1>
         <Skeleton className="h-6 w-32" />
         <Skeleton className="mt-3 h-10 w-72 max-w-full" />
         <div className="mt-8 grid gap-6 lg:grid-cols-[minmax(0,1fr)_440px]">
@@ -563,6 +564,7 @@ export function AdminOpportunitiesClient() {
     return (
       <section className="container-page py-16">
         <div className="mx-auto max-w-2xl">
+          <h1 className="sr-only">Kelola peluang</h1>
           <EmptyState
             icon={<ShieldAlert className="h-6 w-6" />}
             title="Akses admin diperlukan"

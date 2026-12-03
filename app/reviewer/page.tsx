@@ -414,7 +414,7 @@ function ReviewerContent() {
               </div>
             </div>
 
-            <aside className="space-y-4 lg:sticky lg:top-24">
+            <div className="space-y-4 lg:sticky lg:top-24">
               <div
                 className="surface-card animate-fade-in p-5"
                 style={{ animationDelay: "90ms" }}
@@ -482,7 +482,7 @@ function ReviewerContent() {
                 <BadgeCheck className="mt-0.5 h-4 w-4 shrink-0" aria-hidden="true" />
                 {DATA_NOTICE}
               </div>
-            </aside>
+            </div>
           </div>
         )}
       </section>
