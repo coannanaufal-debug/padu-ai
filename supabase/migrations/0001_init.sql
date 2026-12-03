@@ -418,3 +418,15 @@ grant select, insert, update, delete on public.review_orders to authenticated;
 grant select, insert, update, delete on public.review_results to authenticated;
 grant select on public.verification_logs to authenticated;
 grant select, insert, update, delete on public.rate_limits to authenticated;
+
+-- ---------------------------------------------------------------------------
+-- 7. Service role (server-only)
+-- ---------------------------------------------------------------------------
+
+-- Migrasi dijalankan via Management API sehingga role service_role tidak
+-- otomatis menerima default privileges. RLS tetap tidak berlaku untuknya,
+-- tetapi hak akses tabel tetap harus diberikan secara eksplisit.
+grant usage on schema public to service_role;
+grant all on all tables in schema public to service_role;
+grant all on all sequences in schema public to service_role;
+grant execute on all functions in schema public to service_role;

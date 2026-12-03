@@ -146,6 +146,10 @@ export async function getOpportunities(): Promise<OpportunitiesResult> {
   try {
     const supabase = createClient(url, key, {
       auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        // Next.js meng-cache fetch default; admin edit harus langsung tampil.
+        fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+      },
     });
     const { data, error } = await supabase
       .from("opportunities")
