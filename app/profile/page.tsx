@@ -25,7 +25,8 @@ import {
   Modal,
   Skeleton,
 } from "@/components/ui";
-import { OPPORTUNITIES } from "@/lib/data";
+import type { Opportunity } from "@/lib/types";
+import { useOpportunities } from "@/lib/use-opportunities";
 import {
   daysUntil,
   deadlineTone,
@@ -35,6 +36,7 @@ import {
 
 export default function ProfilePage() {
   const router = useRouter();
+  const { opportunities } = useOpportunities();
   const {
     hydrated,
     profile,
@@ -85,8 +87,8 @@ export default function ProfilePage() {
   }
 
   const savedOpportunities = saved
-    .map((id) => OPPORTUNITIES.find((opportunity) => opportunity.id === id))
-    .filter((opportunity): opportunity is (typeof OPPORTUNITIES)[number] =>
+    .map((id) => opportunities.find((opportunity) => opportunity.id === id))
+    .filter((opportunity): opportunity is Opportunity =>
       Boolean(opportunity),
     );
 
@@ -96,7 +98,7 @@ export default function ProfilePage() {
   );
 
   const reviewProgram = reviewOrder
-    ? OPPORTUNITIES.find((item) => item.id === reviewOrder.opportunityId)
+    ? opportunities.find((item) => item.id === reviewOrder.opportunityId)
     : null;
 
   function exportData() {

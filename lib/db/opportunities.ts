@@ -167,3 +167,40 @@ export async function getOpportunities(): Promise<OpportunitiesResult> {
     return seedResult();
   }
 }
+
+/**
+ * Fetch a single published opportunity by ID from Supabase, falling back to
+ * bundled seed data only when Supabase is unconfigured or unreachable.
+ */
+export async function getOpportunityById(
+  id: string,
+): Promise<{ opportunity: Opportunity | null; source: OpportunitySource }> {
+  const seedMatch = OPPORTUNITIES.find((item) => item.id === id) ?? null;
+  const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
+  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
+  if (!url || !key) return { opportunity: seedMatch, source: "seed" };
+
+  try {
+    const supabase = createClient(url, key, {
+      auth: { persistSession: false, autoRefreshToken: false },
+      global: {
+        fetch: (input, init) => fetch(input, { ...init, cache: "no-store" }),
+      },
+    });
+    const { data, error } = await supabase
+      .from("opportunities")
+      .select("*")
+      .eq("id", id)
+      .eq("status", "published")
+      .maybeSingle();
+
+    if (error) return { opportunity: seedMatch, source: "seed" };
+    if (!data) return { opportunity: null, source: "db" };
+    return {
+      opportunity: toOpportunity(data as unknown as Record<string, unknown>),
+      source: "db",
+    };
+  } catch {
+    return { opportunity: seedMatch, source: "seed" };
+  }
+}

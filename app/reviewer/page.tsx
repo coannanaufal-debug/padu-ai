@@ -38,8 +38,9 @@ import {
   StatusBadge,
   Textarea,
 } from "@/components/ui";
-import { DATA_NOTICE, OPPORTUNITIES } from "@/lib/data";
+import { DATA_NOTICE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
+import { useOpportunities } from "@/lib/use-opportunities";
 import { cn, formatDate, formatRupiah } from "@/lib/utils";
 
 const PRICE = 39_000;
@@ -79,6 +80,7 @@ export default function ReviewerPage() {
 
 function ReviewerContent() {
   const searchParams = useSearchParams();
+  const { opportunities } = useOpportunities();
   const {
     profile,
     reviewOrder,
@@ -88,18 +90,15 @@ function ReviewerContent() {
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const initialProgram = searchParams.get("opportunity");
-  const [programId, setProgramId] = useState(
-    initialProgram && OPPORTUNITIES.some((item) => item.id === initialProgram)
-      ? initialProgram
-      : "iisma-2027",
-  );
+  const [programId, setProgramId] = useState(initialProgram || "iisma-2027");
   const [documentType, setDocumentType] = useState<DocumentType>("Esai");
   const [file, setFile] = useState<SelectedFile | null>(null);
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [paymentOpen, setPaymentOpen] = useState(false);
 
-  const program = OPPORTUNITIES.find((item) => item.id === programId);
+  const program =
+    opportunities.find((item) => item.id === programId) ?? opportunities[0];
   const match = useMemo(
     () => (profile && program ? evaluateOpportunity(profile, program) : null),
     [profile, program],
@@ -141,7 +140,7 @@ function ReviewerContent() {
 
   const paid = reviewOrder?.paid;
   const paidProgram = reviewOrder
-    ? OPPORTUNITIES.find((item) => item.id === reviewOrder.opportunityId)
+    ? opportunities.find((item) => item.id === reviewOrder.opportunityId)
     : null;
 
   return (
@@ -348,7 +347,7 @@ function ReviewerContent() {
                     className="mt-3"
                     aria-label="Pilih program tujuan"
                   >
-                    {OPPORTUNITIES.map((item) => (
+                    {opportunities.map((item) => (
                       <option key={item.id} value={item.id}>
                         {item.flag} {item.title}
                       </option>

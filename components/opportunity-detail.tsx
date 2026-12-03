@@ -35,9 +35,10 @@ import {
   VerifiedStamp,
 } from "@/components/ui";
 import { CATEGORY_META } from "@/lib/categories";
-import { DATA_NOTICE, OPPORTUNITIES, SAMPLE_PROFILE } from "@/lib/data";
+import { DATA_NOTICE, SAMPLE_PROFILE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
 import type { MatchResult, Opportunity, Profile } from "@/lib/types";
+import { useOpportunities } from "@/lib/use-opportunities";
 import {
   cn,
   daysUntil,
@@ -166,7 +167,13 @@ function requirementRows(
   return rows;
 }
 
-export function OpportunityDetail({ id }: { id: string }) {
+export function OpportunityDetail({
+  id,
+  initialOpportunity,
+}: {
+  id: string;
+  initialOpportunity?: Opportunity;
+}) {
   const {
     profile,
     setProfile,
@@ -176,8 +183,12 @@ export function OpportunityDetail({ id }: { id: string }) {
     checklists,
     toggleDocument,
   } = useApp();
+  const { opportunities, source } = useOpportunities();
 
-  const opportunity = OPPORTUNITIES.find((item) => item.id === id);
+  const opportunity =
+    source === "db"
+      ? opportunities.find((item) => item.id === id)
+      : (initialOpportunity ?? opportunities.find((item) => item.id === id));
 
   const match = useMemo<MatchResult | null>(
     () => (profile && opportunity ? evaluateOpportunity(profile, opportunity) : null),
@@ -186,13 +197,13 @@ export function OpportunityDetail({ id }: { id: string }) {
 
   const related = useMemo(() => {
     if (!opportunity) return [];
-    return OPPORTUNITIES.filter(
+    return opportunities.filter(
       (item) =>
         item.id !== opportunity.id &&
         (item.category === opportunity.category ||
           item.country === opportunity.country),
     ).slice(0, 3);
-  }, [opportunity]);
+  }, [opportunities, opportunity]);
 
   if (!opportunity) {
     return (

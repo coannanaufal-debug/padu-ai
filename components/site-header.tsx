@@ -14,6 +14,8 @@ import { useApp } from "./app-provider";
 import { AuthButton } from "./auth-button";
 import { Logo } from "./logo";
 import { ButtonLink, IconButton } from "./ui";
+import { isCurrentUserAdmin } from "@/lib/admin-client";
+import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { cn, firstName } from "@/lib/utils";
 
 const links = [
@@ -30,8 +32,37 @@ export function SiteHeader() {
   const pathname = usePathname();
   const { profile, hydrated } = useApp();
   const [open, setOpen] = useState(false);
+  const [isAdmin, setIsAdmin] = useState(false);
   const panelRef = useRef<HTMLDivElement>(null);
   const triggerRef = useRef<HTMLDivElement>(null);
+
+  const navLinks = isAdmin
+    ? [...links, { href: "/admin/opportunities", label: "Kelola peluang" }]
+    : links;
+
+  useEffect(() => {
+    let active = true;
+    const refreshAdmin = () => {
+      isCurrentUserAdmin()
+        .then((admin) => {
+          if (active) setIsAdmin(admin);
+        })
+        .catch(() => {
+          if (active) setIsAdmin(false);
+        });
+    };
+
+    refreshAdmin();
+    const supabase = getSupabaseBrowser();
+    const subscription = supabase?.auth.onAuthStateChange(() => {
+      refreshAdmin();
+    }).data.subscription;
+
+    return () => {
+      active = false;
+      subscription?.unsubscribe();
+    };
+  }, []);
 
   const closeMenu = useCallback(() => setOpen(false), []);
 
@@ -123,7 +154,7 @@ export function SiteHeader() {
             className="hidden items-center gap-1 lg:flex"
             aria-label="Navigasi utama"
           >
-            {links.map((link) => {
+            {navLinks.map((link) => {
               const active =
                 link.href !== "/#cara-kerja" && pathname.startsWith(link.href);
               return (
@@ -231,7 +262,7 @@ export function SiteHeader() {
               aria-label="Navigasi mobile"
             >
               <ul className="flex flex-col gap-0.5">
-                {links.map((link) => {
+                {navLinks.map((link) => {
                   const active =
                     link.href !== "/#cara-kerja" &&
                     pathname.startsWith(link.href);

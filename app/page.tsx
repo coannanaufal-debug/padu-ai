@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState } from "react";
+import { useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
@@ -38,26 +38,16 @@ import {
 } from "@/components/ui";
 import {
   DATA_NOTICE,
-  OPPORTUNITIES,
   SAMPLE_PROFILE,
 } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
-import type { EligibilityStatus, MatchLabel } from "@/lib/types";
+import type { EligibilityStatus, MatchLabel, Opportunity } from "@/lib/types";
+import { useOpportunities } from "@/lib/use-opportunities";
 import { formatShortDate, pluralDays } from "@/lib/utils";
 
 gsap.registerPlugin(useGSAP);
 
 const sampleIds = ["gks-2027", "iisma-2027", "stipendium-hungaricum-2027"];
-
-const sampleMatches = sampleIds
-  .map((id) => OPPORTUNITIES.find((opportunity) => opportunity.id === id))
-  .filter((opportunity): opportunity is (typeof OPPORTUNITIES)[number] =>
-    Boolean(opportunity),
-  )
-  .map((opportunity) => ({
-    opportunity,
-    match: evaluateOpportunity(SAMPLE_PROFILE, opportunity),
-  }));
 
 const comparisonRows = [
   {
@@ -121,9 +111,24 @@ const faqs = [
 ];
 
 export default function LandingPage() {
+  const { opportunities } = useOpportunities();
   const rootRef = useRef<HTMLDivElement>(null);
   const carouselRef = useRef<HTMLDivElement>(null);
   const [active, setActive] = useState(0);
+
+  const sampleMatches = useMemo(
+    () =>
+      sampleIds
+        .map((id) => opportunities.find((opportunity) => opportunity.id === id))
+        .filter((opportunity): opportunity is Opportunity =>
+          Boolean(opportunity),
+        )
+        .map((opportunity) => ({
+          opportunity,
+          match: evaluateOpportunity(SAMPLE_PROFILE, opportunity),
+        })),
+    [opportunities],
+  );
 
   useGSAP(() => {
     const mm = gsap.matchMedia();
