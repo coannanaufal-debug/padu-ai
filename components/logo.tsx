@@ -15,7 +15,7 @@ export function Logo({
         "inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
         className,
       )}
-      aria-label="Padu.ai, kembali ke beranda"
+      aria-label="UDream AI, kembali ke beranda"
     >
       <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
         <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
@@ -31,7 +31,7 @@ export function Logo({
       {!compact && (
         <span className="flex flex-col leading-none">
           <span className="font-display text-lg font-bold tracking-tight text-ink">
-            Padu<span className="text-brand-700">.ai</span>
+            UDream<span className="text-brand-700"> AI</span>
           </span>
           <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
             Kesiapan aplikasi

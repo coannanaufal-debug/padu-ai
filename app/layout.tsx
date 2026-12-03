@@ -18,7 +18,7 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const metadata: Metadata = {
-  title: "Padu.ai — Kesiapan aplikasi beasiswa",
+  title: "UDream AI — Kesiapan aplikasi beasiswa",
   description:
     "Profil kelayakan tiga menit, direktori beasiswa terverifikasi, dan review dokumen dengan rubric program. Prototipe frontend.",
 };

@@ -55,7 +55,7 @@ export function SiteFooter() {
         </div>
 
         <div className="mt-10 flex flex-col gap-3 border-t border-line pt-6 text-xs text-ink-faint sm:flex-row sm:items-center sm:justify-between">
-          <p>© 2026 Padu.ai. Prototipe untuk pengembangan produk.</p>
+          <p>© 2026 UDream AI. Prototipe untuk pengembangan produk.</p>
           <p>
             Selalu periksa pengumuman resmi di situs penyelenggara sebelum
             mendaftar.

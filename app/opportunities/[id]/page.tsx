@@ -15,9 +15,9 @@ export function generateMetadata({
   params: { id: string };
 }): Metadata {
   const opportunity = OPPORTUNITIES.find((item) => item.id === params.id);
-  if (!opportunity) return { title: "Peluang tidak ditemukan — Padu.ai" };
+  if (!opportunity) return { title: "Peluang tidak ditemukan — UDream AI" };
   return {
-    title: `${opportunity.title} — Padu.ai`,
+    title: `${opportunity.title} — UDream AI`,
     description: opportunity.summary,
   };
 }

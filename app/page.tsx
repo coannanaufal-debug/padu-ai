@@ -94,9 +94,9 @@ const comparisonRows = [
 
 const faqs = [
   {
-    question: "Apakah Padu.ai situs resmi beasiswa?",
+    question: "Apakah UDream AI situs resmi beasiswa?",
     answer:
-      "Bukan. Padu.ai merangkum informasi dari situs penyelenggara dan menautkan sumber aslinya. Keputusan akhir tetap mengikuti pengumuman resmi. Di versi prototipe ini, semua data peluang adalah contoh.",
+      "Bukan. UDream AI merangkum informasi dari situs penyelenggara dan menautkan sumber aslinya. Keputusan akhir tetap mengikuti pengumuman resmi. Di versi prototipe ini, semua data peluang adalah contoh.",
   },
   {
     question: "Dari mana data peluangnya?",
@@ -186,7 +186,7 @@ export default function LandingPage() {
               </h1>
 
               <p className="hero-copy mt-8 max-w-lg text-base leading-relaxed text-ink-muted sm:text-lg">
-                Isi profil kelayakan dalam tiga menit. Padu.ai menyaring syarat
+                Isi profil kelayakan dalam tiga menit. UDream AI menyaring syarat
                 resmi, menjelaskan alasan kecocokan, dan menunjukkan dokumen
                 yang masih kurang.
               </p>
@@ -580,7 +580,7 @@ export default function LandingPage() {
                     Chat AI generik
                   </th>
                   <th className="bg-brand-50 px-5 py-3.5 text-center font-semibold text-brand-800">
-                    Padu.ai
+                    UDream AI
                   </th>
                 </tr>
               </thead>

@@ -136,7 +136,7 @@ function drawHeader(doc: PdfDoc): number {
   const top = MARGIN + 4;
 
   setTextStyle(doc, 20, "bold", COLORS.ink);
-  doc.text("Padu.ai", MARGIN, top);
+  doc.text("UDream AI", MARGIN, top);
 
   setTextStyle(doc, 10, "normal", COLORS.muted);
   doc.text("Rencana belajar & rekomendasi", MARGIN, top + 6.2);
@@ -544,7 +544,7 @@ function drawFooters(doc: PdfDoc): void {
 
     setTextStyle(doc, 7.5, "normal", COLORS.muted);
     doc.text(
-      `Padu.ai · Prototipe data contoh · dibuat ${createdAt}`,
+      `UDream AI · Prototipe data contoh · dibuat ${createdAt}`,
       MARGIN,
       PAGE_HEIGHT - 12,
     );
@@ -581,10 +581,10 @@ export async function downloadRoadmapPdf(
   });
 
   doc.setProperties({
-    title: `Padu.ai — ${input.opportunity.title}`,
+    title: `UDream AI — ${input.opportunity.title}`,
     subject: "Rencana belajar & rekomendasi",
-    author: "Padu.ai",
-    creator: "Padu.ai",
+    author: "UDream AI",
+    creator: "UDream AI",
   });
 
   let y = drawHeader(doc);

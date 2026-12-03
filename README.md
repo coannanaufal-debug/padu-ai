@@ -1,4 +1,4 @@
-# Padu.ai — Prototype Frontend
+# UDream AI — Prototype Frontend
 
 **Demo live:** https://coannanaufal-debug.github.io/padu-ai/
 

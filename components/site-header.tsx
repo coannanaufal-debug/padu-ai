@@ -11,6 +11,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "./app-provider";
+import { AuthButton } from "./auth-button";
 import { Logo } from "./logo";
 import { ButtonLink, IconButton } from "./ui";
 import { cn, firstName } from "@/lib/utils";
@@ -144,6 +145,7 @@ export function SiteHeader() {
           </nav>
 
           <div className="hidden items-center gap-2 lg:flex">
+            <AuthButton />
             {hydrated && profile ? (
               <>
                 <ButtonLink href="/dashboard" variant="secondary" size="sm">
@@ -216,7 +218,7 @@ export function SiteHeader() {
                   Menu
                 </h2>
                 <p className="mt-1 font-display text-xl font-extrabold tracking-tight text-ink">
-                  Jelajahi Padu.ai
+                  Jelajahi UDream AI
                 </p>
               </div>
               <IconButton label="Tutup menu" onClick={closeMenu}>
@@ -288,6 +290,7 @@ export function SiteHeader() {
                       </p>
                     </div>
                   </div>
+                  <AuthButton className="w-full" />
                   <div className="grid grid-cols-2 gap-2">
                     <ButtonLink
                       href="/dashboard"
@@ -315,18 +318,21 @@ export function SiteHeader() {
                   </div>
                 </div>
               ) : (
-                <div className="space-y-2.5">
-                  <ButtonLink
-                    href="/assessment"
-                    onClick={closeMenu}
-                    className="w-full"
-                  >
-                    Cek kelayakan
-                    <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                  </ButtonLink>
-                  <p className="text-center text-[11px] leading-relaxed text-ink-faint">
-                    Sekitar tiga menit.
-                  </p>
+                <div className="space-y-3">
+                  <AuthButton className="w-full" />
+                  <div className="space-y-2.5">
+                    <ButtonLink
+                      href="/assessment"
+                      onClick={closeMenu}
+                      className="w-full"
+                    >
+                      Cek kelayakan
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </ButtonLink>
+                    <p className="text-center text-[11px] leading-relaxed text-ink-faint">
+                      Sekitar tiga menit.
+                    </p>
+                  </div>
                 </div>
               )}
             </div>
