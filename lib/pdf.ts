@@ -568,11 +568,10 @@ export function roadmapPdfFileName(opportunity: Opportunity): string {
 export async function downloadRoadmapPdf(
   input: RoadmapPdfInput,
 ): Promise<void> {
-  const [{ jsPDF }, autoTableModule] = await Promise.all([
+  const [{ jsPDF }, { autoTable }] = await Promise.all([
     import("jspdf"),
     import("jspdf-autotable"),
   ]);
-  const autoTable = autoTableModule.default;
 
   const doc = new jsPDF({
     orientation: "portrait",

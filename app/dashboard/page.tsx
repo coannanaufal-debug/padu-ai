@@ -33,13 +33,10 @@ import {
   StatusDot,
 } from "@/components/ui";
 import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
-import {
-  DATA_NOTICE,
-  OPPORTUNITIES,
-  SAMPLE_PROFILE,
-} from "@/lib/data";
+import { DATA_NOTICE, SAMPLE_PROFILE } from "@/lib/data";
 import { countMatches, getMatches } from "@/lib/matching";
-import type { EligibilityStatus } from "@/lib/types";
+import type { EligibilityStatus, Opportunity } from "@/lib/types";
+import { useOpportunities } from "@/lib/use-opportunities";
 import {
   cn,
   daysUntil,
@@ -58,19 +55,24 @@ const tabs: { value: Tab; label: string }[] = [
   { value: "not-eligible", label: "Belum layak" },
 ];
 
-const categoryCounts = OPPORTUNITY_CATEGORIES.map((category) => ({
-  category,
-  count: OPPORTUNITIES.filter((item) => item.category === category).length,
-}));
-
 export default function DashboardPage() {
   const { hydrated, profile, setProfile, saved, checklists } = useApp();
+  const { opportunities } = useOpportunities();
   const [tab, setTab] = useState<Tab>("all");
   const [roadmapId, setRoadmapId] = useState<string | null>(null);
 
+  const categoryCounts = useMemo(
+    () =>
+      OPPORTUNITY_CATEGORIES.map((category) => ({
+        category,
+        count: opportunities.filter((item) => item.category === category).length,
+      })),
+    [opportunities],
+  );
+
   const results = useMemo(
-    () => (profile ? getMatches(profile, OPPORTUNITIES) : []),
-    [profile],
+    () => (profile ? getMatches(profile, opportunities) : []),
+    [profile, opportunities],
   );
   const counts = useMemo(() => countMatches(results), [results]);
 
@@ -94,11 +96,9 @@ export default function DashboardPage() {
   const savedOpportunities = useMemo(
     () =>
       saved
-        .map((id) => OPPORTUNITIES.find((opportunity) => opportunity.id === id))
-        .filter((opportunity): opportunity is (typeof OPPORTUNITIES)[number] =>
-          Boolean(opportunity),
-        ),
-    [saved],
+        .map((id) => opportunities.find((opportunity) => opportunity.id === id))
+        .filter((opportunity): opportunity is Opportunity => Boolean(opportunity)),
+    [saved, opportunities],
   );
 
   const priorityGaps = useMemo(() => {

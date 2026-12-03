@@ -42,6 +42,7 @@ jobs:
       - name: Build static export
         env:
           NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.value }}
+          STATIC_EXPORT: "1"
         run: npm run build
 
       - name: Upload artifact

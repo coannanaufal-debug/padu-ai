@@ -23,9 +23,10 @@ import {
   Select,
 } from "@/components/ui";
 import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
-import { OPPORTUNITIES, SAMPLE_PROFILE } from "@/lib/data";
+import { SAMPLE_PROFILE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
 import type { DegreeLevel, Funding, OpportunityCategory } from "@/lib/types";
+import { useOpportunities } from "@/lib/use-opportunities";
 import { cn, daysUntil } from "@/lib/utils";
 
 type CategoryFilter = "Semua" | OpportunityCategory;
@@ -33,13 +34,9 @@ type LevelFilter = "Semua" | DegreeLevel;
 type FundingFilter = "Semua" | Funding;
 type SortOption = "deadline" | "relevan" | "judul";
 
-const countries = [
-  "Semua",
-  ...Array.from(new Set(OPPORTUNITIES.map((opportunity) => opportunity.country))),
-];
-
 export default function OpportunitiesPage() {
   const { profile, setProfile, hydrated, saved } = useApp();
+  const { opportunities } = useOpportunities();
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState<CategoryFilter>("Semua");
   const [level, setLevel] = useState<LevelFilter>("Semua");
@@ -47,13 +44,23 @@ export default function OpportunitiesPage() {
   const [funding, setFunding] = useState<FundingFilter>("Semua");
   const [sort, setSort] = useState<SortOption>("deadline");
 
+  const countries = useMemo(
+    () => [
+      "Semua",
+      ...Array.from(
+        new Set(opportunities.map((opportunity) => opportunity.country)),
+      ),
+    ],
+    [opportunities],
+  );
+
   const decorated = useMemo(
     () =>
-      OPPORTUNITIES.map((opportunity) => ({
+      opportunities.map((opportunity) => ({
         opportunity,
         match: profile ? evaluateOpportunity(profile, opportunity) : null,
       })),
-    [profile],
+    [profile, opportunities],
   );
 
   const baseFiltered = useMemo(() => {
@@ -151,7 +158,7 @@ export default function OpportunitiesPage() {
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-semibold text-ink-muted">
               <span className="rounded-full bg-surface px-3 py-2 ring-1 ring-inset ring-line shadow-sm">
-                {OPPORTUNITIES.length} peluang contoh
+                {opportunities.length} peluang contoh
               </span>
               <span className="rounded-full bg-surface px-3 py-2 ring-1 ring-inset ring-line shadow-sm">
                 {saved.length} disimpan
@@ -262,7 +269,7 @@ export default function OpportunitiesPage() {
 
           <div className="mt-4 flex flex-col gap-3 border-t border-line pt-4 sm:flex-row sm:items-center sm:justify-between">
             <p className="text-xs font-medium text-ink-muted">
-              {filtered.length} dari {OPPORTUNITIES.length} peluang ditampilkan
+              {filtered.length} dari {opportunities.length} peluang ditampilkan
             </p>
             <div className="flex items-center gap-3">
               <span className="shrink-0 text-xs font-medium text-ink-muted">
