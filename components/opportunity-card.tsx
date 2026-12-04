@@ -10,6 +10,7 @@ import {
   AlertCircle,
 } from "lucide-react";
 import { CATEGORY_META } from "@/lib/categories";
+import { dataOriginMeta } from "@/lib/data-origin";
 import type { MatchResult, Opportunity } from "@/lib/types";
 import {
   cn,
@@ -67,6 +68,9 @@ export function OpportunityCard({
                 {CATEGORY_META[opportunity.category].short}
               </Badge>
               <Badge tone="slate">{opportunity.funding}</Badge>
+              <Badge tone={dataOriginMeta(opportunity.dataKind).tone}>
+                {dataOriginMeta(opportunity.dataKind).label}
+              </Badge>
             </div>
           </div>
         </div>
