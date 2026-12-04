@@ -145,7 +145,7 @@ export default function OpportunitiesPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Eyebrow>Direktori</Eyebrow>
-                <Badge tone="amber">Data contoh</Badge>
+                <Badge tone="amber">Direktori</Badge>
               </div>
               <h1 className="mt-3 max-w-3xl text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Semua peluang, dengan syarat yang bisa dibaca.
@@ -368,8 +368,7 @@ export default function OpportunitiesPage() {
         )}
 
         <Callout tone="warning" className="mt-8">
-          Data contoh untuk prototipe. Tanggal dan syarat bukan pengumuman
-          resmi. Setiap kartu menyertakan tautan sumber di halaman detail.
+          Label Resmi atau Data contoh ada di setiap kartu. Data contoh bukan pengumuman resmi. Setiap kartu menyertakan tautan sumber di halaman detail.
         </Callout>
       </section>
     </>

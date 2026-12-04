@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 import { OPPORTUNITIES } from "@/lib/data";
 import type {
+  DataKind,
   DegreeLevel,
   Funding,
   LanguageRequirement,
@@ -104,6 +105,7 @@ function asRequirements(value: unknown): OpportunityRequirements {
 /** Map a Supabase `opportunities` row (snake_case) to the app's `Opportunity` type. */
 export function toOpportunity(row: Record<string, unknown>): Opportunity {
   const featured = asOptionalBoolean(row.featured);
+  const dataKind: DataKind = row.data_kind === "resmi" ? "resmi" : "contoh";
   return {
     id: asString(row.id),
     title: asString(row.title),
@@ -125,6 +127,7 @@ export function toOpportunity(row: Record<string, unknown>): Opportunity {
     verifiedAt: asString(row.verified_at),
     tags: asStringArray(row.tags),
     ...(featured !== undefined ? { featured } : {}),
+    dataKind,
   };
 }
 

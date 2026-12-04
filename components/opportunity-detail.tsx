@@ -35,7 +35,8 @@ import {
   VerifiedStamp,
 } from "@/components/ui";
 import { CATEGORY_META } from "@/lib/categories";
-import { DATA_NOTICE, SAMPLE_PROFILE } from "@/lib/data";
+import { SAMPLE_PROFILE } from "@/lib/data";
+import { dataOriginMeta } from "@/lib/data-origin";
 import { evaluateOpportunity } from "@/lib/matching";
 import type { MatchResult, Opportunity, Profile } from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
@@ -262,7 +263,7 @@ export function OpportunityDetail({
                     {level}
                   </Badge>
                 ))}
-                <Badge tone="amber">Data contoh</Badge>
+                <Badge tone={dataOriginMeta(opportunity?.dataKind).tone}>{dataOriginMeta(opportunity?.dataKind).label}</Badge>
               </div>
               <h1 className="mt-4 max-w-3xl text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 {opportunity.title}
@@ -652,7 +653,7 @@ export function OpportunityDetail({
             </div>
 
             <div className="animate-stage-in rounded-card border border-warm-100 bg-warm-50 p-4 text-xs leading-relaxed text-warm-700">
-              {DATA_NOTICE}
+              {dataOriginMeta(opportunity?.dataKind).notice}
             </div>
           </div>
         </div>

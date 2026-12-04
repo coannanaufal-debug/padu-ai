@@ -29,14 +29,23 @@ import {
 import { adminFetch, isCurrentUserAdmin } from "@/lib/admin-client";
 import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
 import { DATA_NOTICE } from "@/lib/data";
+import { dataOriginMeta } from "@/lib/data-origin";
 import type {
   AdminOpportunity,
   OpportunityStatus,
   VerificationLogEntry,
 } from "@/lib/opportunity-schema";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
-import type { Funding, OpportunityCategory, OpportunityType } from "@/lib/types";
+import type {
+  DataKind,
+  DegreeLevel,
+  Funding,
+  OpportunityCategory,
+  OpportunityType,
+} from "@/lib/types";
 import { cn, formatShortDate } from "@/lib/utils";
+
+const DEGREE_LEVEL_OPTIONS: readonly DegreeLevel[] = ["S1", "S2", "S3"];
 
 interface EditorForm {
   title: string;
@@ -44,6 +53,8 @@ interface EditorForm {
   category: OpportunityCategory;
   type: OpportunityType;
   country: string;
+  flag: string;
+  dataKind: DataKind;
   funding: Funding;
   status: OpportunityStatus;
   deadline: string;
@@ -53,8 +64,29 @@ interface EditorForm {
   semesterMin: string;
   semesterMax: string;
   languageLabel: string;
+  languageLevel: string;
+  workYears: string;
   nomination: boolean;
+  levels: DegreeLevel[];
   summary: string;
+  description: string;
+  benefits: string;
+  documents: string;
+  fields: string;
+  tags: string;
+  sortOrder: string;
+}
+
+/** Pisah textarea per baris, trim, dan buang baris kosong. */
+function parseLines(value: string): string[] {
+  return value
+    .split(/\r?\n/)
+    .map((line) => line.trim())
+    .filter((line) => line.length > 0);
+}
+
+function linesToText(items: string[]): string {
+  return items.join("\n");
 }
 
 function todayIso(): string {
@@ -93,6 +125,8 @@ function toEditorForm(item: AdminOpportunity): EditorForm {
     category: item.category,
     type: item.type,
     country: item.country,
+    flag: item.flag,
+    dataKind: item.dataKind ?? "contoh",
     funding: item.funding,
     status: item.status,
     deadline: item.deadline,
@@ -102,8 +136,17 @@ function toEditorForm(item: AdminOpportunity): EditorForm {
     semesterMin: String(item.requirements.semesterMin),
     semesterMax: String(item.requirements.semesterMax),
     languageLabel: item.requirements.language?.label ?? "",
+    languageLevel: String(item.requirements.language?.levelMin ?? 3),
+    workYears: String(item.requirements.workYears),
     nomination: item.requirements.nomination,
+    levels: [...item.levels],
     summary: item.summary,
+    description: item.description,
+    benefits: linesToText(item.benefits),
+    documents: linesToText(item.documents),
+    fields: linesToText(item.fields),
+    tags: linesToText(item.tags),
+    sortOrder: String(item.sortOrder),
   };
 }
 
@@ -114,6 +157,8 @@ function blankCreateForm(): EditorForm {
     category: "Beasiswa Nasional",
     type: "Beasiswa",
     country: "Indonesia",
+    flag: "🇮🇩",
+    dataKind: "contoh",
     funding: "Penuh",
     status: "draft",
     deadline: todayIso(),
@@ -123,8 +168,17 @@ function blankCreateForm(): EditorForm {
     semesterMin: "1",
     semesterMax: "8",
     languageLabel: "",
+    languageLevel: "3",
+    workYears: "0",
     nomination: false,
+    levels: ["S1"],
     summary: "",
+    description: "",
+    benefits: "",
+    documents: "CV / Resume\nTranskrip nilai",
+    fields: "Semua bidang",
+    tags: "",
+    sortOrder: "100",
   };
 }
 
@@ -374,11 +428,68 @@ export function AdminOpportunitiesClient() {
       return;
     }
 
+    const workYears = Number(form.workYears);
+    if (!Number.isFinite(workYears) || workYears < 0 || workYears > 20) {
+      setFeedback({
+        tone: "warning",
+        message: "Pengalaman kerja harus angka antara 0 dan 20 tahun.",
+      });
+      return;
+    }
+    const sortOrder = Number(form.sortOrder);
+    if (!Number.isInteger(sortOrder) || sortOrder < 0 || sortOrder > 10000) {
+      setFeedback({
+        tone: "warning",
+        message: "Urutan tampil harus bilangan bulat antara 0 dan 10000.",
+      });
+      return;
+    }
+    const languageLevelMin = Number(form.languageLevel) as 2 | 3 | 4;
+    if (![2, 3, 4].includes(languageLevelMin)) {
+      setFeedback({
+        tone: "warning",
+        message: "Level bahasa harus 2, 3, atau 4.",
+      });
+      return;
+    }
+
+    const fieldsList = parseLines(form.fields);
+    const documentsList = parseLines(form.documents);
+    if (fieldsList.length === 0) {
+      setFeedback({
+        tone: "warning",
+        message: "Bidang studi minimal 1 item (satu per baris).",
+      });
+      return;
+    }
+    if (documentsList.length === 0) {
+      setFeedback({
+        tone: "warning",
+        message: "Dokumen wajib minimal 1 item (satu per baris).",
+      });
+      return;
+    }
+    if (form.levels.length === 0) {
+      setFeedback({
+        tone: "warning",
+        message: "Pilih minimal 1 jenjang (S1, S2, atau S3).",
+      });
+      return;
+    }
+
+    const trimmedDescription = form.description.trim();
+    const benefitsList = parseLines(form.benefits);
+    const tagsList = parseLines(form.tags);
+    const trimmedFlag = form.flag.trim() || defaultFlagForCountry(form.country);
+    const languageLabel = form.languageLabel.trim();
+    const levelsList = DEGREE_LEVEL_OPTIONS.filter((level) =>
+      form.levels.includes(level),
+    );
+
     setSaving(true);
     try {
       if (mode === "create") {
         const id = slugifyId(trimmedTitle);
-        const languageLabel = form.languageLabel.trim();
         const payload = {
           id,
           title: trimmedTitle,
@@ -386,31 +497,32 @@ export function AdminOpportunitiesClient() {
           type: form.type,
           category: form.category,
           country: form.country.trim() || "Indonesia",
-          flag: defaultFlagForCountry(form.country),
-          levels: ["S1"] as const,
+          flag: trimmedFlag,
+          dataKind: form.dataKind,
+          levels: levelsList,
           funding: form.funding,
           deadline: form.deadline,
-          fields: ["Semua bidang"],
+          fields: fieldsList,
           summary: trimmedSummary,
-          description: trimmedSummary,
-          benefits: ["Pendanaan sesuai ketentuan resmi penyelenggara"],
+          description: trimmedDescription,
+          benefits: benefitsList,
           requirements: {
             gpaMin,
             semesterMin,
             semesterMax,
             language: languageLabel
-              ? { levelMin: 3 as const, label: languageLabel }
+              ? { levelMin: languageLevelMin, label: languageLabel }
               : null,
             nomination: form.nomination,
-            workYears: 0,
+            workYears,
           },
-          documents: ["CV / Resume", "Transkrip nilai"],
+          documents: documentsList,
           sourceUrl: trimmedSource,
           verifiedAt: form.verifiedAt || todayIso(),
-          tags: [],
+          tags: tagsList,
           featured: false,
           status: form.status,
-          sortOrder: opportunities.length + 1,
+          sortOrder,
         };
 
         const result = await adminFetch<{ opportunity: AdminOpportunity }>(
@@ -439,9 +551,36 @@ export function AdminOpportunitiesClient() {
         if (form.type !== initialForm.type) patch.type = form.type;
         if (form.country.trim() !== initialForm.country) {
           patch.country = form.country.trim();
-          patch.flag = defaultFlagForCountry(form.country);
+          if (trimmedFlag === initialForm.flag) {
+            patch.flag = defaultFlagForCountry(form.country);
+          }
+        }
+        if (trimmedFlag !== initialForm.flag) patch.flag = trimmedFlag;
+        if (form.dataKind !== initialForm.dataKind) {
+          patch.dataKind = form.dataKind;
         }
         if (form.funding !== initialForm.funding) patch.funding = form.funding;
+        if (levelsList.join() !== initialForm.levels.join()) {
+          patch.levels = levelsList;
+        }
+        if (parseLines(form.fields).join("\n") !== parseLines(initialForm.fields).join("\n")) {
+          patch.fields = fieldsList;
+        }
+        if (trimmedDescription !== initialForm.description.trim()) {
+          patch.description = trimmedDescription;
+        }
+        if (benefitsList.join("\n") !== parseLines(initialForm.benefits).join("\n")) {
+          patch.benefits = benefitsList;
+        }
+        if (documentsList.join("\n") !== parseLines(initialForm.documents).join("\n")) {
+          patch.documents = documentsList;
+        }
+        if (tagsList.join("\n") !== parseLines(initialForm.tags).join("\n")) {
+          patch.tags = tagsList;
+        }
+        if (sortOrder !== Number(initialForm.sortOrder)) {
+          patch.sortOrder = sortOrder;
+        }
         if (form.status !== initialForm.status) patch.status = form.status;
         if (form.deadline !== initialForm.deadline) patch.deadline = form.deadline;
         if (form.verifiedAt !== initialForm.verifiedAt) {
@@ -465,14 +604,15 @@ export function AdminOpportunitiesClient() {
         if (form.nomination !== initialForm.nomination) {
           reqPatch.nomination = form.nomination;
         }
-        if (form.languageLabel.trim() !== initialForm.languageLabel.trim()) {
-          const cleanLang = form.languageLabel.trim();
-          reqPatch.language = cleanLang
-            ? {
-                levelMin:
-                  selectedOpportunity.requirements.language?.levelMin ?? 3,
-                label: cleanLang,
-              }
+        if (workYears !== Number(initialForm.workYears)) {
+          reqPatch.workYears = workYears;
+        }
+        if (
+          languageLabel !== initialForm.languageLabel.trim() ||
+          form.languageLevel !== initialForm.languageLevel
+        ) {
+          reqPatch.language = languageLabel
+            ? { levelMin: languageLevelMin, label: languageLabel }
             : null;
         }
         if (Object.keys(reqPatch).length > 0) {
@@ -605,7 +745,9 @@ export function AdminOpportunitiesClient() {
       </div>
 
       <Callout tone="slate" className="mt-6">
-        {DATA_NOTICE}
+        {selectedOpportunity && mode === "edit"
+          ? dataOriginMeta(selectedOpportunity.dataKind).notice
+          : DATA_NOTICE}
       </Callout>
 
       {listError && (
@@ -708,6 +850,9 @@ export function AdminOpportunitiesClient() {
                       </div>
                       <div className="flex flex-wrap items-center gap-1.5">
                         <Badge tone={meta.tone}>{meta.short}</Badge>
+                        <Badge tone={dataOriginMeta(item.dataKind).tone}>
+                          {dataOriginMeta(item.dataKind).label}
+                        </Badge>
                         <Badge
                           tone={
                             item.status === "published" ? "emerald" : "slate"
@@ -759,108 +904,128 @@ export function AdminOpportunitiesClient() {
             )}
 
             <form onSubmit={handleSave} className="mt-5 space-y-4">
-              <Field label="Judul program" htmlFor="editor-title">
-                <Input
-                  id="editor-title"
-                  value={form.title}
-                  onChange={(event) =>
-                    setForm((prev) => ({ ...prev, title: event.target.value }))
-                  }
-                  required
-                />
-              </Field>
+              <fieldset className="space-y-4 rounded-card border border-line p-4">
+                <legend className="px-1 font-display text-sm font-bold text-ink">
+                  Identitas
+                </legend>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Kategori" htmlFor="editor-category">
-                  <Select
-                    id="editor-category"
-                    value={form.category}
-                    onChange={(event) => {
-                      const nextCategory = event.target
-                        .value as OpportunityCategory;
-                      const inferredType: OpportunityType =
-                        nextCategory === "Exchange"
-                          ? "Exchange"
-                          : nextCategory === "Magang"
-                            ? "Magang"
-                            : "Beasiswa";
-                      setForm((prev) => ({
-                        ...prev,
-                        category: nextCategory,
-                        type: mode === "create" ? inferredType : prev.type,
-                      }));
-                    }}
-                  >
-                    {OPPORTUNITY_CATEGORIES.map((category) => (
-                      <option key={category} value={category}>
-                        {category}
-                      </option>
-                    ))}
-                  </Select>
-                </Field>
-
-                <Field label="Status publikasi" htmlFor="editor-status">
-                  <Select
-                    id="editor-status"
-                    value={form.status}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        status: event.target.value as OpportunityStatus,
-                      }))
-                    }
-                  >
-                    <option value="published">published</option>
-                    <option value="draft">draft</option>
-                  </Select>
-                </Field>
-              </div>
-
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Tenggat pendaftaran" htmlFor="editor-deadline">
+                <Field label="Judul program" htmlFor="editor-title">
                   <Input
-                    id="editor-deadline"
-                    type="date"
-                    value={form.deadline}
+                    id="editor-title"
+                    value={form.title}
                     onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        deadline: event.target.value,
-                      }))
+                      setForm((prev) => ({ ...prev, title: event.target.value }))
                     }
                     required
                   />
                 </Field>
 
-                <Field label="Tanggal verifikasi" htmlFor="editor-verified-at">
-                  <Input
-                    id="editor-verified-at"
-                    type="date"
-                    value={form.verifiedAt}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        verifiedAt: event.target.value,
-                      }))
-                    }
-                    required
-                  />
-                </Field>
-              </div>
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Kategori" htmlFor="editor-category">
+                    <Select
+                      id="editor-category"
+                      value={form.category}
+                      onChange={(event) => {
+                        const nextCategory = event.target
+                          .value as OpportunityCategory;
+                        const inferredType: OpportunityType =
+                          nextCategory === "Exchange"
+                            ? "Exchange"
+                            : nextCategory === "Magang"
+                              ? "Magang"
+                              : "Beasiswa";
+                        setForm((prev) => ({
+                          ...prev,
+                          category: nextCategory,
+                          type: mode === "create" ? inferredType : prev.type,
+                        }));
+                      }}
+                    >
+                      {OPPORTUNITY_CATEGORIES.map((category) => (
+                        <option key={category} value={category}>
+                          {category}
+                        </option>
+                      ))}
+                    </Select>
+                  </Field>
 
-              <div className="grid gap-3 sm:grid-cols-2">
-                <Field label="Penyelenggara" htmlFor="editor-organizer">
-                  <Input
-                    id="editor-organizer"
-                    value={form.organizer}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        organizer: event.target.value,
-                      }))
-                    }
-                  />
-                </Field>
+                  <Field label="Tipe" htmlFor="editor-type">
+                    <Select
+                      id="editor-type"
+                      value={form.type}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          type: event.target.value as OpportunityType,
+                        }))
+                      }
+                    >
+                      <option value="Beasiswa">Beasiswa</option>
+                      <option value="Exchange">Exchange</option>
+                      <option value="Magang">Magang</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Status publikasi" htmlFor="editor-status">
+                    <Select
+                      id="editor-status"
+                      value={form.status}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          status: event.target.value as OpportunityStatus,
+                        }))
+                      }
+                    >
+                      <option value="published">published</option>
+                      <option value="draft">draft</option>
+                    </Select>
+                  </Field>
+
+                  <Field label="Asal data" htmlFor="editor-data-kind">
+                    <Select
+                      id="editor-data-kind"
+                      value={form.dataKind}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          dataKind: event.target.value as DataKind,
+                        }))
+                      }
+                    >
+                      <option value="contoh">Data contoh</option>
+                      <option value="resmi">Resmi</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_120px]">
+                  <Field label="Penyelenggara" htmlFor="editor-organizer">
+                    <Input
+                      id="editor-organizer"
+                      value={form.organizer}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          organizer: event.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+
+                  <Field label="Flag" htmlFor="editor-flag">
+                    <Input
+                      id="editor-flag"
+                      value={form.flag}
+                      onChange={(event) =>
+                        setForm((prev) => ({ ...prev, flag: event.target.value }))
+                      }
+                      maxLength={16}
+                    />
+                  </Field>
+                </div>
 
                 <Field label="Negara" htmlFor="editor-country">
                   <Input
@@ -874,128 +1039,345 @@ export function AdminOpportunitiesClient() {
                     }
                   />
                 </Field>
-              </div>
+              </fieldset>
 
-              <Field label="Tautan sumber resmi" htmlFor="editor-source-url">
-                <Input
-                  id="editor-source-url"
-                  type="url"
-                  value={form.sourceUrl}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      sourceUrl: event.target.value,
-                    }))
-                  }
-                  placeholder="https://..."
-                  required
-                />
-              </Field>
+              <fieldset className="space-y-4 rounded-card border border-line p-4">
+                <legend className="px-1 font-display text-sm font-bold text-ink">
+                  Syarat &amp; matching
+                </legend>
 
-              <div className="grid gap-3 sm:grid-cols-3">
-                <Field label="IPK minimum" htmlFor="editor-gpa-min">
+                <div className="grid gap-3 sm:grid-cols-3">
+                  <Field label="IPK minimum" htmlFor="editor-gpa-min">
+                    <Input
+                      id="editor-gpa-min"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      max="4"
+                      value={form.gpaMin}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          gpaMin: event.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+
+                  <Field label="Semester min" htmlFor="editor-sem-min">
+                    <Input
+                      id="editor-sem-min"
+                      type="number"
+                      min="1"
+                      max="14"
+                      value={form.semesterMin}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          semesterMin: event.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+
+                  <Field label="Semester maks" htmlFor="editor-sem-max">
+                    <Input
+                      id="editor-sem-max"
+                      type="number"
+                      min="1"
+                      max="14"
+                      value={form.semesterMax}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          semesterMax: event.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_140px]">
+                  <Field
+                    label="Syarat bahasa Inggris"
+                    htmlFor="editor-language"
+                    hint="Kosongkan bila program tidak mensyaratkan skor bahasa."
+                  >
+                    <Input
+                      id="editor-language"
+                      value={form.languageLabel}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          languageLabel: event.target.value,
+                        }))
+                      }
+                      placeholder="Contoh: IELTS 6.0 / TOEFL iBT 80"
+                    />
+                  </Field>
+
+                  <Field label="Level bahasa" htmlFor="editor-language-level">
+                    <Select
+                      id="editor-language-level"
+                      value={form.languageLevel}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          languageLevel: event.target.value,
+                        }))
+                      }
+                    >
+                      <option value="2">Level 2</option>
+                      <option value="3">Level 3</option>
+                      <option value="4">Level 4</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Pengalaman kerja (tahun)" htmlFor="editor-work-years">
+                    <Input
+                      id="editor-work-years"
+                      type="number"
+                      step="1"
+                      min="0"
+                      max="20"
+                      value={form.workYears}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          workYears: event.target.value,
+                        }))
+                      }
+                    />
+                  </Field>
+
+                  <Field label="Funding" htmlFor="editor-funding">
+                    <Select
+                      id="editor-funding"
+                      value={form.funding}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          funding: event.target.value as Funding,
+                        }))
+                      }
+                    >
+                      <option value="Penuh">Penuh</option>
+                      <option value="Sebagian">Sebagian</option>
+                    </Select>
+                  </Field>
+                </div>
+
+                <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface2/60 px-3.5 py-2.5">
+                  <input
+                    id="editor-nomination"
+                    type="checkbox"
+                    checked={form.nomination}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        nomination: event.target.checked,
+                      }))
+                    }
+                    className="h-4 w-4 rounded border-line text-brand-600 focus:ring-brand-600"
+                  />
+                  <label
+                    htmlFor="editor-nomination"
+                    className="text-sm font-medium text-ink"
+                  >
+                    Wajib nominasi kampus
+                  </label>
+                </div>
+
+                <fieldset>
+                  <legend className="text-sm font-medium text-ink">
+                    Jenjang
+                  </legend>
+                  <div className="mt-2 flex flex-wrap gap-2">
+                    {DEGREE_LEVEL_OPTIONS.map((level) => {
+                      const checked = form.levels.includes(level);
+                      return (
+                        <label
+                          key={level}
+                          className="flex items-center gap-2 rounded-xl border border-line bg-surface2/60 px-3 py-2 text-sm font-medium text-ink"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setForm((prev) => ({
+                                ...prev,
+                                levels: checked
+                                  ? prev.levels.filter((item) => item !== level)
+                                  : [...prev.levels, level],
+                              }))
+                            }
+                            className="h-4 w-4 rounded border-line text-brand-600 focus:ring-brand-600"
+                          />
+                          {level}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </fieldset>
+              </fieldset>
+
+              <fieldset className="space-y-4 rounded-card border border-line p-4">
+                <legend className="px-1 font-display text-sm font-bold text-ink">
+                  Referensi &amp; tampilan
+                </legend>
+
+                <Field label="Tautan sumber resmi" htmlFor="editor-source-url">
                   <Input
-                    id="editor-gpa-min"
+                    id="editor-source-url"
+                    type="url"
+                    value={form.sourceUrl}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        sourceUrl: event.target.value,
+                      }))
+                    }
+                    placeholder="https://..."
+                    required
+                  />
+                </Field>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field label="Tenggat pendaftaran" htmlFor="editor-deadline">
+                    <Input
+                      id="editor-deadline"
+                      type="date"
+                      value={form.deadline}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          deadline: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                  </Field>
+
+                  <Field label="Tanggal verifikasi" htmlFor="editor-verified-at">
+                    <Input
+                      id="editor-verified-at"
+                      type="date"
+                      value={form.verifiedAt}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          verifiedAt: event.target.value,
+                        }))
+                      }
+                      required
+                    />
+                  </Field>
+                </div>
+
+                <Field label="Ringkasan program" htmlFor="editor-summary">
+                  <Textarea
+                    id="editor-summary"
+                    value={form.summary}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        summary: event.target.value,
+                      }))
+                    }
+                    rows={3}
+                    required
+                  />
+                </Field>
+
+                <Field label="Deskripsi" htmlFor="editor-description">
+                  <Textarea
+                    id="editor-description"
+                    value={form.description}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        description: event.target.value,
+                      }))
+                    }
+                    rows={4}
+                  />
+                </Field>
+
+                <Field label="Benefit" htmlFor="editor-benefits" hint="Satu item per baris.">
+                  <Textarea
+                    id="editor-benefits"
+                    value={form.benefits}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        benefits: event.target.value,
+                      }))
+                    }
+                    rows={3}
+                  />
+                </Field>
+
+                <Field label="Dokumen" htmlFor="editor-documents" hint="Satu item per baris. Minimal 1.">
+                  <Textarea
+                    id="editor-documents"
+                    value={form.documents}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        documents: event.target.value,
+                      }))
+                    }
+                    rows={3}
+                  />
+                </Field>
+
+                <Field label="Bidang studi" htmlFor="editor-fields" hint="Satu item per baris. Minimal 1.">
+                  <Textarea
+                    id="editor-fields"
+                    value={form.fields}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        fields: event.target.value,
+                      }))
+                    }
+                    rows={3}
+                  />
+                </Field>
+
+                <Field label="Tag" htmlFor="editor-tags" hint="Satu item per baris.">
+                  <Textarea
+                    id="editor-tags"
+                    value={form.tags}
+                    onChange={(event) =>
+                      setForm((prev) => ({
+                        ...prev,
+                        tags: event.target.value,
+                      }))
+                    }
+                    rows={2}
+                  />
+                </Field>
+
+                <Field label="Urutan tampil" htmlFor="editor-sort-order">
+                  <Input
+                    id="editor-sort-order"
                     type="number"
-                    step="0.01"
+                    step="1"
                     min="0"
-                    max="4"
-                    value={form.gpaMin}
+                    max="10000"
+                    value={form.sortOrder}
                     onChange={(event) =>
                       setForm((prev) => ({
                         ...prev,
-                        gpaMin: event.target.value,
+                        sortOrder: event.target.value,
                       }))
                     }
                   />
                 </Field>
-
-                <Field label="Semester min" htmlFor="editor-sem-min">
-                  <Input
-                    id="editor-sem-min"
-                    type="number"
-                    min="1"
-                    max="14"
-                    value={form.semesterMin}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        semesterMin: event.target.value,
-                      }))
-                    }
-                  />
-                </Field>
-
-                <Field label="Semester maks" htmlFor="editor-sem-max">
-                  <Input
-                    id="editor-sem-max"
-                    type="number"
-                    min="1"
-                    max="14"
-                    value={form.semesterMax}
-                    onChange={(event) =>
-                      setForm((prev) => ({
-                        ...prev,
-                        semesterMax: event.target.value,
-                      }))
-                    }
-                  />
-                </Field>
-              </div>
-
-              <Field
-                label="Syarat bahasa Inggris"
-                htmlFor="editor-language"
-                hint="Kosongkan bila program tidak mensyaratkan skor bahasa."
-              >
-                <Input
-                  id="editor-language"
-                  value={form.languageLabel}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      languageLabel: event.target.value,
-                    }))
-                  }
-                  placeholder="Contoh: IELTS 6.0 / TOEFL iBT 80"
-                />
-              </Field>
-
-              <div className="flex items-center gap-2.5 rounded-xl border border-line bg-surface2/60 px-3.5 py-2.5">
-                <input
-                  id="editor-nomination"
-                  type="checkbox"
-                  checked={form.nomination}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      nomination: event.target.checked,
-                    }))
-                  }
-                  className="h-4 w-4 rounded border-line text-brand-600 focus:ring-brand-600"
-                />
-                <label
-                  htmlFor="editor-nomination"
-                  className="text-sm font-medium text-ink"
-                >
-                  Wajib nominasi kampus
-                </label>
-              </div>
-
-              <Field label="Ringkasan program" htmlFor="editor-summary">
-                <Textarea
-                  id="editor-summary"
-                  value={form.summary}
-                  onChange={(event) =>
-                    setForm((prev) => ({
-                      ...prev,
-                      summary: event.target.value,
-                    }))
-                  }
-                  rows={3}
-                  required
-                />
-              </Field>
+              </fieldset>
 
               <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
                 <Button type="submit" disabled={saving || deleting}>

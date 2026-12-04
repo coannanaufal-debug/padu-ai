@@ -10,6 +10,7 @@ export type EnglishTest = "IELTS" | "TOEFL iBT" | "Duolingo" | "Belum ada";
 export type TargetLevel = "S1" | "S2" | "Exchange";
 export type EligibilityStatus = "eligible" | "needs-action" | "not-eligible";
 export type MatchLabel = "Kuat" | "Cukup" | "Lemah";
+export type DataKind = "contoh" | "resmi";
 
 export interface LanguageRequirement {
   levelMin: 2 | 3 | 4;
@@ -47,6 +48,7 @@ export interface Opportunity {
   verifiedAt: string;
   tags: string[];
   featured?: boolean;
+  dataKind?: DataKind;
 }
 
 export interface Profile {

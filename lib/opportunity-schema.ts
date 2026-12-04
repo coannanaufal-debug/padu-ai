@@ -38,6 +38,7 @@ export const opportunityCategorySchema = z.enum([
 export const degreeLevelSchema = z.enum(["S1", "S2", "S3"]);
 export const fundingSchema = z.enum(["Penuh", "Sebagian"]);
 export const opportunityStatusSchema = z.enum(["published", "draft"]);
+export const dataKindSchema = z.enum(["contoh", "resmi"]);
 
 export const languageRequirementSchema = z.object({
   levelMin: z.union([z.literal(2), z.literal(3), z.literal(4)]),
@@ -113,6 +114,7 @@ export const opportunityCreateSchema = z.object({
   featured: z.boolean().default(false),
   status: opportunityStatusSchema.default("draft"),
   sortOrder: z.number().int().min(0).max(10000).default(100),
+  dataKind: dataKindSchema.default("contoh"),
 });
 
 export const opportunityPatchSchema = z.object({
@@ -137,6 +139,7 @@ export const opportunityPatchSchema = z.object({
   featured: z.boolean().optional(),
   status: opportunityStatusSchema.optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
+  dataKind: dataKindSchema.optional(),
 });
 
 export type OpportunityCreateInput = z.infer<typeof opportunityCreateSchema>;
@@ -170,6 +173,7 @@ export function toOpportunityRow(
   if (input.featured !== undefined) row.featured = input.featured;
   if (input.status !== undefined) row.status = input.status;
   if (input.sortOrder !== undefined) row.sort_order = input.sortOrder;
+  if (input.dataKind !== undefined) row.data_kind = input.dataKind;
   if (verifiedBy !== undefined) row.verified_by = verifiedBy;
 
   return row;
