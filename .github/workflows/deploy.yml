@@ -45,6 +45,11 @@ jobs:
           STATIC_EXPORT: "1"
         run: npm run build
 
+      - name: Arahkan ke Vercel
+        env:
+          NEXT_PUBLIC_BASE_PATH: ${{ steps.base.outputs.value }}
+        run: node scripts/pages-redirect.mjs
+
       - name: Upload artifact
         uses: actions/upload-pages-artifact@v3
         with:
