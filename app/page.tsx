@@ -130,6 +130,10 @@ export default function LandingPage() {
     [opportunities],
   );
 
+  const sampleHasContoh = sampleMatches.some(
+    ({ opportunity }) => opportunity.dataKind !== "resmi",
+  );
+
   // Kartu peluang di sekitar globe hero (deterministik dari data program).
   const heroCards = useMemo(() => {
     const fromSample = sampleMatches.map(({ opportunity, match }) => ({
@@ -538,8 +542,10 @@ export default function LandingPage() {
           ))}
         </div>
 
-        <Callout tone="warning" className="mt-4">
-          {DATA_NOTICE}
+        <Callout tone={sampleHasContoh ? "warning" : "success"} className="mt-4">
+          {sampleHasContoh
+            ? DATA_NOTICE
+            : "Program di atas memakai sumber resmi penyelenggara. Cek tautan sumber untuk tanggal terbaru."}
         </Callout>
       </section>
 
