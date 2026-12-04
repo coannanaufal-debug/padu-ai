@@ -47,7 +47,9 @@ async function main(): Promise<void> {
   const accessToken = requireEnv("SUPABASE_ACCESS_TOKEN");
   const projectRef = requireEnv("SUPABASE_PROJECT_REF");
 
-  const query = await readFile("supabase/migrations/0001_init.sql", "utf8");
+  const migrationPath = process.argv[2] ?? "supabase/migrations/0001_init.sql";
+  const query = await readFile(migrationPath, "utf8");
+  console.log(`Menerapkan ${migrationPath}`);
   const name = `padu_ai_init_${Date.now()}`;
 
   const response = await fetch(
