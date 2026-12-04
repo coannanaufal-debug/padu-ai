@@ -3,6 +3,8 @@
 import { useMemo, useRef } from "react";
 import { useFrame } from "@react-three/fiber";
 import * as THREE from "three";
+import { feature } from "topojson-client";
+import landTopology from "world-atlas/land-110m.json";
 
 type GlobeProps = {
   radius?: number;
@@ -12,76 +14,110 @@ type GlobeProps = {
   interactive?: boolean;
 };
 
-const WATER = "#0E9F86";
-const WATER_LIGHT = "#23C2A0";
-const LAND = "#EAF7EF";
-const LAND_EDGE = "#FFFFFF";
-const GRID = "#D4F0E3";
+const OCEAN_TOP = "#2FC4A6";
+const OCEAN_MID = "#0E9F86";
+const OCEAN_BOTTOM = "#07584B";
+const LAND = "#D7F5E6";
+const LAND_EDGE = "rgba(255,255,255,0.7)";
+const GRID = "rgba(214,247,234,0.22)";
+
+type Ring = number[][];
+
+// Geometri daratan diproses sekali (110m, ringan) lalu dipakai untuk tekstur.
+let cachedRings: Ring[] | null = null;
+function getLandRings(): Ring[] {
+  if (cachedRings) return cachedRings;
+  const topo = landTopology as unknown as Parameters<typeof feature>[0] & {
+    objects: { land: object };
+  };
+  const geo = feature(topo, topo.objects.land as never) as unknown as {
+    type: string;
+    geometry?: { type: string; coordinates: unknown };
+    features?: Array<{ geometry: { type: string; coordinates: unknown } }>;
+  };
+  const geoms = geo.features
+    ? geo.features.map((f) => f.geometry)
+    : geo.geometry
+      ? [geo.geometry]
+      : [];
+  const rings: Ring[] = [];
+  for (const g of geoms) {
+    const polys = g.type === "MultiPolygon"
+      ? (g.coordinates as number[][][][])
+      : [g.coordinates as number[][][]];
+    for (const poly of polys) {
+      for (const ring of poly) rings.push(ring);
+    }
+  }
+  cachedRings = rings;
+  return rings;
+}
 
 function makeGlobeTexture(compact: boolean): THREE.Texture | null {
-  const width = compact ? 512 : 1024;
-  const height = compact ? 256 : 512;
+  const width = compact ? 1024 : 2048;
+  const height = width / 2;
   const canvas = document.createElement("canvas");
   canvas.width = width;
   canvas.height = height;
   const ctx = canvas.getContext("2d");
   if (!ctx) return null;
 
-  // Ocean gradient (stylized, not real geospatial data).
+  // Ocean: soft vertical gradient, darker toward the south pole.
   const grad = ctx.createLinearGradient(0, 0, 0, height);
-  grad.addColorStop(0, WATER_LIGHT);
-  grad.addColorStop(0.5, WATER);
-  grad.addColorStop(1, "#0B8571");
+  grad.addColorStop(0, OCEAN_TOP);
+  grad.addColorStop(0.5, OCEAN_MID);
+  grad.addColorStop(1, OCEAN_BOTTOM);
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, width, height);
 
-  // Simplified landmasses (illustrative shapes; no factual map claim).
-  const landBlobs: Array<[number, number, number, number]> = [
-    [0.2, 0.42, 0.1, 0.16],
-    [0.24, 0.58, 0.07, 0.13],
-    [0.52, 0.4, 0.12, 0.18],
-    [0.56, 0.58, 0.09, 0.15],
-    [0.74, 0.45, 0.14, 0.2],
-    [0.82, 0.72, 0.06, 0.1],
-    [0.34, 0.3, 0.05, 0.07],
-  ];
-
-  ctx.fillStyle = LAND;
-  ctx.strokeStyle = LAND_EDGE;
-  ctx.lineWidth = Math.max(2, width * 0.003);
-  for (const [cx, cy, rx, ry] of landBlobs) {
-    ctx.beginPath();
-    ctx.ellipse(cx * width, cy * height, rx * width, ry * height, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-  }
-
-  // Light latitude / longitude grid lines.
+  // Graticule: latitude / longitude lines every 15 degrees.
   ctx.strokeStyle = GRID;
-  ctx.lineWidth = Math.max(1, width * 0.0012);
-  ctx.globalAlpha = 0.5;
-  const lines = compact ? 12 : 16;
-  for (let i = 1; i < lines; i += 1) {
-    const x = (i / lines) * width;
+  ctx.lineWidth = Math.max(1, width / 1024);
+  for (let lon = -180; lon <= 180; lon += 15) {
+    const x = ((lon + 180) / 360) * width;
     ctx.beginPath();
     ctx.moveTo(x, 0);
     ctx.lineTo(x, height);
     ctx.stroke();
   }
-  const latLines = compact ? 6 : 8;
-  for (let i = 1; i < latLines; i += 1) {
-    const y = (i / latLines) * height;
+  for (let lat = -75; lat <= 75; lat += 15) {
+    const y = ((90 - lat) / 180) * height;
     ctx.beginPath();
     ctx.moveTo(0, y);
     ctx.lineTo(width, y);
     ctx.stroke();
   }
-  ctx.globalAlpha = 1;
+
+  // Real landmasses projected from lon/lat (equirectangular).
+  const project = (lon: number, lat: number): [number, number] => [
+    ((lon + 180) / 360) * width,
+    ((90 - lat) / 180) * height,
+  ];
+  const rings = getLandRings();
+  ctx.beginPath();
+  for (const ring of rings) {
+    let prevLon = ring[0][0];
+    ring.forEach(([lon, lat], i) => {
+      // Skip segments that cross the antimeridian (avoids streaks across the map).
+      const [x, y] = project(lon, lat);
+      if (i === 0 || Math.abs(lon - prevLon) > 180) {
+        ctx.moveTo(x, y);
+      } else {
+        ctx.lineTo(x, y);
+      }
+      prevLon = lon;
+    });
+    ctx.closePath();
+  }
+  ctx.fillStyle = LAND;
+  ctx.fill("nonzero");
+  ctx.strokeStyle = LAND_EDGE;
+  ctx.lineWidth = Math.max(1, width / 900);
+  ctx.stroke();
 
   const texture = new THREE.CanvasTexture(canvas);
   texture.colorSpace = THREE.SRGBColorSpace;
-  texture.anisotropy = compact ? 2 : 4;
-  texture.wrapS = THREE.RepeatWrapping;
+  texture.anisotropy = compact ? 2 : 8;
   texture.needsUpdate = true;
   return texture;
 }
@@ -94,53 +130,73 @@ export function Globe({
 }: GlobeProps) {
   const spinRef = useRef<THREE.Group>(null);
   const parallaxRef = useRef<THREE.Group>(null);
+  const orbitDotRef = useRef<THREE.Group>(null);
   const texture = useMemo(() => makeGlobeTexture(compact), [compact]);
 
-  const segments = compact ? 32 : 64;
+  const segments = compact ? 48 : 96;
 
   useFrame((state, delta) => {
     if (spinRef.current) {
-      spinRef.current.rotation.y += delta * (compact ? 0.12 : 0.16);
+      spinRef.current.rotation.y += delta * (compact ? 0.08 : 0.1);
+    }
+    if (orbitDotRef.current) {
+      orbitDotRef.current.rotation.z += delta * (compact ? 0.18 : 0.22);
     }
     if (parallaxRef.current && interactive && !compact) {
       const { x, y } = state.pointer;
-      const targetX = THREE.MathUtils.lerp(parallaxRef.current.rotation.x, -y * 0.06, 0.04);
-      const targetY = THREE.MathUtils.lerp(parallaxRef.current.rotation.y, x * 0.06, 0.04);
-      parallaxRef.current.rotation.x = targetX;
-      parallaxRef.current.rotation.y = targetY;
+      parallaxRef.current.rotation.x = THREE.MathUtils.lerp(
+        parallaxRef.current.rotation.x,
+        -y * 0.05,
+        0.04,
+      );
+      parallaxRef.current.rotation.y = THREE.MathUtils.lerp(
+        parallaxRef.current.rotation.y,
+        x * 0.05,
+        0.04,
+      );
     }
   });
 
   return (
     <group ref={parallaxRef} position={position}>
-      {/* soft glow base */}
+      {/* soft halo behind the globe */}
       <mesh>
-        <sphereGeometry args={[radius * 1.02, segments, segments]} />
-        <meshBasicMaterial color="#D9F5EC" transparent opacity={0.18} />
+        <sphereGeometry args={[radius * 1.06, segments, segments]} />
+        <meshBasicMaterial color="#BDEBDD" transparent opacity={0.12} depthWrite={false} />
       </mesh>
 
-      <group ref={spinRef} rotation={[0.18, 0, 0.05]}>
+      <group ref={spinRef} rotation={[0.32, -Math.PI / 2, 0.12]}>
         <mesh>
           <sphereGeometry args={[radius, segments, segments]} />
           <meshStandardMaterial
             map={texture ?? undefined}
-            color={texture ? "#FFFFFF" : WATER}
-            roughness={0.82}
-            metalness={0.02}
+            color={texture ? "#FFFFFF" : OCEAN_MID}
+            roughness={0.62}
+            metalness={0}
           />
-        </mesh>
-
-        {/* rim light ring */}
-        <mesh rotation={[Math.PI / 2, 0, 0]}>
-          <torusGeometry args={[radius * 1.001, radius * 0.012, 8, compact ? 64 : 128]} />
-          <meshBasicMaterial color="#FFFFFF" transparent opacity={0.22} />
         </mesh>
       </group>
 
-      {/* orbit ring (static tilt) */}
-      <mesh rotation={[Math.PI / 2.4, 0.15, 0]}>
-        <torusGeometry args={[radius * 1.34, radius * 0.006, 8, compact ? 80 : 160]} />
-        <meshBasicMaterial color="#FFFFFF" transparent opacity={0.35} />
+      {/* orbit ring with a travelling marker */}
+      <group rotation={[Math.PI / 2.6, 0.18, 0.1]}>
+        <mesh>
+          <torusGeometry args={[radius * 1.32, radius * 0.007, 8, compact ? 96 : 192]} />
+          <meshBasicMaterial color="#CFF3E5" transparent opacity={0.7} />
+        </mesh>
+        {!compact && (
+          <group ref={orbitDotRef}>
+            <mesh position={[radius * 1.32, 0, 0]}>
+              <sphereGeometry args={[radius * 0.028, 16, 16]} />
+              <meshBasicMaterial color="#FFFFFF" />
+            </mesh>
+          </group>
+        )}
+      </group>
+
+      {/* faint outer ring for depth */}
+      <mesh rotation={[Math.PI / 2.1, -0.2, 0.1]}>
+        <torusGeometry args={[radius * 1.62, radius * 0.003, 8, compact ? 80 : 160]} />
+        <meshBasicMaterial color="#B8E6D4" transparent opacity={0.35} />
       </mesh>
     </group>
   );
