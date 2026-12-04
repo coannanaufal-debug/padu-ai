@@ -62,15 +62,34 @@ export function GlobeArt({
       <circle cx="50" cy="50" r="44" fill={`url(#${id("ocean")})`} />
 
       <g clipPath={`url(#${id("clip")})`}>
-        <g
-          fill={`url(#${id("land")})`}
-          stroke="rgba(255,255,255,0.8)"
-          strokeWidth="0.3"
-          strokeLinejoin="round"
-        >
-          {LAND_PATHS.map((d, i) => (
-            <path key={i} d={d} />
-          ))}
+        {/*
+          Daratan berputar: dua salinan berdampingan digeser horizontal
+          sehingga loop-nya mulus tanpa jeda. Dimatikan otomatis saat
+          prefers-reduced-motion (lihat globals.css).
+        */}
+        <g className="globe-spin">
+          <g
+            fill={`url(#${id("land")})`}
+            stroke="rgba(255,255,255,0.8)"
+            strokeWidth="0.3"
+            strokeLinejoin="round"
+          >
+            {LAND_PATHS.map((d, i) => (
+              <path key={i} d={d} />
+            ))}
+          </g>
+          <g
+            transform="translate(100 0)"
+            fill={`url(#${id("land")})`}
+            stroke="rgba(255,255,255,0.8)"
+            strokeWidth="0.3"
+            strokeLinejoin="round"
+            aria-hidden="true"
+          >
+            {LAND_PATHS.map((d, i) => (
+              <path key={`dup-${i}`} d={d} />
+            ))}
+          </g>
         </g>
 
         <g stroke="rgba(255,255,255,0.16)" strokeWidth="0.22">

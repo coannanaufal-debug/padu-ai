@@ -102,6 +102,23 @@ body {
   scrollbar-width: none;
 }
 
+/* Rotasi globe ilustrasi di hero. Daratan (plus salinan kedua di x+100)
+   digeser tepat satu lebar viewBox, jadi loop terlihat mulus tanpa jeda.
+   Satuan px pada transform SVG = satuan user (0..100), bukan piksel layar. */
+@keyframes globe-spin {
+  from {
+    transform: translateX(0);
+  }
+  to {
+    transform: translateX(-100px);
+  }
+}
+
+.globe-spin {
+  animation: globe-spin 60s linear infinite;
+  will-change: transform;
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
@@ -110,5 +127,9 @@ body {
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .globe-spin {
+    animation: none !important;
   }
 }
