@@ -10,21 +10,32 @@ const HeroScene = dynamic(() => import("./hero-3d-scene"), {
 
 export function Hero3DClient({ poster }: { poster: React.ReactNode }) {
   const [enabled, setEnabled] = useState(false);
+  const [compact, setCompact] = useState(false);
 
   useEffect(() => {
-    const query = window.matchMedia(
-      "(min-width: 768px) and (prefers-reduced-motion: no-preference)",
-    );
-    const update = () => setEnabled(query.matches);
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+    const smallScreen = window.matchMedia("(max-width: 767px)");
+
+    const update = () => {
+      setEnabled(!reduceMotion.matches);
+      setCompact(smallScreen.matches);
+    };
+
     update();
-    query.addEventListener("change", update);
-    return () => query.removeEventListener("change", update);
+    reduceMotion.addEventListener("change", update);
+    smallScreen.addEventListener("change", update);
+    return () => {
+      reduceMotion.removeEventListener("change", update);
+      smallScreen.removeEventListener("change", update);
+    };
   }, []);
 
   if (!enabled) return <>{poster}</>;
 
   return (
-    <div className="hero-3d-canvas relative h-[430px] w-full lg:h-[470px]">
+    <div
+      className="hero-3d-canvas relative h-[360px] w-full min-w-0 sm:h-[430px] lg:h-[470px]"
+    >
       <div
         className="pointer-events-none absolute inset-0 rounded-stage"
         style={{
@@ -33,7 +44,7 @@ export function Hero3DClient({ poster }: { poster: React.ReactNode }) {
         }}
         aria-hidden="true"
       />
-      <HeroScene />
+      <HeroScene compact={compact} />
     </div>
   );
 }

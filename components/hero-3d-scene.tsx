@@ -7,6 +7,7 @@ import { useGSAP } from "@gsap/react";
 import gsap from "gsap";
 import * as THREE from "three";
 import type { Group } from "three";
+import { Globe } from "./globe-3d";
 
 gsap.registerPlugin(useGSAP);
 
@@ -98,7 +99,15 @@ function makeCardTexture(card: CardData) {
   return texture;
 }
 
-function ProgramCard({ card, index }: { card: CardData; index: number }) {
+function ProgramCard({
+  card,
+  index,
+  compact = false,
+}: {
+  card: CardData;
+  index: number;
+  compact?: boolean;
+}) {
   const ref = useRef<Group>(null);
   const [hovered, setHovered] = useState(false);
   const texture = useMemo(() => makeCardTexture(card), [card]);
@@ -141,6 +150,7 @@ function ProgramCard({ card, index }: { card: CardData; index: number }) {
         ref={ref}
         position={card.position}
         rotation={card.rotation}
+        scale={compact ? 0.8 : 1}
         onPointerOver={() => setHovered(true)}
         onPointerOut={() => setHovered(false)}
       >
@@ -156,45 +166,60 @@ function ProgramCard({ card, index }: { card: CardData; index: number }) {
   );
 }
 
-function SceneContent() {
+function SceneContent({ compact = false }: { compact?: boolean }) {
   const root = useRef<Group>(null);
 
   useFrame(({ pointer }) => {
     if (!root.current) return;
     root.current.rotation.y = THREE.MathUtils.lerp(
       root.current.rotation.y,
-      pointer.x * 0.16,
+      pointer.x * (compact ? 0 : 0.16),
       0.04,
     );
     root.current.rotation.x = THREE.MathUtils.lerp(
       root.current.rotation.x,
-      -pointer.y * 0.1,
+      -pointer.y * (compact ? 0 : 0.1),
       0.04,
     );
   });
 
+  const visibleCards = compact ? cards.slice(0, 3) : cards;
+
   return (
-    <group ref={root}>
-      {cards.map((card, index) => (
-        <ProgramCard key={card.title} card={card} index={index} />
-      ))}
-    </group>
+    <>
+      <Globe
+        compact={compact}
+        radius={compact ? 1.12 : 1.35}
+        position={compact ? [0, -0.12, -1.05] : [0, -0.15, -0.85]}
+        interactive={!compact}
+      />
+      <group ref={root}>
+        {visibleCards.map((card, index) => (
+          <ProgramCard
+            key={card.title}
+            card={card}
+            index={index}
+            compact={compact}
+          />
+        ))}
+      </group>
+    </>
   );
 }
 
-export default function Hero3DScene() {
+export default function Hero3DScene({ compact = false }: { compact?: boolean }) {
   return (
     <Canvas
-      dpr={[1, 1.5]}
+      dpr={compact ? [1, 1] : [1, 1.5]}
       frameloop="always"
       gl={{ antialias: true, alpha: true, powerPreference: "high-performance" }}
-      camera={{ position: [0, 0, 4.6], fov: 45 }}
+      camera={{ position: [0, 0, compact ? 5.0 : 4.6], fov: 45 }}
       fallback={<div className="h-full w-full" aria-hidden="true" />}
     >
       <ambientLight intensity={1.5} />
       <directionalLight position={[3, 4, 5]} intensity={2.1} />
       <pointLight position={[-4, -2, 3]} intensity={18} color="#F05A22" />
-      <SceneContent />
+      <SceneContent compact={compact} />
     </Canvas>
   );
 }
