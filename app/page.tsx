@@ -21,7 +21,7 @@ import {
   Sparkles,
   Upload,
 } from "lucide-react";
-import { Hero3DClient } from "@/components/hero-3d-client";
+import { HeroVisual } from "@/components/hero-visual";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { SampleReview } from "@/components/sample-review";
 import {
@@ -130,6 +130,32 @@ export default function LandingPage() {
     [opportunities],
   );
 
+  // Kartu peluang di sekitar globe hero (deterministik dari data program).
+  const heroCards = useMemo(() => {
+    const fromSample = sampleMatches.map(({ opportunity, match }) => ({
+      title: opportunity.title,
+      country: opportunity.country,
+      flag: opportunity.flag,
+      status:
+        match.status === "eligible"
+          ? ("Layak" as const)
+          : ("Perlu dilengkapi" as const),
+    }));
+    if (fromSample.length >= 4) return fromSample.slice(0, 4);
+
+    const usedTitles = new Set(fromSample.map((card) => card.title));
+    const extra = opportunities
+      .filter((opportunity) => !usedTitles.has(opportunity.title))
+      .slice(0, 4 - fromSample.length)
+      .map((opportunity) => ({
+        title: opportunity.title,
+        country: opportunity.country,
+        flag: opportunity.flag,
+        status: "Perlu dilengkapi" as const,
+      }));
+    return [...fromSample, ...extra];
+  }, [sampleMatches, opportunities]);
+
   useGSAP(() => {
     const mm = gsap.matchMedia();
     mm.add("(prefers-reduced-motion: no-preference)", () => {
@@ -228,9 +254,10 @@ export default function LandingPage() {
             </div>
 
             <div className="hero-stage relative min-w-0 lg:pl-4">
-              <Hero3DClient
+              <HeroVisual
+                cards={heroCards}
                 poster={
-                  <div className="relative">
+                  <div className="relative mt-6">
                     <Stage className="p-4 sm:p-6">
                       <div className="flex items-center justify-between gap-3 border-b border-line pb-4">
                         <div>
@@ -301,9 +328,9 @@ export default function LandingPage() {
                 }
               />
               <p className="sr-only">
-                Contoh kartu program dalam adegan tiga dimensi: GKS 2027, IISMA
-                2027, Stipendium Hungaricum 2027, dan Global UGRAD 2027,
-                masing-masing dengan status kelayakan dan tenggat.
+                Contoh kartu peluang di sekitar ilustrasi bola dunia: GKS 2027,
+                IISMA 2027, Stipendium Hungaricum 2027, dan Global UGRAD 2027,
+                masing-masing dengan status kelayakan.
               </p>
             </div>
           </div>
