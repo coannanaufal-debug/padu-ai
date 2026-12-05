@@ -17,10 +17,30 @@ const jakarta = Plus_Jakarta_Sans({
   display: "swap",
 });
 
+const siteUrl =
+  (process.env.NEXT_PUBLIC_SITE_URL || "").trim() ||
+  "https://udream-ai-swart.vercel.app";
+
+const siteTitle = "UDream AI — Kesiapan aplikasi beasiswa";
+const siteDescription =
+  "Profil kelayakan tiga menit, direktori 55 program beasiswa berlabel Resmi atau Data contoh, dan review dokumen dengan rubric program.";
+
 export const metadata: Metadata = {
-  title: "UDream AI — Kesiapan aplikasi beasiswa",
-  description:
-    "Profil kelayakan tiga menit, direktori beasiswa terverifikasi, dan review dokumen dengan rubric program. Prototipe frontend.",
+  metadataBase: new URL(siteUrl),
+  title: siteTitle,
+  description: siteDescription,
+  openGraph: {
+    type: "website",
+    siteName: "UDream AI",
+    locale: "id_ID",
+    title: siteTitle,
+    description: siteDescription,
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: siteTitle,
+    description: siteDescription,
+  },
 };
 
 export default function RootLayout({

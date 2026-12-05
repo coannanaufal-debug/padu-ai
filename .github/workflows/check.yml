@@ -1,0 +1,53 @@
+# Pemeriksaan cepat setiap push ke main dan setiap pull request.
+# Tidak butuh izin tulis: hanya membaca isi repo.
+name: Check
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    # Secret di level job supaya bisa dipakai di kondisi `if` per langkah.
+    env:
+      NEXT_PUBLIC_SUPABASE_URL: ${{ secrets.NEXT_PUBLIC_SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Setup Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      # Tipe TypeScript harus bersih sebelum merge.
+      - name: Typecheck
+        run: npx tsc --noEmit
+
+      # Uji logika status lamaran (tanpa database).
+      - name: Test status aplikasi
+        run: npm run test:status
+
+      # Beri tahu di log kalau pemeriksaan katalog dilewati.
+      - name: Catat data:check dilewati
+        if: env.NEXT_PUBLIC_SUPABASE_URL == '' || env.SUPABASE_SERVICE_ROLE_KEY == ''
+        run: echo "data:check dilewati: secrets Supabase belum diisi"
+
+      # Pemeriksaan katalog butuh koneksi Supabase; jalankan bila secret ada.
+      - name: Pemeriksaan integritas katalog
+        if: env.NEXT_PUBLIC_SUPABASE_URL != '' && env.SUPABASE_SERVICE_ROLE_KEY != ''
+        run: npm run data:check

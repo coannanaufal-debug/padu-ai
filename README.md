@@ -1,10 +1,10 @@
-# UDream AI — Prototype Frontend
+# UDream AI
 
-**Demo live:** https://coannanaufal-debug.github.io/padu-ai/
+Platform kesiapan aplikasi beasiswa: profil kelayakan tiga menit, direktori program terverifikasi, dan review dokumen dengan rubric program.
 
-[![Deploy ke GitHub Pages](https://github.com/coannanaufal-debug/padu-ai/actions/workflows/deploy.yml/badge.svg)](https://github.com/coannanaufal-debug/padu-ai/actions/workflows/deploy.yml)
+**Situs utama:** https://udream-ai-swart.vercel.app
 
-Prototipe frontend untuk platform kesiapan aplikasi beasiswa. Dibuat untuk demo alur produk, bukan produksi.
+Aplikasi berjalan penuh di Vercel (Next.js App Router) dengan Supabase sebagai database dan autentikasi. GitHub Pages hanya dipakai sebagai pengalih: isinya satu halaman yang mengarahkan pengunjung ke domain Vercel.
 
 ## Menjalankan lokal
 
@@ -15,47 +15,57 @@ npm run dev
 
 Buka `http://localhost:3000`.
 
-## Build statis
+## Variabel lingkungan
 
-Proyek memakai `output: "export"`, sehingga build menghasilkan situs statis di folder `out/`.
+Isi `.env.local` (lihat `.env.example`):
 
-```bash
-npm run build
-npx serve out
-```
+| Variabel | Keterangan |
+| :--- | :--- |
+| `NEXT_PUBLIC_SUPABASE_URL` | URL project Supabase, boleh dipakai di browser |
+| `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Kunci anon, tetap dibatasi RLS |
+| `SUPABASE_SERVICE_ROLE_KEY` | **Server-only**, melewati RLS; hanya untuk script/CI |
+| `NEXT_PUBLIC_SITE_URL` | Opsional; basis URL metadata dan sitemap |
 
-Untuk mensimulasikan GitHub Pages project site, set base path saat build:
+Perintah otomasi cloud membaca `.env.cloud.local` (lihat `.env.cloud.example`): `SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`, `VERCEL_TOKEN`, `ADMIN_EMAIL`, dan opsional `GOOGLE_CLIENT_ID`/`GOOGLE_CLIENT_SECRET` untuk login Google.
 
-```powershell
-$env:NEXT_PUBLIC_BASE_PATH="/padu-ai"; npm run build
-```
+## Perintah
 
-```bash
-# macOS/Linux
-NEXT_PUBLIC_BASE_PATH=/padu-ai npm run build
-```
+| Perintah | Kegunaan |
+| :--- | :--- |
+| `npm run data:check` | Memeriksa integritas katalog di Supabase (duplikat, data resmi tanpa sumber, tenggat lampau, dll.). Keluar dengan kode 1 bila ada masalah. |
+| `npm run test:status` | Uji logika status lamaran tanpa database. |
+| `npm run cloud:deploy` | Deploy ke Vercel memakai token di `.env.cloud.local`. |
+| `npm run cloud:auth` | Mengatur provider autentikasi Supabase (termasuk sesi anonim dan Google). |
+| `npm run cloud:admin` | Menjadikan satu email sebagai admin di tabel `public.users`. |
 
-## Deploy ke GitHub Pages
+`npm run cloud:migrate` menjalankan migrasi SQL di `supabase/migrations/`.
 
-Workflow `.github/workflows/deploy.yml` membangun dan menerbitkan situs setiap ada push ke branch `main`.
+## Autentikasi
 
-Sekali saja setelah repo dibuat:
+Sesi dimulai sebagai tamu anonim, jadi alur tidak pernah terhalang login. Saat pengguna masuk dengan Google, identitas Google ditautkan ke sesi tamu lewat `linkIdentity()`, sehingga profil dan data lokal tidak hilang. Login hanya dibutuhkan untuk sinkronisasi lintas perangkat dan fitur akun.
 
-1. Buka **Settings → Pages**.
-2. Pada **Build and deployment → Source**, pilih **GitHub Actions**.
-3. Jalankan workflow **Deploy ke GitHub Pages** dari tab Actions, atau push commit baru ke `main`.
+## Katalog
 
-Alamat situs: `https://<username>.github.io/<nama-repo>/`. Workflow menghitung base path otomatis dari nama repo.
+Katalog berisi 55 program terbit. Setiap baris diberi label:
+
+- **Resmi** — sudah dicek ke pengumuman penyelenggara, punya `source_url` dan `verified_at` (37 program).
+- **Data contoh** — ilustratif untuk prototipe, tanpa tanggal dan tanpa verifikasi (18 program).
+
+Program resmi yang siklusnya sudah tutup tetap tampil dengan label **Ditutup**, disertai siklus berikutnya bila diketahui. Status siklus diturunkan dari tenggat, sehingga tidak ada klaim "dibuka" yang bertentangan dengan tanggal.
+
+Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom dicatat di `verification_logs` (audit per-field), termasuk kolom `data_kind`, `source_url`, dan `verified_at`.
 
 ## Halaman
 
 | Rute | Isi |
 | :--- | :--- |
 | `/` | Landing page, contoh output, cara kerja, perbandingan, FAQ |
-| `/assessment` | Profil kelayakan 4 langkah, tersimpan di localStorage |
+| `/assessment` | Profil kelayakan 4 langkah, tersimpan di localStorage dan disinkronkan ke akun |
 | `/dashboard` | Ringkasan kelayakan, peluang sesuai target jenjang, tenggat terdekat, dan rencana belajar 12 minggu |
-| `/opportunities` | Direktori 4 kategori (nasional, internasional, exchange, magang) dengan pencarian, filter, dan status kelayakan |
+| `/opportunities` | Direktori 4 kategori (nasional, internasional, exchange, magang) dengan pencarian, filter, status kelayakan, dan label asal data |
 | `/opportunities/[id]` | Detail, syarat per komponen, rencana belajar, checklist dokumen, tautan sumber, dan unduh PDF |
+| `/admin/opportunities` | Panel admin: kelola program, label Resmi/Data contoh, status siklus, dan riwayat verifikasi |
+| `/auth/callback` | Penanganan kembalian OAuth Google |
 | `/reviewer` | Alur review dokumen concierge dan simulasi pembayaran |
 | `/pricing` | Perbandingan paket gratis, review tunggal, dan paket 3 review |
 | `/profile` | Profil tersimpan, ekspor data, hapus data |
@@ -70,18 +80,23 @@ Setiap peluang yang cocok menghasilkan rencana belajar tiga fase (fondasi, persi
 
 Menu mobile memakai drawer dari kanan dengan fokus keyboard, Esc, dan scroll lock. Hormati `prefers-reduced-motion`; animasi dimatikan otomatis oleh aturan global.
 
-## Batasan prototipe
+## GitHub Pages hanya pengalih
 
-- Tidak ada backend, autentikasi, atau pembayaran nyata.
-- Data 26 program adalah contoh. Tanggal dan syarat bukan pengumuman resmi.
+Workflow `.github/workflows/deploy.yml` tidak lagi membangun aplikasi. Ia menjalankan `scripts/pages-redirect.mjs` untuk mengganti seluruh halaman hasil static export dengan satu halaman pengalih ke `https://udream-ai-swart.vercel.app`, lalu menerbitkannya ke Pages. Path, query, dan hash ikut diteruskan. Aplikasi sesungguhnya selalu dilayani Vercel.
+
+## Batasan
+
+- Review dokumen dan pembayaran masih simulasi; tidak ada transaksi nyata.
 - File yang dipilih di halaman review tidak diunggah ke server.
+- Data contoh tidak punya pengumuman resmi, tanggal verifikasi, maupun tenggat. Label Resmi tetap bisa berubah sewaktu-waktu; periksa tautan sumber.
+- Pemeriksaan integritas katalog bergantung pada Supabase; tanpa secrets, langkah itu dilewati di CI dan ditandai di log.
 - PDF dibuat di browser dan tidak disimpan di server.
-- Semua state disimpan di localStorage browser.
+- Profil, simpanan, dan checklist tersimpan di localStorage serta disinkronkan ke Supabase untuk pengguna yang punya sesi.
 
 ## Keputusan produk yang terlihat di UI
 
 - Kelayakan adalah filter keras. Peluang yang tidak memenuhi syarat tetap terlihat di direktori, tetapi ditandai dan dijelaskan alasannya.
 - Skor kecocokan tidak ditampilkan sebagai persentase. Yang tampil adalah label Kuat/Cukup/Lemah dan alasan per komponen.
-- Setiap peluang menampilkan tautan sumber dan tanggal verifikasi.
+- Setiap peluang resmi menampilkan tautan sumber dan tanggal verifikasi; data contoh diberi label yang jelas.
 - Tidak ada testimoni atau logo mitra fiktif.
 - Landing page menyatakan status prototipe secara terbuka.
