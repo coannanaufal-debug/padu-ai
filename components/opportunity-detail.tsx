@@ -183,6 +183,7 @@ export function OpportunityDetail({
     toggleSaved,
     checklists,
     toggleDocument,
+    isAnonymous,
   } = useApp();
   const { opportunities, source } = useOpportunities();
 
@@ -620,8 +621,19 @@ export function OpportunityDetail({
                   ) : (
                     <Bookmark className="h-4 w-4" aria-hidden="true" />
                   )}
-                  {isSaved ? "Tersimpan" : "Simpan peluang"}
+                  {isAnonymous
+                    ? isSaved
+                      ? "Tersimpan di perangkat"
+                      : "Simpan di perangkat"
+                    : isSaved
+                      ? "Tersimpan ke akun"
+                      : "Simpan peluang"}
                 </Button>
+                {isAnonymous && (
+                  <p className="text-center text-[11px] leading-relaxed text-ink-faint">
+                    Hubungkan Google agar tersimpan lintas perangkat.
+                  </p>
+                )}
               </div>
               <p className="mt-3 text-center text-xs leading-relaxed text-ink-faint">
                 Review Rp 39.000 · balasan maksimal 48 jam

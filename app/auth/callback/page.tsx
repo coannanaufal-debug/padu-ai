@@ -3,6 +3,7 @@
 import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
+import { useApp } from "@/components/app-provider";
 import { ButtonLink, Eyebrow, Skeleton } from "@/components/ui";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
@@ -29,6 +30,7 @@ export default function AuthCallbackPage() {
 function CallbackContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
+  const { syncNow } = useApp();
   const code = searchParams.get("code");
   const started = useRef(false);
   const [error, setError] = useState<string | null>(null);
@@ -57,6 +59,13 @@ function CallbackContent() {
           setError("Gagal masuk. Silakan coba lagi dari halaman utama.");
           return;
         }
+        // Masuk sudah berhasil. Sinkronisasi gagal tidak membatalkan alur,
+        // pengguna bisa mengulangnya nanti dari halaman profil.
+        try {
+          await syncNow();
+        } catch {
+          // Sengaja diabaikan: data lokal tetap dipakai sampai sinkron berikutnya.
+        }
         router.replace("/dashboard");
       } catch {
         setError("Gagal masuk. Silakan coba lagi dari halaman utama.");
@@ -64,7 +73,7 @@ function CallbackContent() {
     }
 
     void exchange();
-  }, [code, router]);
+  }, [code, router, syncNow]);
 
   return (
     <section className="container-page flex min-h-[60vh] items-center justify-center py-16">

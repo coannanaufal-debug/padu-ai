@@ -43,9 +43,12 @@ export default function ProfilePage() {
     saved,
     checklists,
     reviewOrder,
+    cloudState,
+    syncNow,
     resetAll,
   } = useApp();
   const [confirmOpen, setConfirmOpen] = useState(false);
+  const [syncing, setSyncing] = useState(false);
 
   if (!hydrated) {
     return (
@@ -66,7 +69,8 @@ export default function ProfilePage() {
           </h1>
           <p className="mt-3 text-sm leading-relaxed text-ink-muted sm:text-base">
             Profil dipakai untuk menghitung kelayakan dan menyimpan preferensi.
-            Di prototipe ini, semuanya hanya tersimpan di browser.
+            Data tersimpan di perangkat ini dan tersinkron ke akun bila kamu
+            masuk atau menghubungkan Google.
           </p>
           <div className="mt-6">
             <ButtonLink href="/assessment">
@@ -127,6 +131,16 @@ export default function ProfilePage() {
     router.push("/");
   }
 
+  async function retrySync() {
+    setSyncing(true);
+    try {
+      await syncNow();
+    } catch {
+      // Status error tetap tampil supaya pengguna bisa mencoba lagi.
+    }
+    setSyncing(false);
+  }
+
   return (
     <>
       <section className="container-page pt-9 sm:pt-11">
@@ -166,7 +180,21 @@ export default function ProfilePage() {
                 <h2 className="font-display text-lg font-bold text-ink">
                   Data profil
                 </h2>
-                <Badge tone="amber">Hanya di browser</Badge>
+                <Badge
+                  tone={
+                    cloudState === "synced"
+                      ? "emerald"
+                      : cloudState === "error"
+                        ? "rose"
+                        : "amber"
+                  }
+                >
+                  {cloudState === "synced"
+                    ? "Tersinkron"
+                    : cloudState === "error"
+                      ? "Sinkron gagal"
+                      : "Di perangkat ini"}
+                </Badge>
               </div>
 
               <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
@@ -322,9 +350,26 @@ export default function ProfilePage() {
                 </h2>
               </div>
               <p className="mt-3 text-xs leading-relaxed text-ink-faint">
-                Data disimpan di localStorage browser ini. Tidak ada server,
-                akun, atau sinkronisasi perangkat.
+                Data tersimpan di perangkat ini dan akan tersinkron ke akun
+                saat kamu masuk atau menghubungkan Google.
+                {cloudState === "synced" && " Data kamu sudah tersinkron."}
               </p>
+              {cloudState === "error" && (
+                <div className="mt-3 flex flex-wrap items-center gap-2 rounded-card border border-rose-200 bg-rose-50 p-3 text-xs leading-relaxed text-rose-700">
+                  <span className="min-w-0 flex-1">
+                    Sinkronisasi gagal. Coba lagi sekarang.
+                  </span>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    className="min-h-10"
+                    onClick={retrySync}
+                    disabled={syncing}
+                  >
+                    {syncing ? "Menyinkron..." : "Coba lagi"}
+                  </Button>
+                </div>
+              )}
               <div className="mt-5 space-y-2">
                 <Button
                   variant="secondary"
@@ -402,7 +447,8 @@ export default function ProfilePage() {
       >
         <p className="text-sm leading-relaxed text-ink-muted">
           Profil, peluang yang disimpan, checklist dokumen, dan status review
-          akan dihapus dari browser ini. Tindakan ini tidak bisa dibatalkan.
+          akan dihapus dari perangkat ini. Data akun yang terhubung juga ikut
+          dihapus. Tindakan ini tidak bisa dibatalkan.
         </p>
         <div className="mt-5 flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
           <Button variant="secondary" className="min-h-10" onClick={() => setConfirmOpen(false)}>
