@@ -134,7 +134,9 @@ export function toOpportunity(row: Record<string, unknown>): Opportunity {
     requirements: asRequirements(row.requirements),
     documents: asStringArray(row.documents),
     sourceUrl: asString(row.source_url),
-    verifiedAt: asString(row.verified_at),
+    // `verified_at` boleh NULL (baris contoh tidak diverifikasi). Memakai
+    // asString akan melempar error dan menjatuhkan seluruh katalog.
+    verifiedAt: asOptionalString(row.verified_at) ?? "",
     tags: asStringArray(row.tags),
     ...(featured !== undefined ? { featured } : {}),
     dataKind,

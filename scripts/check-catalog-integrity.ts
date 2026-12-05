@@ -12,6 +12,9 @@ import { isValidIsoDay } from "../lib/iso-date";
 //  3. Baris terbit yang tenggatnya sudah lewat.
 //  4. Baris `resmi` tanpa source_url atau verified_at.
 //  5. Baris draft yang masih menyimpan tenggat (harus dikosongkan).
+//  6. Kategori di luar daftar resmi.
+//  7. Baris resmi terbit tanpa tenggat dan tanpa next_cycle.
+//  8. Baris `contoh` terbit yang masih punya tenggat atau verified_at.
 config({ path: ".env.local" });
 
 interface Row {
@@ -192,6 +195,21 @@ async function main() {
       problems.push(
         `resmi terbit tanpa tenggat dan tanpa next_cycle: ${r.id} (pengguna tidak tahu kapan harus siap)`,
       );
+    }
+  }
+
+  // 8. Baris `contoh` yang TERBIT tidak boleh membawa tanggal karangan.
+  //    Tenggat dan tanggal verifikasi pada data contoh adalah karangan: tidak
+  //    ada pengumuman resmi yang bisa dirujuk. Kalau dibiarkan, katalog akan
+  //    menampilkan label "Diverifikasi" untuk data yang tidak pernah
+  //    diverifikasi, dan tenggat yang tidak pernah ada.
+  for (const r of published) {
+    if (r.data_kind !== "contoh") continue;
+    if (r.verified_at) {
+      problems.push(`contoh terbit tidak boleh punya verified_at: ${r.id}`);
+    }
+    if (r.deadline) {
+      problems.push(`contoh terbit tidak boleh punya tenggat: ${r.id}`);
     }
   }
 

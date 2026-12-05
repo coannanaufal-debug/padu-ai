@@ -31,30 +31,38 @@ const supabase = createClient(supabaseUrl, serviceRoleKey, {
 });
 
 async function main(): Promise<void> {
-  const rows = OPPORTUNITIES.map((opportunity, index) => ({
-    id: opportunity.id,
-    title: opportunity.title,
-    organizer: opportunity.organizer,
-    type: opportunity.type,
-    category: opportunity.category,
-    country: opportunity.country,
-    flag: opportunity.flag,
-    levels: opportunity.levels,
-    funding: opportunity.funding,
-    deadline: opportunity.deadline,
-    fields: opportunity.fields,
-    summary: opportunity.summary,
-    description: opportunity.description,
-    benefits: opportunity.benefits,
-    requirements: opportunity.requirements,
-    documents: opportunity.documents,
-    source_url: opportunity.sourceUrl,
-    verified_at: opportunity.verifiedAt,
-    tags: opportunity.tags,
-    featured: opportunity.featured ?? false,
-    sort_order: index,
-    status: "published",
-  }));
+  // Baris yang bukan `resmi` adalah data contoh: tanggal karangan tidak boleh
+  // ikut tersimpan, kalau tidak UI akan mengklaimnya "Diverifikasi".
+  const rows = OPPORTUNITIES.map((opportunity, index) => {
+    const dataKind = opportunity.dataKind ?? "contoh";
+    const isSample = dataKind !== "resmi";
+    return {
+      id: opportunity.id,
+      title: opportunity.title,
+      organizer: opportunity.organizer,
+      type: opportunity.type,
+      category: opportunity.category,
+      country: opportunity.country,
+      flag: opportunity.flag,
+      levels: opportunity.levels,
+      funding: opportunity.funding,
+      deadline: isSample ? "" : opportunity.deadline,
+      fields: opportunity.fields,
+      summary: opportunity.summary,
+      description: opportunity.description,
+      benefits: opportunity.benefits,
+      requirements: opportunity.requirements,
+      documents: opportunity.documents,
+      source_url: opportunity.sourceUrl,
+      verified_at: isSample ? null : opportunity.verifiedAt,
+      tags: opportunity.tags,
+      featured: opportunity.featured ?? false,
+      sort_order: index,
+      status: "published",
+      data_kind: dataKind,
+      application_status: isSample ? null : (opportunity.applicationStatus ?? null),
+    };
+  });
 
   const { error } = await supabase
     .from("opportunities")

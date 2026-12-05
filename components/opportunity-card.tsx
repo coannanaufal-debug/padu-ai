@@ -12,6 +12,7 @@ import {
 import { applicationStatusMeta } from "@/lib/application-status";
 import { CATEGORY_META } from "@/lib/categories";
 import { dataOriginMeta } from "@/lib/data-origin";
+import { isValidIsoDay } from "@/lib/iso-date";
 import type { MatchResult, Opportunity } from "@/lib/types";
 import {
   cn,
@@ -234,7 +235,10 @@ export function OpportunityCard({
             </p>
           )}
         </div>
-        <VerifiedStamp date={opportunity.verifiedAt} />
+        {opportunity.dataKind === "resmi" &&
+          isValidIsoDay(opportunity.verifiedAt) && (
+            <VerifiedStamp date={opportunity.verifiedAt} />
+          )}
       </div>
     </article>
   );

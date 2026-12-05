@@ -284,7 +284,12 @@ function drawProgram(
       ["Negara", opportunity.country],
       ["Tenggat", formatDateId(opportunity.deadline)],
       ["Sumber", opportunity.sourceUrl],
-      ["Verifikasi", formatDateId(opportunity.verifiedAt)],
+      [
+        "Verifikasi",
+        opportunity.dataKind === "resmi"
+          ? formatDateId(opportunity.verifiedAt)
+          : "Data contoh, belum diverifikasi",
+      ],
       ["Status kelayakan", statusText(match)],
     ],
     styles: {

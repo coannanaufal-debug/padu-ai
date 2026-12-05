@@ -84,6 +84,7 @@ async function main() {
       "http://localhost:3000/opportunities/mext-2027/",
       "http://localhost:3000/opportunities/amgen-kyoto-2027-resmi/",
       "http://localhost:3000/opportunities/kaust-vsrp-2027-resmi/",
+      "http://localhost:3000/opportunities/iisma-2027/",
       "http://localhost:3000/dashboard/",
     ];
 

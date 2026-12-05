@@ -57,6 +57,10 @@ async function main(): Promise<void> {
 
   const body: Record<string, unknown> = {
     external_anonymous_users_enabled: true,
+    // Akun tamu perlu `linkIdentity()` agar data lokalnya tidak hilang saat
+    // masuk dengan Google. Supabase menolak linkIdentity bila manual linking
+    // mati, jadi setelan ini wajib aktif.
+    security_manual_linking_enabled: true,
   };
 
   // Jangan kirim field Google sama sekali bila kredensialnya tidak lengkap:
@@ -73,6 +77,14 @@ async function main(): Promise<void> {
 
   if (siteUrl) {
     body.site_url = siteUrl;
+    // Supabase mengabaikan `redirectTo` yang tidak ada di allow list, lalu
+    // melempar pengguna ke site_url. Akibatnya /auth/callback tidak pernah
+    // jalan dan kode PKCE tidak tertukar. Daftar ini membuat redirect
+    // produksi dan pengembangan lokal diterima.
+    body.uri_allow_list = [
+      `${siteUrl}/**`,
+      "http://localhost:3000/**",
+    ].join(",");
   }
 
   const response = await fetch(

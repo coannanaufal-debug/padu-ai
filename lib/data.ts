@@ -41,7 +41,7 @@ export const SEMESTER_OPTIONS = [
   { value: 8, label: "Semester 8" },
 ];
 
-export const OPPORTUNITIES: Opportunity[] = [
+const SEED_OPPORTUNITIES: Opportunity[] = [
   {
     id: "iisma-2027",
     title: "IISMA 2027",
@@ -1182,6 +1182,17 @@ export const OPPORTUNITIES: Opportunity[] = [
     tags: ["Kementerian", "Magang", "Kebijakan luar negeri"],
   },
 ];
+
+export const OPPORTUNITIES: Opportunity[] = SEED_OPPORTUNITIES.map(
+  // Data contoh tidak boleh membawa tanggal yang seolah-olah hasil verifikasi.
+  // Array ini juga menjadi katalog cadangan saat API tidak terjangkau dan
+  // sumber seed, jadi tanggal karangan dibuang di sini — sekali, untuk semua
+  // pemakai.
+  (opportunity) =>
+    opportunity.dataKind === "resmi"
+      ? opportunity
+      : { ...opportunity, deadline: "", verifiedAt: "" },
+);
 
 export const SAMPLE_PROFILE: Profile = {
   name: "Nadia Putri",

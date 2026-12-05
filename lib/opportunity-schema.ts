@@ -133,7 +133,8 @@ export const opportunityCreateSchema = z.object({
     .array(z.string().trim().min(1))
     .default(["CV / Resume", "Transkrip nilai"]),
   sourceUrl: httpUrlSchema,
-  verifiedAt: isoDateSchema,
+  // Tanggal verifikasi boleh kosong: baris `contoh` memang tidak diverifikasi.
+  verifiedAt: isoDateSchema.optional(),
   tags: z.array(z.string().trim().min(1)).default([]),
   featured: z.boolean().default(false),
   status: opportunityStatusSchema.default("draft"),
@@ -160,7 +161,8 @@ export const opportunityPatchSchema = z.object({
   requirements: opportunityRequirementsPatchSchema.optional(),
   documents: z.array(z.string().trim().min(1)).optional(),
   sourceUrl: httpUrlSchema.optional(),
-  verifiedAt: isoDateSchema.optional(),
+  // Nullable supaya admin bisa mengosongkan tanggal verifikasi.
+  verifiedAt: isoDateSchema.nullable().optional(),
   tags: z.array(z.string().trim().min(1)).optional(),
   featured: z.boolean().optional(),
   status: opportunityStatusSchema.optional(),
@@ -207,6 +209,21 @@ export function toOpportunityRow(
   }
   if (input.nextCycle !== undefined) row.next_cycle = input.nextCycle;
   if (verifiedBy !== undefined) row.verified_by = verifiedBy;
+
+  // Baris `contoh` tidak boleh membawa tanggal karangan. Tenggat dan tanggal
+  // verifikasi wajib kosong, apa pun yang dikirim pemanggil — kalau tidak,
+  // UI akan menampilkan label "Diverifikasi" untuk data yang tidak pernah
+  // diverifikasi. `resmi` tidak diubah.
+  //
+  // DataKind yang tidak disebut memakai default skema/kolom (`contoh`). Itu
+  // hanya berlaku untuk input lengkap (yang membawa `id`); patch tanpa
+  // `dataKind` berarti "jangan ubah jenis data", jadi baris resmi tetap utuh.
+  const effectiveDataKind =
+    input.dataKind ?? ("id" in input && input.id !== undefined ? "contoh" : undefined);
+  if (effectiveDataKind === "contoh") {
+    row.deadline = "";
+    row.verified_at = null;
+  }
 
   return row;
 }

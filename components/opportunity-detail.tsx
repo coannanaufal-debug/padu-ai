@@ -37,6 +37,7 @@ import {
 import { CATEGORY_META } from "@/lib/categories";
 import { SAMPLE_PROFILE } from "@/lib/data";
 import { dataOriginMeta } from "@/lib/data-origin";
+import { isValidIsoDay } from "@/lib/iso-date";
 import { applicationStatusMeta } from "@/lib/application-status";
 import { evaluateOpportunity } from "@/lib/matching";
 import type { MatchResult, Opportunity, Profile } from "@/lib/types";
@@ -240,6 +241,7 @@ export function OpportunityDetail({
   const hasDeadline = /^\d{4}-\d{2}-\d{2}$/.test(opportunity.deadline.trim());
   const isClosed = opportunity.applicationStatus === "ditutup";
   const needsCheck = opportunity.applicationStatus === "perlu-cek";
+  const isResmi = opportunity.dataKind === "resmi";
   const rows = requirementRows(opportunity, profile);
 
   return (
@@ -281,17 +283,21 @@ export function OpportunityDetail({
                 {opportunity.organizer} · {opportunity.country}
               </p>
               <div className="mt-4 flex flex-wrap items-center gap-x-4 gap-y-2">
-                <VerifiedStamp date={opportunity.verifiedAt} />
-                <span className="text-line" aria-hidden="true">
-                  |
-                </span>
+                {isResmi && isValidIsoDay(opportunity.verifiedAt) && (
+                  <>
+                    <VerifiedStamp date={opportunity.verifiedAt} />
+                    <span className="text-line" aria-hidden="true">
+                      |
+                    </span>
+                  </>
+                )}
                 <a
                   href={opportunity.sourceUrl}
                   target="_blank"
                   rel="noreferrer"
                   className="inline-flex min-h-10 items-center gap-1.5 text-xs font-semibold text-brand-700 transition-colors hover:text-brand-600 hover:underline"
                 >
-                  Sumber resmi
+                  {isResmi ? "Sumber resmi" : "Situs penyelenggara (belum dicek)"}
                   <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
                 </a>
               </div>
@@ -582,9 +588,9 @@ export function OpportunityDetail({
                     Sumber dan verifikasi
                   </p>
                   <p className="mt-1.5 text-xs leading-relaxed text-ink-muted sm:text-sm">
-                    Data terakhir dicek {formatDate(opportunity.verifiedAt)}.
-                    Prototipe ini memakai data contoh, jadi selalu buka
-                    pengumuman resmi sebelum mendaftar.
+                    {isResmi
+                      ? `Data terakhir dicek ${formatDate(opportunity.verifiedAt)}. Prototipe ini memakai data contoh, jadi selalu buka pengumuman resmi sebelum mendaftar.`
+                      : "Baris ini masih data contoh: tanggal, tenggat, dan syarat belum dicek ke pengumuman penyelenggara."}
                   </p>
                   <a
                     href={opportunity.sourceUrl}
@@ -622,6 +628,11 @@ export function OpportunityDetail({
                       {formatDate(opportunity.deadline)}
                     </p>
                   )}
+                  {!isResmi && hasDeadline && (
+                    <p className="text-xs text-ink-faint">
+                      Tanggal contoh, bukan pengumuman resmi.
+                    </p>
+                  )}
                   <p className="text-sm font-medium leading-relaxed text-ink-muted">
                     Tenggat terakhir yang diumumkan untuk siklus ini sudah
                     lewat.
@@ -635,8 +646,10 @@ export function OpportunityDetail({
               ) : needsCheck || !hasDeadline ? (
                 <div className="mt-3 space-y-2">
                   <p className="text-sm font-medium leading-relaxed text-ink-muted">
-                    {statusMeta?.description ??
-                      "Tanggal pasti belum diumumkan di pengumuman resmi."}
+                    {isResmi
+                      ? (statusMeta?.description ??
+                        "Tanggal pasti belum diumumkan di pengumuman resmi.")
+                      : "Tanggal pada baris contoh ini belum dicek ke pengumuman penyelenggara."}
                   </p>
                   <a
                     href={opportunity.sourceUrl}
@@ -644,7 +657,7 @@ export function OpportunityDetail({
                     rel="noreferrer"
                     className="inline-flex min-h-10 items-center gap-1.5 break-all text-xs font-semibold text-brand-700 hover:underline"
                   >
-                    Buka pengumuman resmi
+                    {isResmi ? "Buka pengumuman resmi" : "Buka situs penyelenggara"}
                     <ExternalLink
                       className="h-3.5 w-3.5 shrink-0"
                       aria-hidden="true"
@@ -656,6 +669,11 @@ export function OpportunityDetail({
                   <p className="mt-3 font-display text-xl font-bold text-ink">
                     {formatDate(opportunity.deadline)}
                   </p>
+                  {!isResmi && (
+                    <p className="text-xs text-ink-faint">
+                      Tanggal contoh, bukan pengumuman resmi.
+                    </p>
+                  )}
                   <p
                     className={cn(
                       "mt-1 text-sm font-semibold",

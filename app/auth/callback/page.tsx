@@ -27,11 +27,31 @@ export default function AuthCallbackPage() {
   );
 }
 
+const ERROR_MESSAGES: Record<string, string> = {
+  access_denied:
+    "Kamu membatalkan izin di Google, jadi akun belum tertaut. Data di perangkat ini tetap ada.",
+  identity_already_exists:
+    "Akun Google itu sudah tertaut ke akun UDream lain. Keluar dulu, lalu masuk dengan akun tersebut.",
+  server_error: "Google sedang bermasalah. Coba lagi beberapa saat lagi.",
+  temporarily_unavailable:
+    "Layanan masuk sedang tidak bisa dihubungi. Coba lagi sebentar lagi.",
+};
+
+function describeOAuthError(code: string | null, description: string | null) {
+  if (code && ERROR_MESSAGES[code]) return ERROR_MESSAGES[code];
+  // Deskripsi dari penyedia bisa berbahasa Inggris; jangan ditampilkan mentah.
+  if (description) return "Google tidak menyelesaikan proses masuk. Coba lagi.";
+  return "Tautan masuk tidak valid atau sudah kedaluwarsa.";
+}
+
 function CallbackContent() {
   const searchParams = useSearchParams();
   const router = useRouter();
   const { syncNow } = useApp();
   const code = searchParams.get("code");
+  const errorCode =
+    searchParams.get("error_code") ?? searchParams.get("error");
+  const errorDescription = searchParams.get("error_description");
   const started = useRef(false);
   const [error, setError] = useState<string | null>(null);
 
@@ -40,8 +60,15 @@ function CallbackContent() {
     if (started.current) return;
     started.current = true;
 
+    // Google bisa mengembalikan penolakan (mis. pengguna menekan "Batal")
+    // tanpa `code`. Tanpa cabang ini, pesannya akan salah: "tautan tidak valid".
+    if (errorCode) {
+      setError(describeOAuthError(errorCode, errorDescription));
+      return;
+    }
+
     if (!code) {
-      setError("Tautan masuk tidak valid atau sudah kedaluwarsa.");
+      setError(describeOAuthError(null, null));
       return;
     }
 
@@ -73,7 +100,7 @@ function CallbackContent() {
     }
 
     void exchange();
-  }, [code, router, syncNow]);
+  }, [code, errorCode, errorDescription, router, syncNow]);
 
   return (
     <section className="container-page flex min-h-[60vh] items-center justify-center py-16">

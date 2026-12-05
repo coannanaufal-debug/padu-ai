@@ -12,6 +12,9 @@ next-env.d.ts
 .env.local
 .env.*.local
 
+# Artefak pemeriksaan tautan identitas (berisi email; jangan di-commit)
+.identity-snapshot.json
+
 # Logs and OS files
 npm-debug.log*
 .DS_Store

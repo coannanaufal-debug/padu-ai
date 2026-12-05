@@ -526,7 +526,10 @@ export function AdminOpportunitiesClient() {
           },
           documents: documentsList,
           sourceUrl: trimmedSource,
-          verifiedAt: form.verifiedAt || todayIso(),
+          verifiedAt:
+            form.dataKind === "resmi"
+              ? form.verifiedAt || todayIso()
+              : undefined,
           tags: tagsList,
           featured: false,
           status: form.status,
@@ -883,9 +886,11 @@ export function AdminOpportunitiesClient() {
                           ? `Tenggat: ${formatShortDate(item.deadline)}`
                           : "Tenggat: tidak diumumkan"}
                       </span>
-                      <span>
-                        Diverifikasi: {formatShortDate(item.verifiedAt)}
-                      </span>
+                      {item.dataKind === "resmi" && (
+                        <span>
+                          Diverifikasi: {formatShortDate(item.verifiedAt)}
+                        </span>
+                      )}
                     </div>
                   </button>
                 );
@@ -1277,20 +1282,22 @@ export function AdminOpportunitiesClient() {
                     />
                   </Field>
 
-                  <Field label="Tanggal verifikasi" htmlFor="editor-verified-at">
-                    <Input
-                      id="editor-verified-at"
-                      type="date"
-                      value={form.verifiedAt}
-                      onChange={(event) =>
-                        setForm((prev) => ({
-                          ...prev,
-                          verifiedAt: event.target.value,
-                        }))
-                      }
-                      required
-                    />
-                  </Field>
+                  {form.dataKind === "resmi" && (
+                    <Field label="Tanggal verifikasi" htmlFor="editor-verified-at">
+                      <Input
+                        id="editor-verified-at"
+                        type="date"
+                        value={form.verifiedAt}
+                        onChange={(event) =>
+                          setForm((prev) => ({
+                            ...prev,
+                            verifiedAt: event.target.value,
+                          }))
+                        }
+                        required
+                      />
+                    </Field>
+                  )}
                 </div>
 
                 <div className="grid gap-3 sm:grid-cols-2">

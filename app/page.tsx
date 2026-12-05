@@ -289,7 +289,7 @@ export default function LandingPage() {
                           status="eligible"
                           label="Kuat"
                           note="Negara dan bahasa sesuai"
-                          deadline="2027-03-15"
+                          deadline=""
                         />
                         <MiniMatch
                           title="IISMA 2027"
@@ -297,7 +297,7 @@ export default function LandingPage() {
                           status="needs-action"
                           label="Kuat"
                           note="Butuh nominasi kampus"
-                          deadline="2027-01-15"
+                          deadline=""
                         />
                         <MiniMatch
                           title="Stipendium Hungaricum"
@@ -305,7 +305,7 @@ export default function LandingPage() {
                           status="eligible"
                           label="Cukup"
                           note="Bidang cocok, negara di luar preferensi"
-                          deadline="2027-01-15"
+                          deadline=""
                         />
                       </div>
                     </Stage>
@@ -320,10 +320,10 @@ export default function LandingPage() {
                         </span>
                         <div>
                           <p className="text-xs font-bold text-ink">
-                            Sumber terverifikasi
+                            Contoh tampilan
                           </p>
                           <p className="text-[10px] text-ink-faint">
-                            Diperbarui 12 Nov 2026
+                            Bukan data resmi
                           </p>
                         </div>
                       </div>
@@ -350,8 +350,8 @@ export default function LandingPage() {
           />
           <TrustItem
             icon={<CalendarCheck2 className="h-4 w-4" aria-hidden="true" />}
-            title="Tanggal verifikasi terlihat"
-            text="Setiap peluang menampilkan tautan sumber dan kapan terakhir dicek."
+            title="Tahu mana yang sudah dicek"
+            text="Program berlabel Resmi mencantumkan tautan pengumuman dan tanggal pengecekan. Data contoh diberi label sendiri."
           />
           <TrustItem
             icon={<FileCheck2 className="h-4 w-4" aria-hidden="true" />}
@@ -818,12 +818,16 @@ function MiniMatch({
   note: string;
   deadline: string;
 }) {
-  const days = Math.max(
-    0,
-    Math.ceil(
-      (new Date(`${deadline}T00:00:00`).getTime() - Date.now()) / 86_400_000,
-    ),
-  );
+  const hasDeadline = /^\d{4}-\d{2}-\d{2}$/.test(deadline.trim());
+  const days = hasDeadline
+    ? Math.max(
+        0,
+        Math.ceil(
+          (new Date(`${deadline}T00:00:00`).getTime() - Date.now()) /
+            86_400_000,
+        ),
+      )
+    : 0;
   return (
     <div className="flex items-center gap-3 rounded-xl border border-line bg-surface p-3">
       <span className="text-xl" aria-hidden="true">
@@ -839,7 +843,9 @@ function MiniMatch({
       <div className="shrink-0 text-right">
         <StatusBadge status={status} className="px-2 py-0.5 text-[10px]" />
         <p className="mt-1 text-[10px] font-medium text-ink-faint">
-          {formatShortDate(deadline)} · {pluralDays(days)}
+          {hasDeadline
+            ? `${formatShortDate(deadline)} · ${pluralDays(days)}`
+            : "Tanggal belum diumumkan"}
         </p>
       </div>
     </div>
