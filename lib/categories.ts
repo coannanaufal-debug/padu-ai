@@ -5,6 +5,7 @@ export type CategoryTone = "brand" | "emerald" | "amber" | "rose" | "slate" | "s
 export const OPPORTUNITY_CATEGORIES: OpportunityCategory[] = [
   "Beasiswa Nasional",
   "Beasiswa Internasional",
+  "Beasiswa Swasta",
   "Exchange",
   "Magang",
 ];
@@ -22,6 +23,12 @@ export const CATEGORY_META: Record<
     short: "Internasional",
     description: "Beasiswa penuh atau sebagian untuk studi di luar negeri.",
     tone: "brand",
+  },
+  "Beasiswa Swasta": {
+    short: "Swasta",
+    description:
+      "Beasiswa dari yayasan, organisasi kemasyarakatan, atau perusahaan swasta Indonesia.",
+    tone: "rose",
   },
   Exchange: {
     short: "Exchange",

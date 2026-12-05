@@ -26,6 +26,7 @@ const OPPORTUNITY_TYPES: readonly OpportunityType[] = [
 const OPPORTUNITY_CATEGORIES: readonly OpportunityCategory[] = [
   "Beasiswa Nasional",
   "Beasiswa Internasional",
+  "Beasiswa Swasta",
   "Exchange",
   "Magang",
 ];

@@ -2,6 +2,7 @@ export type OpportunityType = "Beasiswa" | "Exchange" | "Magang";
 export type OpportunityCategory =
   | "Beasiswa Nasional"
   | "Beasiswa Internasional"
+  | "Beasiswa Swasta"
   | "Exchange"
   | "Magang";
 export type Funding = "Penuh" | "Sebagian";

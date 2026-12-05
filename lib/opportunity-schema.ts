@@ -31,6 +31,7 @@ export const opportunityTypeSchema = z.enum([
 export const opportunityCategorySchema = z.enum([
   "Beasiswa Nasional",
   "Beasiswa Internasional",
+  "Beasiswa Swasta",
   "Exchange",
   "Magang",
 ]);
