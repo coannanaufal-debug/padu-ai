@@ -22,7 +22,9 @@ async function main() {
 
   try {
     await delay(2500);
-    const targets = await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) => r.json());
+    const targets = (await fetch(`http://127.0.0.1:${PORT}/json/list`).then((r) =>
+      r.json(),
+    )) as Array<{ type: string; webSocketDebuggerUrl: string }>;
     const page = targets.find((t) => t.type === "page");
     if (!page) throw new Error("no page target");
 
