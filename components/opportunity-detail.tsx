@@ -37,6 +37,7 @@ import {
 import { CATEGORY_META } from "@/lib/categories";
 import { SAMPLE_PROFILE } from "@/lib/data";
 import { dataOriginMeta } from "@/lib/data-origin";
+import { applicationStatusMeta } from "@/lib/application-status";
 import { evaluateOpportunity } from "@/lib/matching";
 import type { MatchResult, Opportunity, Profile } from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
@@ -235,6 +236,10 @@ export function OpportunityDetail({
   ).length;
   const readiness = (checkedCount / opportunity.documents.length) * 100;
   const days = match?.daysLeft ?? daysUntil(opportunity.deadline);
+  const statusMeta = applicationStatusMeta(opportunity.applicationStatus);
+  const hasDeadline = /^\d{4}-\d{2}-\d{2}$/.test(opportunity.deadline.trim());
+  const isClosed = opportunity.applicationStatus === "ditutup";
+  const needsCheck = opportunity.applicationStatus === "perlu-cek";
   const rows = requirementRows(opportunity, profile);
 
   return (
@@ -265,6 +270,9 @@ export function OpportunityDetail({
                   </Badge>
                 ))}
                 <Badge tone={dataOriginMeta(opportunity?.dataKind).tone}>{dataOriginMeta(opportunity?.dataKind).label}</Badge>
+                {statusMeta && (
+                  <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                )}
               </div>
               <h1 className="mt-4 max-w-3xl text-balance font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 {opportunity.title}
@@ -600,12 +608,65 @@ export function OpportunityDetail({
                 </span>
                 Tenggat
               </div>
-              <p className="mt-3 font-display text-xl font-bold text-ink">
-                {formatDate(opportunity.deadline)}
-              </p>
-              <p className={cn("mt-1 text-sm font-semibold", deadlineTone(days))}>
-                {pluralDays(days)}
-              </p>
+
+              {statusMeta && (
+                <div className="mt-3">
+                  <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+                </div>
+              )}
+
+              {isClosed ? (
+                <div className="mt-3 space-y-2">
+                  {hasDeadline && (
+                    <p className="font-display text-xl font-bold text-ink">
+                      {formatDate(opportunity.deadline)}
+                    </p>
+                  )}
+                  <p className="text-sm font-medium leading-relaxed text-ink-muted">
+                    Tenggat terakhir yang diumumkan untuk siklus ini sudah
+                    lewat.
+                  </p>
+                  {opportunity.nextCycle && (
+                    <p className="text-sm leading-relaxed text-ink-muted">
+                      {opportunity.nextCycle}
+                    </p>
+                  )}
+                </div>
+              ) : needsCheck || !hasDeadline ? (
+                <div className="mt-3 space-y-2">
+                  <p className="text-sm font-medium leading-relaxed text-ink-muted">
+                    {statusMeta?.description ??
+                      "Tanggal pasti belum diumumkan di pengumuman resmi."}
+                  </p>
+                  <a
+                    href={opportunity.sourceUrl}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="inline-flex min-h-10 items-center gap-1.5 break-all text-xs font-semibold text-brand-700 hover:underline"
+                  >
+                    Buka pengumuman resmi
+                    <ExternalLink
+                      className="h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                  </a>
+                </div>
+              ) : (
+                <>
+                  <p className="mt-3 font-display text-xl font-bold text-ink">
+                    {formatDate(opportunity.deadline)}
+                  </p>
+                  <p
+                    className={cn(
+                      "mt-1 text-sm font-semibold",
+                      deadlineTone(days),
+                    )}
+                  >
+                    {pluralDays(days)}
+                  </p>
+                </>
+              )}
+
               <div className="mt-5 space-y-2">
                 <ButtonLink href={`/reviewer?opportunity=${opportunity.id}`} className="w-full">
                   Review dokumen

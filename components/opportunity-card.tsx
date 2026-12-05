@@ -9,6 +9,7 @@ import {
   CheckCircle2,
   AlertCircle,
 } from "lucide-react";
+import { applicationStatusMeta } from "@/lib/application-status";
 import { CATEGORY_META } from "@/lib/categories";
 import { dataOriginMeta } from "@/lib/data-origin";
 import type { MatchResult, Opportunity } from "@/lib/types";
@@ -40,6 +41,9 @@ export function OpportunityCard({
 }) {
   const { saved, toggleSaved } = useApp();
   const isSaved = saved.includes(opportunity.id);
+  const statusMeta = applicationStatusMeta(opportunity.applicationStatus);
+  const isClosed = opportunity.applicationStatus === "ditutup";
+  const hasDeadline = /^\d{4}-\d{2}-\d{2}$/.test(opportunity.deadline.trim());
   const days = match?.daysLeft ?? daysUntil(opportunity.deadline);
   const firstGap = match?.gaps[0];
   const firstBlocker = match?.blockers[0];
@@ -48,13 +52,17 @@ export function OpportunityCard({
     <article
       className={cn(
         "card-hover relative flex flex-col rounded-card border border-line bg-surface p-4 shadow-soft sm:p-5",
+        isClosed && "bg-surface2 shadow-none",
         className,
       )}
     >
       <div className="flex items-start justify-between gap-3">
         <div className="flex min-w-0 items-center gap-2.5">
           <span
-            className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface2 text-xl ring-1 ring-inset ring-line"
+            className={cn(
+              "flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-surface2 text-xl ring-1 ring-inset ring-line",
+              isClosed && "opacity-70 grayscale",
+            )}
             aria-hidden="true"
           >
             {opportunity.flag}
@@ -71,6 +79,9 @@ export function OpportunityCard({
               <Badge tone={dataOriginMeta(opportunity.dataKind).tone}>
                 {dataOriginMeta(opportunity.dataKind).label}
               </Badge>
+              {statusMeta && (
+                <Badge tone={statusMeta.tone}>{statusMeta.label}</Badge>
+              )}
             </div>
           </div>
         </div>
@@ -101,7 +112,12 @@ export function OpportunityCard({
           href={`/opportunities/${opportunity.id}`}
           className="group inline-flex items-start gap-1.5"
         >
-          <h3 className="font-display text-lg font-bold leading-snug tracking-tight text-ink group-hover:text-brand-600">
+          <h3
+            className={cn(
+              "font-display text-lg font-bold leading-snug tracking-tight group-hover:text-brand-600",
+              isClosed ? "text-ink-muted" : "text-ink",
+            )}
+          >
             {opportunity.title}
           </h3>
           <ArrowUpRight className="mt-1 h-4 w-4 shrink-0 text-ink-faint transition-colors group-hover:text-brand-600" />
@@ -171,14 +187,52 @@ export function OpportunityCard({
       </div>
 
       <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-line pt-3.5">
-        <div>
-          <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
-            <CalendarDays className="h-3.5 w-3.5 text-ink-faint" aria-hidden="true" />
-            {formatShortDate(opportunity.deadline)}
-          </p>
-          <p className={cn("mt-0.5 text-xs font-medium", deadlineTone(days))}>
-            {pluralDays(days)}
-          </p>
+        <div className="min-w-0">
+          {isClosed ? (
+            <>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <CalendarDays
+                  className="h-3.5 w-3.5 shrink-0 text-ink-faint"
+                  aria-hidden="true"
+                />
+                {statusMeta?.short ?? "Siklus sudah ditutup"}
+              </p>
+              {hasDeadline && (
+                <p className="mt-0.5 text-xs font-medium text-ink-muted">
+                  Tenggat terakhir {formatShortDate(opportunity.deadline)}
+                </p>
+              )}
+            </>
+          ) : opportunity.applicationStatus === "perlu-cek" ? (
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <CalendarDays
+                className="h-3.5 w-3.5 shrink-0 text-ink-faint"
+                aria-hidden="true"
+              />
+              {statusMeta?.short ?? "Tanggal belum diumumkan"}
+            </p>
+          ) : hasDeadline ? (
+            <>
+              <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+                <CalendarDays
+                  className="h-3.5 w-3.5 shrink-0 text-ink-faint"
+                  aria-hidden="true"
+                />
+                {formatShortDate(opportunity.deadline)}
+              </p>
+              <p className={cn("mt-0.5 text-xs font-medium", deadlineTone(days))}>
+                {pluralDays(days)}
+              </p>
+            </>
+          ) : (
+            <p className="flex items-center gap-1.5 text-xs font-semibold text-ink">
+              <CalendarDays
+                className="h-3.5 w-3.5 shrink-0 text-ink-faint"
+                aria-hidden="true"
+              />
+              Tanggal belum diumumkan
+            </p>
+          )}
         </div>
         <VerifiedStamp date={opportunity.verifiedAt} />
       </div>

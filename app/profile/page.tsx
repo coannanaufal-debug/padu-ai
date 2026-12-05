@@ -31,6 +31,7 @@ import {
   daysUntil,
   deadlineTone,
   formatShortDate,
+  hasValidDeadline,
   pluralDays,
 } from "@/lib/utils";
 
@@ -276,7 +277,8 @@ export default function ProfilePage() {
               ) : (
                 <ul className="mt-5 divide-y divide-line">
                   {savedOpportunities.map((opportunity) => {
-                    const days = daysUntil(opportunity.deadline);
+                    const valid = hasValidDeadline(opportunity.deadline);
+                    const days = valid ? daysUntil(opportunity.deadline) : 0;
                     return (
                       <li key={opportunity.id}>
                         <Link
@@ -291,13 +293,15 @@ export default function ProfilePage() {
                               {opportunity.title}
                             </span>
                             <span className="mt-0.5 block text-xs text-ink-faint">
-                              {formatShortDate(opportunity.deadline)}
+                              {valid
+                                ? formatShortDate(opportunity.deadline)
+                                : "Tanggal belum diumumkan"}
                             </span>
                           </span>
                           <span
-                            className={`shrink-0 whitespace-nowrap text-xs font-semibold ${deadlineTone(days)}`}
+                            className={`shrink-0 whitespace-nowrap text-xs font-semibold ${valid ? deadlineTone(days) : "text-ink-faint"}`}
                           >
-                            {pluralDays(days)}
+                            {valid ? pluralDays(days) : "Belum pasti"}
                           </span>
                         </Link>
                       </li>

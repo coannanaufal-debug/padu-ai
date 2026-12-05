@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleAdminError, HttpError, requireAdmin } from "@/lib/admin-auth-server";
+import { checkCycleConsistency } from "@/lib/cycle-guard";
 import {
   opportunityCreateSchema,
   toAdminOpportunity,
@@ -58,6 +59,11 @@ export async function POST(request: Request) {
     }
 
     const row = toOpportunityRow(parsed.data, userId);
+
+    if (parsed.data.dataKind !== "contoh") {
+      const problem = checkCycleConsistency(parsed.data);
+      if (problem) throw new HttpError(problem.status, problem.message);
+    }
 
     const { data, error } = await client
       .from("opportunities")

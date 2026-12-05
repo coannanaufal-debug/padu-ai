@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { handleAdminError, HttpError, requireAdmin } from "@/lib/admin-auth-server";
+import { checkCycleConsistency } from "@/lib/cycle-guard";
 import {
   opportunityPatchSchema,
   opportunityRequirementsSchema,
@@ -78,6 +79,39 @@ export async function PATCH(
     }
 
     const rowPatch = toOpportunityRow(patchData, userId);
+
+    // Validasi gabungan: patch bisa hanya mengubah status, hanya tenggat, atau
+    // keduanya. Yang diperiksa adalah hasil akhirnya, bukan isi patch.
+    const merged = {
+      deadline:
+        patchData.deadline !== undefined
+          ? patchData.deadline
+          : typeof existing.deadline === "string"
+            ? existing.deadline
+            : "",
+      applicationStatus:
+        patchData.applicationStatus !== undefined
+          ? patchData.applicationStatus
+          : (existing.application_status as never),
+      nextCycle:
+        patchData.nextCycle !== undefined
+          ? patchData.nextCycle
+          : typeof existing.next_cycle === "string"
+            ? existing.next_cycle
+            : "",
+    };
+
+    const effectiveKind =
+      patchData.dataKind !== undefined
+        ? patchData.dataKind
+        : typeof existing.data_kind === "string"
+          ? existing.data_kind
+          : "contoh";
+
+    if (effectiveKind !== "contoh") {
+      const problem = checkCycleConsistency(merged);
+      if (problem) throw new HttpError(problem.status, problem.message);
+    }
 
     const { data: updated, error: updateError } = await client
       .from("opportunities")

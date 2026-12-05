@@ -13,6 +13,14 @@ export type EligibilityStatus = "eligible" | "needs-action" | "not-eligible";
 export type MatchLabel = "Kuat" | "Cukup" | "Lemah";
 export type DataKind = "contoh" | "resmi";
 
+/**
+ * Status siklus pendaftaran sebuah program.
+ * - `buka`        : tenggat belum lewat, pelamar bisa langsung mendaftar
+ * - `ditutup`     : siklus sudah lewat, menunggu siklus berikutnya
+ * - `perlu-cek`   : belum ada tanggal pasti di pengumuman resmi
+ */
+export type ApplicationStatus = "buka" | "ditutup" | "perlu-cek";
+
 export interface LanguageRequirement {
   levelMin: 2 | 3 | 4;
   label: string;
@@ -50,6 +58,15 @@ export interface Opportunity {
   tags: string[];
   featured?: boolean;
   dataKind?: DataKind;
+  /**
+   * Status siklus pendaftaran, diturunkan dari `deadline` lewat
+   * `applicationStatusOf`. Tidak pernah disimpan di database: tenggat adalah
+   * satu-satunya sumber kebenaran, karena status yang disimpan terpisah bisa
+   * berbeda dari kenyataan dan menyesatkan pengguna.
+   */
+  applicationStatus?: ApplicationStatus;
+  /** Perkiraan siklus berikutnya, bila pengumuman menyebutnya. */
+  nextCycle?: string;
 }
 
 export interface Profile {
@@ -87,6 +104,8 @@ export interface MatchResult {
   blockers: string[];
   components: MatchComponents;
   daysLeft: number;
+  /** Siklus pendaftaran sudah ditutup; jangan ditampilkan sebagai peluang aktif. */
+  closed?: boolean;
 }
 
 export interface RoadmapStep {

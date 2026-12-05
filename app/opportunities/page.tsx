@@ -25,14 +25,33 @@ import {
 import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
 import { SAMPLE_PROFILE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
-import type { DegreeLevel, Funding, OpportunityCategory } from "@/lib/types";
+import type {
+  ApplicationStatus,
+  DegreeLevel,
+  Funding,
+  OpportunityCategory,
+} from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
-import { cn, daysUntil } from "@/lib/utils";
+import { cn } from "@/lib/utils";
 
 type CategoryFilter = "Semua" | OpportunityCategory;
 type LevelFilter = "Semua" | DegreeLevel;
 type FundingFilter = "Semua" | Funding;
 type SortOption = "deadline" | "relevan" | "judul";
+type StatusFilter = "Semua" | ApplicationStatus;
+
+const STATUS_FILTER_ORDER: ApplicationStatus[] = [
+  "buka",
+  "perlu-cek",
+  "ditutup",
+];
+
+const STATUS_FILTER_LABEL: Record<StatusFilter, string> = {
+  Semua: "Semua",
+  buka: "Dibuka",
+  "perlu-cek": "Belum pasti",
+  ditutup: "Ditutup",
+};
 
 export default function OpportunitiesPage() {
   const { profile, setProfile, hydrated, saved } = useApp();
@@ -43,6 +62,7 @@ export default function OpportunitiesPage() {
   const [country, setCountry] = useState("Semua");
   const [funding, setFunding] = useState<FundingFilter>("Semua");
   const [sort, setSort] = useState<SortOption>("deadline");
+  const [status, setStatus] = useState<StatusFilter>("Semua");
 
   const countries = useMemo(
     () => [
@@ -63,7 +83,7 @@ export default function OpportunitiesPage() {
     [profile, opportunities],
   );
 
-  const baseFiltered = useMemo(() => {
+  const statusBase = useMemo(() => {
     const query = search.trim().toLowerCase();
     return decorated.filter(({ opportunity }) => {
       const matchesSearch =
@@ -83,6 +103,15 @@ export default function OpportunitiesPage() {
       return matchesSearch && matchesLevel && matchesCountry && matchesFunding;
     });
   }, [decorated, search, level, country, funding]);
+
+  const baseFiltered = useMemo(
+    () =>
+      statusBase.filter(
+        ({ opportunity }) =>
+          status === "Semua" || opportunity.applicationStatus === status,
+      ),
+    [statusBase, status],
+  );
 
   const categoryCounts = useMemo(() => {
     const counts = { all: baseFiltered.length } as {
@@ -117,8 +146,22 @@ export default function OpportunitiesPage() {
         return left.daysLeft - right.daysLeft;
       });
     }
+    // Tenggat yang sudah lewat jangan naik ke atas hanya karena hitungannya
+    // di-clamp ke 0. Program yang masih buka didahulukan; yang sudah tutup
+    // tetap tampil, diurutkan dari yang paling baru tutup.
+    const deadlineKey = (value: string) => {
+      const trimmed = value.trim();
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(trimmed)) return Number.POSITIVE_INFINITY;
+      const today = new Date();
+      today.setHours(0, 0, 0, 0);
+      const target = new Date(`${trimmed}T00:00:00`);
+      const raw = Math.ceil((target.getTime() - today.getTime()) / 86_400_000);
+      return raw >= 0 ? raw : 100_000 - raw;
+    };
     return result.sort(
-      (a, b) => daysUntil(a.opportunity.deadline) - daysUntil(b.opportunity.deadline),
+      (a, b) =>
+        deadlineKey(a.opportunity.deadline) -
+        deadlineKey(b.opportunity.deadline),
     );
   }, [baseFiltered, category, sort, profile]);
 
@@ -127,7 +170,8 @@ export default function OpportunitiesPage() {
     (category !== "Semua" ? 1 : 0) +
     (level !== "Semua" ? 1 : 0) +
     (country !== "Semua" ? 1 : 0) +
-    (funding !== "Semua" ? 1 : 0);
+    (funding !== "Semua" ? 1 : 0) +
+    (status !== "Semua" ? 1 : 0);
 
   function resetFilters() {
     setSearch("");
@@ -135,6 +179,7 @@ export default function OpportunitiesPage() {
     setLevel("Semua");
     setCountry("Semua");
     setFunding("Semua");
+    setStatus("Semua");
   }
 
   return (
@@ -288,6 +333,37 @@ export default function OpportunitiesPage() {
                 <option value="judul">Judul A–Z</option>
               </Select>
             </div>
+          </div>
+        </div>
+
+        <div
+          className="mt-4 flex flex-wrap items-center gap-3"
+          role="group"
+          aria-label="Filter status siklus"
+        >
+          <span className="text-xs font-semibold text-ink-muted">Status</span>
+          <div className="inline-flex max-w-full min-w-0 flex-wrap gap-1 rounded-xl border border-line bg-surface2 p-1">
+            {(["Semua", ...STATUS_FILTER_ORDER] as StatusFilter[]).map(
+              (option) => {
+                const isActive = status === option;
+                return (
+                  <button
+                    key={option}
+                    type="button"
+                    aria-pressed={isActive}
+                    onClick={() => setStatus(option)}
+                    className={cn(
+                      "inline-flex items-center rounded-lg px-3 py-1.5 text-xs font-semibold transition-colors",
+                      isActive
+                        ? "bg-ink text-white shadow-sm"
+                        : "text-ink-muted hover:bg-surface hover:text-ink",
+                    )}
+                  >
+                    {STATUS_FILTER_LABEL[option]}
+                  </button>
+                );
+              },
+            )}
           </div>
         </div>
 

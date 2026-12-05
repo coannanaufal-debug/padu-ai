@@ -1,6 +1,8 @@
 import { createClient } from "@supabase/supabase-js";
 import { OPPORTUNITIES } from "@/lib/data";
+import { applicationStatusFor } from "@/lib/application-status";
 import type {
+  ApplicationStatus,
   DataKind,
   DegreeLevel,
   Funding,
@@ -107,6 +109,13 @@ function asRequirements(value: unknown): OpportunityRequirements {
 export function toOpportunity(row: Record<string, unknown>): Opportunity {
   const featured = asOptionalBoolean(row.featured);
   const dataKind: DataKind = row.data_kind === "resmi" ? "resmi" : "contoh";
+  // `deadline` dan `next_cycle` boleh NULL di database. Memakai asString akan
+  // melempar error dan menggagalkan SELURUH katalog (fallback ke data contoh) —
+  // satu kolom kosong tidak boleh menjatuhkan semuanya.
+  const deadline = asOptionalString(row.deadline) ?? "";
+  const override = asApplicationStatus(row.application_status);
+  const applicationStatus = applicationStatusFor(deadline, dataKind, new Date(), override);
+  const nextCycle = asOptionalString(row.next_cycle) ?? "";
   return {
     id: asString(row.id),
     title: asString(row.title),
@@ -117,7 +126,7 @@ export function toOpportunity(row: Record<string, unknown>): Opportunity {
     flag: asString(row.flag),
     levels: asStringArray(row.levels).map((level) => asOneOf(level, DEGREE_LEVELS)),
     funding: asOneOf(row.funding, FUNDINGS),
-    deadline: asString(row.deadline),
+    deadline,
     fields: asStringArray(row.fields),
     summary: asString(row.summary),
     description: asString(row.description),
@@ -129,7 +138,18 @@ export function toOpportunity(row: Record<string, unknown>): Opportunity {
     tags: asStringArray(row.tags),
     ...(featured !== undefined ? { featured } : {}),
     dataKind,
+    ...(applicationStatus !== undefined ? { applicationStatus } : {}),
+    ...(nextCycle ? { nextCycle } : {}),
   };
+}
+
+function asApplicationStatus(
+  value: unknown,
+): Opportunity["applicationStatus"] | null {
+  if (value === "buka" || value === "ditutup" || value === "perlu-cek") {
+    return value;
+  }
+  return null;
 }
 
 function asOptionalBoolean(value: unknown): boolean | undefined {
@@ -138,9 +158,18 @@ function asOptionalBoolean(value: unknown): boolean | undefined {
 }
 
 /**
- * Fetch published opportunities from Supabase when public env vars are present.
+ * Fetch catalogue opportunities from Supabase when public env vars are present.
  * Any missing config, error, empty result, or bad row silently falls back to the
  * bundled seed data so callers never have to handle a rejection.
+ *
+ * Semua baris `published` diambil, apa pun `data_kind`-nya. Program resmi yang
+ * siklusnya sudah tutup tetap terbit dengan label "Ditutup": menyembunyikannya
+ * membuat pengguna tidak tahu program itu ada. Visibilitas hanya soal kolom
+ * `status`; asal data hanya soal `data_kind`.
+ *
+ * Urutan: yang masih buka lebih dulu, lalu yang belum pasti, lalu yang sudah
+ * ditutup. `sort_order` hanya penentu terakhir, supaya program yang bisa
+ * dilamar hari ini tidak tenggelam di bawah program yang sudah tutup.
  */
 export async function getOpportunities(): Promise<OpportunitiesResult> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
@@ -163,13 +192,46 @@ export async function getOpportunities(): Promise<OpportunitiesResult> {
 
     if (error || !data || data.length === 0) return seedResult();
 
+    // Konversi per baris: satu baris yang bentuknya rusak tidak boleh
+    // menjatuhkan seluruh katalog. Kalau itu terjadi, semua pengguna
+    // dialihkan ke data contoh tanpa penjelasan — kegagalan yang jauh lebih
+    // besar daripada kehilangan satu program.
     const rows = data as unknown as Record<string, unknown>[];
-    const opportunities = rows.map((row) => toOpportunity(row));
+    const opportunities: Opportunity[] = [];
+    for (const row of rows) {
+      try {
+        opportunities.push(toOpportunity(row));
+      } catch (rowError) {
+        console.warn(
+          `[opportunities] melewati baris rusak ${String(row.id ?? "?")}:`,
+          rowError instanceof Error ? rowError.message : rowError,
+        );
+      }
+    }
+    opportunities.sort(compareForCatalogue);
     if (opportunities.length === 0) return seedResult();
     return { opportunities, source: "db" };
   } catch {
     return seedResult();
   }
+}
+
+const STATUS_ORDER: Record<ApplicationStatus, number> = {
+  buka: 0,
+  "perlu-cek": 1,
+  ditutup: 2,
+};
+
+function compareForCatalogue(a: Opportunity, b: Opportunity): number {
+  // Data contoh tidak punya status siklus; taruh setelah yang masih buka tapi
+  // sebelum program resmi yang sudah tutup, karena tenggatnya ilustratif.
+  const rank = (o: Opportunity): number => {
+    if (o.applicationStatus) return STATUS_ORDER[o.applicationStatus];
+    return o.dataKind === "resmi" ? 3 : 1;
+  };
+  const diff = rank(a) - rank(b);
+  if (diff !== 0) return diff;
+  return 0;
 }
 
 /**

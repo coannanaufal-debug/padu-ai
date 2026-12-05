@@ -1,7 +1,7 @@
 import type { Opportunity, Profile } from "./types";
 
 export const DATA_NOTICE =
-  "Data contoh untuk prototipe, termasuk tanggal verifikasi. Tanggal dan syarat bisa berubah. Selalu periksa pengumuman resmi di tautan sumber.";
+  "Sebagian data di katalog ini masih berupa contoh untuk prototipe, termasuk tanggal verifikasinya. Program berlabel Resmi sudah dicek ke pengumuman penyelenggara, tetapi tanggal dan syarat tetap bisa berubah. Selalu periksa tautan sumber sebelum mendaftar.";
 
 export const COUNTRIES = [
   "Multi-negara",

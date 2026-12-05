@@ -1,4 +1,5 @@
 import { clsx, type ClassValue } from "clsx";
+import { isValidIsoDay } from "./iso-date";
 import type { EnglishTest, Profile } from "./types";
 
 export function cn(...inputs: ClassValue[]) {
@@ -6,6 +7,7 @@ export function cn(...inputs: ClassValue[]) {
 }
 
 export function formatDate(iso: string) {
+  if (!hasValidDeadline(iso)) return "—";
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "long",
@@ -14,6 +16,7 @@ export function formatDate(iso: string) {
 }
 
 export function formatShortDate(iso: string) {
+  if (!hasValidDeadline(iso)) return "—";
   return new Intl.DateTimeFormat("id-ID", {
     day: "numeric",
     month: "short",
@@ -26,6 +29,16 @@ export function daysUntil(iso: string) {
   const now = new Date();
   now.setHours(0, 0, 0, 0);
   return Math.max(0, Math.ceil((target.getTime() - now.getTime()) / 86_400_000));
+}
+
+/**
+ * Tenggat kosong sah untuk data resmi yang pengumumannya tidak menyebut
+ * tanggal. Fungsi ini mencegah `formatDate("")` menghasilkan "Invalid Date".
+ * Format yang benar tetapi tanggalnya tidak ada di kalender (`2026-13-99`)
+ * juga ditolak, karena akan tampil sebagai tanggal yang seolah-olah sah.
+ */
+export function hasValidDeadline(iso: string | undefined) {
+  return isValidIsoDay(iso);
 }
 
 export function formatRupiah(value: number) {

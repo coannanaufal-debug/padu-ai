@@ -55,6 +55,8 @@ interface EditorForm {
   country: string;
   flag: string;
   dataKind: DataKind;
+  applicationStatus: string;
+  nextCycle: string;
   funding: Funding;
   status: OpportunityStatus;
   deadline: string;
@@ -127,6 +129,8 @@ function toEditorForm(item: AdminOpportunity): EditorForm {
     country: item.country,
     flag: item.flag,
     dataKind: item.dataKind ?? "contoh",
+    applicationStatus: item.applicationStatusOverride ?? "",
+    nextCycle: item.nextCycle ?? "",
     funding: item.funding,
     status: item.status,
     deadline: item.deadline,
@@ -159,6 +163,8 @@ function blankCreateForm(): EditorForm {
     country: "Indonesia",
     flag: "🇮🇩",
     dataKind: "contoh",
+    applicationStatus: "",
+    nextCycle: "",
     funding: "Penuh",
     status: "draft",
     deadline: todayIso(),
@@ -499,6 +505,8 @@ export function AdminOpportunitiesClient() {
           country: form.country.trim() || "Indonesia",
           flag: trimmedFlag,
           dataKind: form.dataKind,
+          applicationStatus: form.applicationStatus || null,
+          nextCycle: form.nextCycle.trim(),
           levels: levelsList,
           funding: form.funding,
           deadline: form.deadline,
@@ -558,6 +566,12 @@ export function AdminOpportunitiesClient() {
         if (trimmedFlag !== initialForm.flag) patch.flag = trimmedFlag;
         if (form.dataKind !== initialForm.dataKind) {
           patch.dataKind = form.dataKind;
+        }
+        if (form.applicationStatus !== initialForm.applicationStatus) {
+          patch.applicationStatus = form.applicationStatus || null;
+        }
+        if (form.nextCycle.trim() !== initialForm.nextCycle.trim()) {
+          patch.nextCycle = form.nextCycle.trim();
         }
         if (form.funding !== initialForm.funding) patch.funding = form.funding;
         if (levelsList.join() !== initialForm.levels.join()) {
@@ -864,7 +878,11 @@ export function AdminOpportunitiesClient() {
                     </div>
 
                     <div className="mt-3 flex flex-wrap items-center justify-between gap-2 border-t border-line/60 pt-2.5 text-xs text-ink-faint">
-                      <span>Tenggat: {formatShortDate(item.deadline)}</span>
+                      <span>
+                        {item.deadline
+                          ? `Tenggat: ${formatShortDate(item.deadline)}`
+                          : "Tenggat: tidak diumumkan"}
+                      </span>
                       <span>
                         Diverifikasi: {formatShortDate(item.verifiedAt)}
                       </span>
@@ -1256,7 +1274,6 @@ export function AdminOpportunitiesClient() {
                           deadline: event.target.value,
                         }))
                       }
-                      required
                     />
                   </Field>
 
@@ -1272,6 +1289,48 @@ export function AdminOpportunitiesClient() {
                         }))
                       }
                       required
+                    />
+                  </Field>
+                </div>
+
+                <div className="grid gap-3 sm:grid-cols-2">
+                  <Field
+                    label="Status siklus"
+                    htmlFor="editor-application-status"
+                    hint="Kosongkan agar status diturunkan otomatis dari tenggat. Isi hanya bila pengumuman menyatakan tutup/belum pasti tanpa tanggal."
+                  >
+                    <Select
+                      id="editor-application-status"
+                      value={form.applicationStatus}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          applicationStatus: event.target.value,
+                        }))
+                      }
+                    >
+                      <option value="">Otomatis dari tenggat</option>
+                      <option value="buka">Dibuka</option>
+                      <option value="ditutup">Ditutup</option>
+                      <option value="perlu-cek">Belum pasti</option>
+                    </Select>
+                  </Field>
+
+                  <Field
+                    label="Siklus berikutnya"
+                    htmlFor="editor-next-cycle"
+                    hint="Wajib bila status Ditutup dan tenggat kosong, supaya pengguna tahu kapan menunggu."
+                  >
+                    <Input
+                      id="editor-next-cycle"
+                      value={form.nextCycle}
+                      onChange={(event) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          nextCycle: event.target.value,
+                        }))
+                      }
+                      placeholder="mis. dibuka sekitar Agustus 2027"
                     />
                   </Field>
                 </div>

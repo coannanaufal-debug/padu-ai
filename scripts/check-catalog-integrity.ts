@@ -1,5 +1,6 @@
 import { config } from "dotenv";
 import { createClient } from "@supabase/supabase-js";
+import { isValidIsoDay } from "../lib/iso-date";
 
 // Pemeriksa integritas katalog. Jalankan sebelum deploy:
 //   npx tsx scripts/check-catalog-integrity.ts
@@ -23,6 +24,8 @@ interface Row {
   source_url: string | null;
   verified_at: string | null;
   category: string;
+  application_status: string | null;
+  next_cycle: string | null;
 }
 
 // Kunci program diturunkan dari id, bukan judul. Judul terlalu berisik:
@@ -42,6 +45,8 @@ function today(): string {
   return new Date().toISOString().slice(0, 10);
 }
 
+const VALID_STATUS = new Set(["buka", "ditutup", "perlu-cek"]);
+
 async function main() {
   const sb = createClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL as string,
@@ -52,7 +57,7 @@ async function main() {
   const { data, error } = await sb
     .from("opportunities")
     .select(
-      "id,title,organizer,status,data_kind,deadline,source_url,verified_at,category",
+      "id,title,organizer,status,data_kind,deadline,source_url,verified_at,category,application_status,next_cycle",
     )
     .order("id");
 
@@ -86,12 +91,56 @@ async function main() {
     );
   }
 
-  // 3. Tenggat sudah lewat tapi masih terbit.
+  // 3. Status siklus yang tidak konsisten dengan tenggat. Ini pemeriksaan
+  //    paling penting: tujuannya memastikan tidak ada baris yang bilang "buka"
+  //    padahal tenggatnya sudah lewat, atau sebaliknya. Status yang diturunkan
+  //    dari tenggat memang tidak bisa bertentangan, tetapi status yang diisi
+  //    manual oleh admin bisa — dan itu yang akan menipu pengguna.
   const now = today();
-  for (const r of published) {
-    if (r.deadline && r.deadline < now) {
+  for (const r of rows) {
+    if (r.data_kind !== "resmi") {
+      if (r.application_status) {
+        problems.push(
+          `data contoh tidak boleh punya status siklus: ${r.id} (${r.application_status})`,
+        );
+      }
+      continue;
+    }
+
+    if (r.application_status && !VALID_STATUS.has(r.application_status)) {
       problems.push(
-        `tenggat lewat tapi masih terbit: ${r.id} (${r.deadline})`,
+        `status siklus tidak dikenal: ${r.id} (${r.application_status})`,
+      );
+      continue;
+    }
+
+    if (r.deadline && !isValidIsoDay(r.deadline)) {
+      problems.push(`tenggat bukan tanggal yang sah: ${r.id} (${r.deadline})`);
+      continue;
+    }
+
+    // Status turunan dari tenggat harus cocok dengan kenyataan hari ini.
+    if (r.deadline && r.application_status) {
+      const derived = r.deadline >= now ? "buka" : "ditutup";
+      if (r.application_status !== derived) {
+        problems.push(
+          `status "${r.application_status}" bertentangan dengan tenggat ${r.deadline} (seharusnya "${derived}"): ${r.id}`,
+        );
+      }
+    }
+
+    // "ditutup" tanpa tanggal sah, tapi harus dijelaskan lewat next_cycle.
+    if (r.application_status === "ditutup" && !r.deadline && !r.next_cycle) {
+      problems.push(
+        `ditutup tanpa tenggat dan tanpa next_cycle: ${r.id} (pengguna tidak tahu kapan menunggu)`,
+      );
+    }
+
+    // "perlu-cek" tidak boleh punya tanggal: kalau tanggalnya ada, statusnya
+    // harus diturunkan dari tanggal itu, bukan dibiarkan "perlu-cek".
+    if (r.application_status === "perlu-cek" && r.deadline) {
+      problems.push(
+        `perlu-cek padahal punya tenggat ${r.deadline}: ${r.id}`,
       );
     }
   }
@@ -107,10 +156,14 @@ async function main() {
     }
   }
 
-  // 5. Draft yang masih membawa tenggat.
+  // 5. Draft `contoh` tidak boleh membawa tenggat. Baris contoh yang sudah
+  //    digantikan baris resmi disimpan sebagai draft; tenggat karangannya harus
+  //    kosong supaya tidak pernah ikut terbit kalau statusnya diubah.
+  //    Draft `resmi` justru HARUS membawa tenggat asli: itu tanggal resmi
+  //    terakhir yang diumumkan, dan itulah dasar label "Ditutup".
   for (const r of drafts) {
-    if (r.deadline) {
-      problems.push(`draft masih punya tenggat: ${r.id} (${r.deadline})`);
+    if (r.data_kind === "contoh" && r.deadline) {
+      problems.push(`draft contoh masih punya tenggat: ${r.id} (${r.deadline})`);
     }
   }
 
@@ -125,6 +178,20 @@ async function main() {
   for (const r of rows) {
     if (!allowed.has(r.category)) {
       problems.push(`kategori tidak dikenal: ${r.id} (${r.category})`);
+    }
+  }
+
+  // 7. Setiap baris resmi yang TERBIT harus bisa menjelaskan dirinya sendiri
+  //    kepada pengguna: entah punya tenggat (buka/ditutup), atau punya status
+  //    eksplisit beserta siklus berikutnya. Baris yang terbit tanpa keduanya
+  //    akan tampil sebagai "Belum pasti" tanpa petunjuk apa pun — pengguna
+  //    ditinggalkan tanpa arah, padahal labelnya "Resmi".
+  for (const r of published) {
+    if (r.data_kind !== "resmi") continue;
+    if (!r.deadline && !r.next_cycle) {
+      problems.push(
+        `resmi terbit tanpa tenggat dan tanpa next_cycle: ${r.id} (pengguna tidak tahu kapan harus siap)`,
+      );
     }
   }
 

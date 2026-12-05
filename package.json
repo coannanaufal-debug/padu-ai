@@ -9,6 +9,7 @@
     "lint": "next lint",
     "seed": "tsx scripts/seed.ts",
     "data:check": "tsx scripts/check-catalog-integrity.ts",
+    "test:status": "tsx scripts/test-application-status.ts",
     "cloud:migrate": "tsx scripts/apply-migration.ts",
     "cloud:auth": "tsx scripts/configure-auth.ts",
     "cloud:admin": "tsx scripts/set-admin.ts",

@@ -44,6 +44,9 @@ const DOC_KEYWORDS: Record<Opportunity["type"], string[]> = {
 };
 
 function formatDeadline(iso: string): string {
+  // Pengumuman resmi bisa tidak menyebut tanggal sama sekali. Dalam keadaan
+  // itu kita tidak mengarang tanggal; kalimatnya menunjuk ke pengumuman.
+  if (!/^\d{4}-\d{2}-\d{2}$/.test(iso.trim())) return "belum diumumkan resmi";
   const parts = iso.split("-").map((part) => Number(part));
   const year = parts[0];
   const month = parts[1];

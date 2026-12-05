@@ -1,6 +1,7 @@
 import { z } from "zod";
 import { toOpportunity } from "@/lib/db/opportunities";
-import type { Opportunity } from "@/lib/types";
+import { isValidIsoDay } from "@/lib/iso-date";
+import type { ApplicationStatus, Opportunity } from "@/lib/types";
 
 export type OpportunityStatus = "published" | "draft";
 
@@ -9,6 +10,14 @@ export interface AdminOpportunity extends Opportunity {
   sortOrder: number;
   updatedAt?: string;
   verifiedBy?: string | null;
+  /**
+   * Nilai override mentah dari kolom `application_status`, atau null bila
+   * status memang diturunkan dari tenggat. Dipisahkan dari
+   * `Opportunity.applicationStatus` (yang sudah diturunkan) supaya form admin
+   * tidak mengubah status otomatis menjadi override permanen setiap kali
+   * disimpan.
+   */
+  applicationStatusOverride?: ApplicationStatus | null;
 }
 
 export interface VerificationLogEntry {
@@ -83,7 +92,21 @@ const httpUrlSchema = z
 const isoDateSchema = z
   .string()
   .trim()
-  .regex(/^\d{4}-\d{2}-\d{2}$/, "Format tanggal harus YYYY-MM-DD");
+  .refine(isValidIsoDay, "Format tanggal harus YYYY-MM-DD dan tanggalnya harus ada");
+
+// Tenggat boleh kosong untuk data resmi: pengumuman resmi kadang menyatakan
+// pendaftaran sudah ditutup tanpa menyebut tanggalnya. Karangan tanggal lebih
+// berbahaya daripada tanggal kosong, jadi kosong adalah nilai yang sah.
+const optionalDeadlineSchema = z
+  .string()
+  .trim()
+  .max(10)
+  .refine(
+    (value) => value === "" || isValidIsoDay(value),
+    "Format tanggal harus YYYY-MM-DD atau kosong",
+  );
+
+const applicationStatusSchema = z.enum(["buka", "ditutup", "perlu-cek"]);
 
 export const opportunityCreateSchema = z.object({
   id: z
@@ -100,7 +123,7 @@ export const opportunityCreateSchema = z.object({
   flag: z.string().trim().min(1).max(16).default("🇮🇩"),
   levels: z.array(degreeLevelSchema).min(1).default(["S1"]),
   funding: fundingSchema.default("Penuh"),
-  deadline: isoDateSchema,
+  deadline: optionalDeadlineSchema.default(""),
   fields: z.array(z.string().trim().min(1)).default(["Semua bidang"]),
   summary: z.string().trim().min(5, "Ringkasan minimal 5 karakter").max(600),
   description: z.string().trim().max(4000).default(""),
@@ -116,6 +139,8 @@ export const opportunityCreateSchema = z.object({
   status: opportunityStatusSchema.default("draft"),
   sortOrder: z.number().int().min(0).max(10000).default(100),
   dataKind: dataKindSchema.default("contoh"),
+  applicationStatus: applicationStatusSchema.nullable().optional(),
+  nextCycle: z.string().trim().max(200).optional(),
 });
 
 export const opportunityPatchSchema = z.object({
@@ -127,7 +152,7 @@ export const opportunityPatchSchema = z.object({
   flag: z.string().trim().min(1).max(16).optional(),
   levels: z.array(degreeLevelSchema).min(1).optional(),
   funding: fundingSchema.optional(),
-  deadline: isoDateSchema.optional(),
+  deadline: optionalDeadlineSchema.optional(),
   fields: z.array(z.string().trim().min(1)).optional(),
   summary: z.string().trim().min(5, "Ringkasan minimal 5 karakter").max(600).optional(),
   description: z.string().trim().max(4000).optional(),
@@ -141,6 +166,8 @@ export const opportunityPatchSchema = z.object({
   status: opportunityStatusSchema.optional(),
   sortOrder: z.number().int().min(0).max(10000).optional(),
   dataKind: dataKindSchema.optional(),
+  applicationStatus: applicationStatusSchema.nullable().optional(),
+  nextCycle: z.string().trim().max(200).optional(),
 });
 
 export type OpportunityCreateInput = z.infer<typeof opportunityCreateSchema>;
@@ -175,6 +202,10 @@ export function toOpportunityRow(
   if (input.status !== undefined) row.status = input.status;
   if (input.sortOrder !== undefined) row.sort_order = input.sortOrder;
   if (input.dataKind !== undefined) row.data_kind = input.dataKind;
+  if (input.applicationStatus !== undefined) {
+    row.application_status = input.applicationStatus;
+  }
+  if (input.nextCycle !== undefined) row.next_cycle = input.nextCycle;
   if (verifiedBy !== undefined) row.verified_by = verifiedBy;
 
   return row;
@@ -200,5 +231,13 @@ export function toAdminOpportunity(
     sortOrder,
     ...(updatedAt ? { updatedAt } : {}),
     verifiedBy,
+    applicationStatusOverride: asStatus(row.application_status),
   };
+}
+
+function asStatus(value: unknown): ApplicationStatus | null {
+  if (value === "buka" || value === "ditutup" || value === "perlu-cek") {
+    return value;
+  }
+  return null;
 }

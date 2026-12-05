@@ -177,7 +177,9 @@ const rows: Input[] = [
 async function main() {
   for (const input of rows) {
     const row = toOpportunityRow(opportunityCreateSchema.parse(input), verifiedBy);
-    if (input.status === "draft") row.deadline = "";
+    // Draft resmi tetap menyimpan tenggat terverifikasi: itulah dasar label
+    // Ditutup di katalog. Hanya draft contoh yang mengosongkan tenggat.
+    if (input.status === "draft" && input.dataKind === "contoh") row.deadline = "";
     const { error } = await supabase.from("opportunities").upsert(row);
     console.log(`${row.id}: ${error ? error.message : "tersimpan"}`);
   }

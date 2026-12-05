@@ -33,6 +33,7 @@ import {
   StatusDot,
 } from "@/components/ui";
 import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
+import { dataOriginMeta } from "@/lib/data-origin";
 import { DATA_NOTICE, SAMPLE_PROFILE } from "@/lib/data";
 import { countMatches, getMatches } from "@/lib/matching";
 import type { EligibilityStatus, Opportunity } from "@/lib/types";
@@ -43,6 +44,7 @@ import {
   deadlineTone,
   formatShortDate,
   firstName,
+  hasValidDeadline,
   pluralDays,
 } from "@/lib/utils";
 
@@ -70,6 +72,18 @@ export default function DashboardPage() {
     [opportunities],
   );
 
+  // Badge asal data harus mencerminkan isi katalog, bukan konstanta. Sebelumnya
+  // dashboard selalu menulis "Data contoh" padahal mayoritas program sudah
+  // terverifikasi resmi — itu klaim yang salah ke arah yang lebih merendahkan.
+  const hasResmi = useMemo(
+    () => opportunities.some((item) => item.dataKind === "resmi"),
+    [opportunities],
+  );
+  const hasContoh = useMemo(
+    () => opportunities.some((item) => item.dataKind !== "resmi"),
+    [opportunities],
+  );
+
   const results = useMemo(
     () => (profile ? getMatches(profile, opportunities) : []),
     [profile, opportunities],
@@ -87,7 +101,12 @@ export default function DashboardPage() {
   const deadlines = useMemo(
     () =>
       [...results]
-        .filter(({ match }) => match.status !== "not-eligible")
+        .filter(
+          ({ match, opportunity }) =>
+            match.status !== "not-eligible" &&
+            !match.closed &&
+            hasValidDeadline(opportunity.deadline),
+        )
         .sort((a, b) => a.match.daysLeft - b.match.daysLeft)
         .slice(0, 3),
     [results],
@@ -117,9 +136,13 @@ export default function DashboardPage() {
 
   const roadmapCandidates = useMemo(() => {
     const actionable = results.filter(
-      ({ match }) => match.status !== "not-eligible",
+      ({ match }) => match.status !== "not-eligible" && !match.closed,
     );
-    return (actionable.length > 0 ? actionable : results).slice(0, 8);
+    // Program tutup tidak boleh menjadi bahan roadmap "kejar sekarang": roadmap
+    // menyusun langkah untuk siklus yang sedang berjalan. Jika tidak ada satu
+    // pun yang buka, biarkan kosong daripada menuntun pengguna ke tenggat yang
+    // sudah lewat.
+    return actionable.slice(0, 8);
   }, [results]);
 
   const selectedRoadmap = useMemo(
@@ -135,6 +158,7 @@ export default function DashboardPage() {
   const pdfRecommendations = useMemo(
     () =>
       results
+        .filter(({ match }) => !match.closed)
         .slice(0, 6)
         .map(({ opportunity, match }) => ({ opportunity, match })),
     [results],
@@ -205,7 +229,13 @@ export default function DashboardPage() {
             <div>
               <div className="flex flex-wrap items-center gap-2">
                 <Eyebrow>Dashboard</Eyebrow>
-                <Badge tone="amber">Data contoh</Badge>
+                <Badge tone={dataOriginMeta(hasResmi ? "resmi" : "contoh").tone}>
+                  {hasResmi && hasContoh
+                    ? "Resmi + contoh"
+                    : hasResmi
+                      ? "Data resmi"
+                      : "Data contoh"}
+                </Badge>
               </div>
               <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
                 Halo, {firstName(profile.name)}.
@@ -214,6 +244,13 @@ export default function DashboardPage() {
                 {counts.eligible} peluang layak, {counts.needsAction} perlu
                 dilengkapi, dan {counts.notEligible} belum memenuhi syarat dari{" "}
                 {counts.total} program yang sesuai jenjang {profile.targetLevel}.
+                {counts.closed > 0 && (
+                  <>
+                    {" "}
+                    {counts.closed} program lain sudah ditutup dan disiapkan
+                    untuk siklus berikutnya.
+                  </>
+                )}
               </p>
             </div>
             <div className="flex flex-wrap gap-2">
@@ -477,7 +514,8 @@ export default function DashboardPage() {
               ) : (
                 <ul className="mt-3 divide-y divide-line">
                   {savedOpportunities.map((opportunity) => {
-                    const days = daysUntil(opportunity.deadline);
+                    const valid = hasValidDeadline(opportunity.deadline);
+                    const days = valid ? daysUntil(opportunity.deadline) : 0;
                     return (
                       <li key={opportunity.id} className="py-2.5 first:pt-0 last:pb-0">
                         <Link
@@ -491,10 +529,10 @@ export default function DashboardPage() {
                           <span
                             className={cn(
                               "shrink-0 text-[10px] font-medium",
-                              deadlineTone(days),
+                              valid ? deadlineTone(days) : "text-ink-faint",
                             )}
                           >
-                            {pluralDays(days)}
+                            {valid ? pluralDays(days) : "Belum pasti"}
                           </span>
                         </Link>
                       </li>

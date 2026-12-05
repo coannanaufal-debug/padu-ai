@@ -123,6 +123,19 @@ export function evaluateOpportunity(
     cautions.push("Seleksi dimulai dari kampus, bukan pendaftaran langsung");
   }
 
+  // Program yang siklusnya sudah tutup tidak boleh tampak seperti peluang yang
+  // bisa dikejar sekarang. Skor kecocokan tetap dihitung (berguna untuk
+  // membandingkan program), tetapi statusnya diberi peringatan eksplisit.
+  const isClosed = opportunity.applicationStatus === "ditutup";
+  if (isClosed) {
+    cautions.push(
+      "Siklus pendaftaran sudah ditutup; siapkan diri untuk siklus berikutnya",
+    );
+  }
+  if (opportunity.applicationStatus === "perlu-cek") {
+    cautions.push("Tanggal pendaftaran belum diumumkan resmi");
+  }
+
   const components = {
     field: fieldOk ? WEIGHTS.field : 6,
     country: countryOk ? WEIGHTS.country : 6,
@@ -156,7 +169,9 @@ export function evaluateOpportunity(
         ? "needs-action"
         : "eligible";
 
-  const label =
+  // Label "Kuat" menyiratkan "kejar sekarang". Untuk program yang sudah tutup,
+  // label itu menyesatkan, jadi diturunkan satu tingkat meski skornya tinggi.
+  const rawLabel =
     status === "not-eligible"
       ? null
       : score >= 80
@@ -164,6 +179,10 @@ export function evaluateOpportunity(
         : score >= 60
           ? "Cukup"
           : "Lemah";
+  const label =
+    isClosed && rawLabel === "Kuat"
+      ? "Cukup"
+      : rawLabel;
 
   return {
     status,
@@ -175,6 +194,7 @@ export function evaluateOpportunity(
     blockers,
     components,
     daysLeft: daysUntil(opportunity.deadline),
+    closed: isClosed,
   };
 }
 
@@ -196,6 +216,10 @@ export function getMatches(profile: Profile, opportunities: Opportunity[]) {
     }))
     .sort((a, b) => {
       const order = { eligible: 0, "needs-action": 1, "not-eligible": 2 };
+      // Program yang sudah tutup selalu di bawah yang masih bisa dilamar,
+      // sekuat apa pun kecocokannya.
+      const closedDiff = Number(Boolean(a.match.closed)) - Number(Boolean(b.match.closed));
+      if (closedDiff !== 0) return closedDiff;
       const statusDiff = order[a.match.status] - order[b.match.status];
       if (statusDiff !== 0) return statusDiff;
       if (b.match.score !== a.match.score) return b.match.score - a.match.score;
@@ -203,15 +227,26 @@ export function getMatches(profile: Profile, opportunities: Opportunity[]) {
     });
 }
 
+/**
+ * Hitungan untuk ringkasan dashboard.
+ *
+ * Program yang siklusnya sudah tutup TIDAK dihitung sebagai "layak": label itu
+ * menyiratkan peluang yang bisa diambil sekarang, dan begitu pengguna membuka
+ * halamannya ia akan menemukan tenggat yang sudah lewat. Program tutup dihitung
+ * terpisah supaya bisa disebutkan dengan jujur.
+ */
 export function countMatches(
   results: ReturnType<typeof getMatches>,
 ) {
+  const live = results.filter(({ match }) => !match.closed);
+  const closed = results.length - live.length;
   return {
-    eligible: results.filter(({ match }) => match.status === "eligible").length,
-    needsAction: results.filter(({ match }) => match.status === "needs-action")
+    eligible: live.filter(({ match }) => match.status === "eligible").length,
+    needsAction: live.filter(({ match }) => match.status === "needs-action")
       .length,
-    notEligible: results.filter(({ match }) => match.status === "not-eligible")
+    notEligible: live.filter(({ match }) => match.status === "not-eligible")
       .length,
+    closed,
     total: results.length,
   };
 }
