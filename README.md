@@ -40,16 +40,20 @@ Perintah otomasi cloud membaca `.env.cloud.local` (lihat `.env.cloud.example`): 
 
 `npm run cloud:migrate` menjalankan migrasi SQL di `supabase/migrations/`.
 
+## Integrasi berkelanjutan
+
+`.github/workflows/check.yml` berjalan pada push ke `main` dan setiap pull request. Langkahnya: `npx tsc --noEmit`, `npm run test:status`, lalu `npm run data:check`. Pemeriksaan integritas katalog hanya dijalankan bila `NEXT_PUBLIC_SUPABASE_URL` dan `SUPABASE_SERVICE_ROLE_KEY` tersedia sebagai secrets; bila tidak, langkah itu dilewati dan alasannya dicetak di log.
+
 ## Autentikasi
 
-Sesi dimulai sebagai tamu anonim, jadi alur tidak pernah terhalang login. Saat pengguna masuk dengan Google, identitas Google ditautkan ke sesi tamu lewat `linkIdentity()`, sehingga profil dan data lokal tidak hilang. Login hanya dibutuhkan untuk sinkronisasi lintas perangkat dan fitur akun.
+Sesi dimulai sebagai tamu anonim, jadi alur tidak pernah terhalang login. Saat pengguna menghubungkan Google, identitas ditautkan ke sesi tamu yang sama lewat `linkIdentity()`, sehingga profil dan data lokal tetap berada pada pengguna yang sama. Tombol masuk memakai `prompt: select_account` agar Google selalu menampilkan pemilih akun, bukan diam-diam memakai akun tersimpan di browser. Bila penautan gagal, sesi tamu tidak di-sign-out; pesan kesalahan ditampilkan dan pengguna bisa mencoba lagi. Login hanya dibutuhkan untuk sinkronisasi lintas perangkat dan fitur akun.
 
 ## Katalog
 
 Katalog berisi 55 program terbit. Setiap baris diberi label:
 
-- **Resmi** — sudah dicek ke pengumuman penyelenggara, punya `source_url` dan `verified_at` (37 program).
-- **Data contoh** — ilustratif untuk prototipe, tanpa tanggal dan tanpa verifikasi (18 program).
+- **Resmi** — sudah dicek ke pengumuman penyelenggara, punya `source_url` dan `verified_at` (44 program).
+- **Data contoh** — ilustratif untuk prototipe, tanpa tanggal dan tanpa verifikasi (11 program).
 
 Program resmi yang siklusnya sudah tutup tetap tampil dengan label **Ditutup**, disertai siklus berikutnya bila diketahui. Status siklus diturunkan dari tenggat, sehingga tidak ada klaim "dibuka" yang bertentangan dengan tanggal.
 
@@ -62,7 +66,7 @@ Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom 
 | `/` | Landing page, contoh output, cara kerja, perbandingan, FAQ |
 | `/assessment` | Profil kelayakan 4 langkah, tersimpan di localStorage dan disinkronkan ke akun |
 | `/dashboard` | Ringkasan kelayakan, peluang sesuai target jenjang, tenggat terdekat, dan rencana belajar 12 minggu |
-| `/opportunities` | Direktori 4 kategori (nasional, internasional, exchange, magang) dengan pencarian, filter, status kelayakan, dan label asal data |
+| `/opportunities` | Direktori 5 kategori (Beasiswa Nasional, Beasiswa Internasional, Beasiswa Swasta, Exchange, Magang) dengan pencarian, filter, status kelayakan, dan label asal data |
 | `/opportunities/[id]` | Detail, syarat per komponen, rencana belajar, checklist dokumen, tautan sumber, dan unduh PDF |
 | `/admin/opportunities` | Panel admin: kelola program, label Resmi/Data contoh, status siklus, dan riwayat verifikasi |
 | `/auth/callback` | Penanganan kembalian OAuth Google |
@@ -72,17 +76,29 @@ Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom 
 
 ## Arah visual
 
-Antarmuka memakai kanvas abu-abu muda, "stage" putih melayang, tipografi charcoal, aksen teal untuk aksi dan oranye untuk tenggat. Komponen dan motion dirancang agar tetap ringan di layar 360 px, dengan fokus keyboard dan kontras yang memenuhi WCAG AA.
+Antarmuka memakai gradien kuning pucat → putih → biru pucat. Logo dan favicon memakai simbol topi akademik. Gerakan dibuat lembut dan terkesan premium, tetap ringan di layar 360 px, dengan fokus keyboard dan kontras yang memenuhi WCAG AA. Pengunjung yang mengatur `prefers-reduced-motion` mendapat animasi yang dimatikan otomatis oleh aturan global.
 
 ## Rencana belajar dan PDF
 
 Setiap peluang yang cocok menghasilkan rencana belajar tiga fase (fondasi, persiapan, final) yang disusun deterministik dari profil dan syarat program. Rencana bisa diunduh sebagai PDF dari dashboard dan halaman detail; PDF dibuat di browser memakai jsPDF, tanpa mengirim data ke server.
 
-Menu mobile memakai drawer dari kanan dengan fokus keyboard, Esc, dan scroll lock. Hormati `prefers-reduced-motion`; animasi dimatikan otomatis oleh aturan global.
+Menu mobile memakai drawer dari kanan dengan fokus keyboard, Esc, dan scroll lock.
 
 ## GitHub Pages hanya pengalih
 
 Workflow `.github/workflows/deploy.yml` tidak lagi membangun aplikasi. Ia menjalankan `scripts/pages-redirect.mjs` untuk mengganti seluruh halaman hasil static export dengan satu halaman pengalih ke `https://udream-ai-swart.vercel.app`, lalu menerbitkannya ke Pages. Path, query, dan hash ikut diteruskan. Aplikasi sesungguhnya selalu dilayani Vercel.
+
+## Metadata dan SEO
+
+Situs menyajikan `/robots.txt` dan `/sitemap.xml` dari App Router. `app/layout.tsx` menetapkan `metadataBase` dari `NEXT_PUBLIC_SITE_URL` (dengan fallback ke URL Vercel), Open Graph, dan kartu Twitter `summary_large_image`.
+
+## Keamanan
+
+Di produksi, `next.config.mjs` menambahkan Content-Security-Policy bersama `X-Content-Type-Options: nosniff`, `X-Frame-Options: DENY`, `Referrer-Policy`, `Permissions-Policy`, dan `X-DNS-Prefetch-Control`. CSP produksi tidak mengizinkan skrip dari CDN; CSP tidak dipasang di dev agar HMR tetap berfungsi.
+
+## QA antarmuka
+
+`scripts/qa-ui.ts` menjalankan Chrome headless lewat CDP dan menyapu sejumlah halaman pada lebar 360 px. Karena CSP produksi memblokir skrip CDN, sumber axe-core diunduh di Node lalu disuntikkan sebagai teks lewat CDP, bukan lewat `<script src>` di halaman. Hasil sweep terakhir: 0 overflow horizontal, 0 pelanggaran axe (tag WCAG 2 A/AA), dan 0 galat JavaScript. Skrip ini dijalankan manual, bukan sebagai perintah npm.
 
 ## Batasan
 
