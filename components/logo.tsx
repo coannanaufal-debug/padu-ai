@@ -13,7 +13,7 @@ export function Logo({
     <Link
       href="/"
       className={cn(
-        "inline-flex items-center gap-2.5 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
+        "inline-flex shrink-0 items-center gap-2.5 whitespace-nowrap rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2",
         className,
       )}
       aria-label="UDream AI, kembali ke beranda"
@@ -29,10 +29,10 @@ export function Logo({
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">
-          <span className="font-display text-lg font-bold tracking-tight text-ink">
+          <span className="whitespace-nowrap font-display text-lg font-bold tracking-tight text-ink">
             UDream<span className="text-brand-700"> AI</span>
           </span>
-          <span className="mt-1 text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
+          <span className="mt-1 whitespace-nowrap text-[10px] font-medium uppercase tracking-[0.14em] text-ink-faint">
             Kesiapan aplikasi
           </span>
         </span>

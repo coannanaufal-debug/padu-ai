@@ -120,7 +120,7 @@ export function AuthButton({ className }: { className?: string }) {
       ) : email ? (
         <div className="flex min-w-0 items-center gap-2">
           <span
-            className="max-w-[160px] truncate text-xs font-medium text-ink-muted sm:max-w-[220px]"
+            className="max-w-[140px] truncate text-xs font-medium text-ink-muted sm:max-w-[220px] lg:hidden xl:block xl:max-w-[100px]"
             title={email}
           >
             {email}

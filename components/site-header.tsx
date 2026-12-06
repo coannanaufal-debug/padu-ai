@@ -147,11 +147,11 @@ export function SiteHeader() {
   return (
     <>
       <header className="sticky top-0 z-40 border-b border-line/70 bg-canvas/85 backdrop-blur-xl">
-        <div className="container-page flex h-14 items-center justify-between gap-4 sm:h-16">
+        <div className="container-page flex h-14 items-center justify-between gap-3 sm:h-16 lg:gap-2">
           <Logo />
 
           <nav
-            className="hidden items-center gap-1 lg:flex"
+            className="hidden shrink-0 items-center gap-0.5 whitespace-nowrap lg:flex"
             aria-label="Navigasi utama"
           >
             {navLinks.map((link) => {
@@ -163,7 +163,7 @@ export function SiteHeader() {
                   href={link.href}
                   aria-current={active ? "page" : undefined}
                   className={cn(
-                    "rounded-full px-4 py-2 text-sm font-medium transition-colors",
+                    "rounded-full px-2 py-2 text-sm font-medium transition-colors",
                     active
                       ? "bg-ink text-white"
                       : "text-ink-muted hover:bg-surface2 hover:text-ink",
@@ -175,7 +175,7 @@ export function SiteHeader() {
             })}
           </nav>
 
-          <div className="hidden items-center gap-2 lg:flex">
+          <div className="hidden shrink-0 items-center gap-1.5 lg:flex">
             <AuthButton />
             {hydrated && profile ? (
               <>
@@ -185,12 +185,13 @@ export function SiteHeader() {
                 </ButtonLink>
                 <Link
                   href="/profile"
-                  className="inline-flex items-center gap-2 rounded-full border border-line bg-white py-1.5 pl-1.5 pr-3.5 text-sm font-semibold text-ink shadow-sm transition-all hover:border-ink/25 hover:shadow-lift"
+                  title={profile.name}
+                  className="inline-flex items-center gap-2 whitespace-nowrap rounded-full border border-line bg-white py-1.5 pl-1.5 pr-2.5 text-sm font-semibold text-ink shadow-sm transition-all hover:border-ink/25 hover:shadow-lift"
                 >
                   <span className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 text-xs font-bold text-white">
                     {firstName(profile.name).slice(0, 1).toUpperCase()}
                   </span>
-                  {firstName(profile.name)}
+                  <span className="hidden xl:inline">{firstName(profile.name)}</span>
                 </Link>
               </>
             ) : (
