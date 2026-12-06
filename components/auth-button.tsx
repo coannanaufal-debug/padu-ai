@@ -33,7 +33,12 @@ export function AuthButton({ className }: { className?: string }) {
     try {
       const { error: signInError } = await supabase.auth.signInWithOAuth({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          // Selalu minta pilih akun: jangan diam-diam memakai sesi Google
+          // terakhir di browser, karena akun itu bisa saja sudah terikat.
+          queryParams: { prompt: "select_account" },
+        },
       });
       if (signInError) {
         setError("Gagal membuka masuk Google. Coba lagi.");
@@ -57,7 +62,13 @@ export function AuthButton({ className }: { className?: string }) {
       // membuat user baru dan kehilangan data lokal.
       const { error: linkError } = await supabase.auth.linkIdentity({
         provider: "google",
-        options: { redirectTo: `${window.location.origin}/auth/callback` },
+        options: {
+          redirectTo: `${window.location.origin}/auth/callback`,
+          // Paksa Google menampilkan pemilih akun. Tanpa ini browser bisa
+          // langsung memakai akun tersimpan yang sudah tertaut di tempat lain,
+          // lalu linkIdentity gagal dengan identity_already_exists.
+          queryParams: { prompt: "select_account" },
+        },
       });
       if (linkError) {
         setError("Gagal menghubungkan Google. Coba lagi.");

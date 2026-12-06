@@ -31,7 +31,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   access_denied:
     "Kamu membatalkan izin di Google, jadi akun belum tertaut. Data di perangkat ini tetap ada.",
   identity_already_exists:
-    "Akun Google itu sudah tertaut ke akun UDream lain. Keluar dulu, lalu masuk dengan akun tersebut.",
+    "Akun Google itu sudah tertaut ke akun UDream lain. Pilih akun Google lain, atau keluar lalu masuk dengan akun yang sudah tertaut tersebut.",
   server_error: "Google sedang bermasalah. Coba lagi beberapa saat lagi.",
   temporarily_unavailable:
     "Layanan masuk sedang tidak bisa dihubungi. Coba lagi sebentar lagi.",
