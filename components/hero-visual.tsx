@@ -58,7 +58,7 @@ export function HeroVisual({
           <GlobeArt
             size={size}
             label="Ilustrasi bola dunia: peluang beasiswa lintas negara"
-            className="drop-shadow-[0_22px_48px_rgba(4,69,59,0.22)]"
+            className="drop-shadow-[0_22px_48px_rgba(10,71,122,0.20)]"
           />
         </div>
         {cards.slice(0, 4).map((card, i) => (
@@ -80,7 +80,7 @@ export function HeroVisual({
               className={`mt-2 inline-flex rounded-full px-2 py-0.5 text-[10px] font-bold ${
                 card.status === "Layak"
                   ? "bg-emerald-50 text-emerald-700"
-                  : "bg-orange-50 text-orange-700"
+                  : "bg-warm-50 text-warm-700"
               }`}
             >
               {card.status}
@@ -98,7 +98,7 @@ export function HeroVisual({
           <GlobeArt
             size={size}
             label="Ilustrasi bola dunia: peluang beasiswa lintas negara"
-            className="drop-shadow-[0_18px_38px_rgba(4,69,59,0.2)]"
+            className="drop-shadow-[0_18px_38px_rgba(10,71,122,0.18)]"
           />
         </div>
         <ul className="absolute inset-0 z-10">
@@ -122,7 +122,7 @@ export function HeroVisual({
                 className={`mt-1 inline-flex max-w-full whitespace-nowrap rounded-full px-1.5 py-0.5 text-[9px] font-bold leading-tight ${
                   card.status === "Layak"
                     ? "bg-emerald-50 text-emerald-700"
-                    : "bg-orange-50 text-orange-700"
+                    : "bg-warm-50 text-warm-700"
                 }`}
               >
                 {card.status}

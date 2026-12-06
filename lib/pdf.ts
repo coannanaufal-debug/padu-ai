@@ -33,11 +33,11 @@ const TABLE_MARGIN = {
 };
 
 const COLORS = {
-  ink: "#161616",
-  muted: "#5E5E5E",
-  brand: "#0B7F70",
-  line: "#E4E4E1",
-  notice: "#F1F1EF",
+  ink: "#16212E",
+  muted: "#526073",
+  brand: "#1769B0",
+  line: "#DAE4EC",
+  notice: "#F2F6FA",
   white: "#FFFFFF",
 } as const;
 

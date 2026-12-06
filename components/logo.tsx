@@ -1,3 +1,4 @@
+import Image from "next/image";
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 
@@ -17,16 +18,14 @@ export function Logo({
       )}
       aria-label="UDream AI, kembali ke beranda"
     >
-      <span className="relative flex h-9 w-9 items-center justify-center rounded-xl bg-brand-600 text-white shadow-sm">
-        <svg viewBox="0 0 24 24" fill="none" className="h-5 w-5" aria-hidden="true">
-          <path
-            d="M5 19V7.5A2.5 2.5 0 0 1 7.5 5h5a5 5 0 0 1 0 10H9.5"
-            stroke="currentColor"
-            strokeWidth="2.2"
-            strokeLinecap="round"
-          />
-          <circle cx="16.5" cy="17.5" r="1.75" fill="#FFD020" />
-        </svg>
+      <span className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-white shadow-sm ring-1 ring-line">
+        <Image
+          src="/brand/logo-mark.png"
+          alt=""
+          width={440}
+          height={347}
+          className="h-auto w-[30px] object-contain"
+        />
       </span>
       {!compact && (
         <span className="flex flex-col leading-none">

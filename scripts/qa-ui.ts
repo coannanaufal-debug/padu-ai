@@ -1,5 +1,5 @@
 import { spawn } from "node:child_process";
-import { writeFile } from "node:fs/promises";
+import { readFile, writeFile } from "node:fs/promises";
 import { setTimeout as delay } from "node:timers/promises";
 
 // QA runtime memakai Chrome headless + CDP. Metode ini dipakai karena
@@ -8,7 +8,40 @@ const CHROME =
   "C:/Program Files/Google/Chrome/Application/chrome.exe";
 const PORT = 9333;
 
+const AXE_CDN =
+  "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js";
+// Cadangan bila jaringan gagal. Isinya axe-core versi yang sama.
+const AXE_CACHE = "C:/Users/User/AppData/Local/Temp/opencode/axe.min.js";
+const OUTPUT = "C:/Users/User/AppData/Local/Temp/opencode/qa-result.json";
+
+// CSP produksi hanya mengizinkan `script-src 'self' 'unsafe-inline'`, jadi
+// `<script src>` ke cdnjs diblokir. Sumber axe diambil di Node lalu disuntikkan
+// sebagai teks lewat CDP, sehingga tidak pernah lewat jaringan halaman.
+async function loadAxeSource(): Promise<string> {
+  try {
+    const res = await fetch(AXE_CDN);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const text = await res.text();
+    if (!text.includes("axe")) throw new Error("isi bukan axe-core");
+    return text;
+  } catch (e) {
+    const reason = e instanceof Error ? e.message : String(e);
+    try {
+      const cached = await readFile(AXE_CACHE, "utf8");
+      console.log(`axe: unduh gagal (${reason}); memakai cache ${AXE_CACHE}`);
+      return cached;
+    } catch {
+      throw new Error(
+        `Gagal mengambil axe-core: ${reason}. Cache ${AXE_CACHE} juga tidak ada. ` +
+          "Simpan axe.min.js di lokasi itu lalu jalankan ulang.",
+      );
+    }
+  }
+}
+
 async function main() {
+  const axeSource = await loadAxeSource();
+  console.log(`axe: sumber ${axeSource.length} byte siap`);
   const chrome = spawn(CHROME, [
     "--headless=new",
     `--remote-debugging-port=${PORT}`,
@@ -67,6 +100,11 @@ async function main() {
     await send("Page.enable");
     await send("Runtime.enable");
     await send("Log.enable");
+    // Suntikkan axe ke setiap dokumen baru lewat CDP. Skrip debugger tidak
+    // terkena CSP halaman, jadi tidak perlu `unsafe-eval` atau akses jaringan.
+    await send("Page.addScriptToEvaluateOnNewDocument", {
+      source: axeSource,
+    });
     const jsErrors: string[] = [];
     ws.addEventListener("message", (event) => {
       const msg = JSON.parse(String(event.data));
@@ -100,21 +138,22 @@ async function main() {
 
       const probe = await evaluate(`(() => {
         const doc = document.documentElement;
+        const img = Array.from(document.images).find(i => i.src.includes("/brand/logo"));
         return {
           overflow: doc.scrollWidth - doc.clientWidth,
           scrollWidth: doc.scrollWidth,
           clientWidth: doc.clientWidth,
           title: document.title,
           bodyText: document.body.innerText.slice(0, 60),
+          logoNaturalWidth: img ? img.naturalWidth : 0,
         };
       })()`);
 
       const axe = await evaluate(`(async () => {
         if (!window.axe) {
-          const s = document.createElement("script");
-          s.src = "https://cdnjs.cloudflare.com/ajax/libs/axe-core/4.10.2/axe.min.js";
-          document.head.appendChild(s);
-          await new Promise((r, j) => { s.onload = r; s.onerror = j; });
+          // Tanpa axe: suntikan CDP gagal, dan eval diblokir CSP (tidak ada
+          // unsafe-eval). Lempar pesan jelas daripada laporan palsu.
+          throw new Error("axe tidak tersedia di dokumen ini (inject CDP gagal)");
         }
         const res = await window.axe.run(document, {
           runOnly: { type: "tag", values: ["wcag2a", "wcag2aa"] },
@@ -127,16 +166,26 @@ async function main() {
 
       console.log(`\n== ${url}`);
       console.log(`   overflow=${probe.overflow}px (${probe.scrollWidth}/${probe.clientWidth})`);
+      console.log(`   logo naturalWidth=${probe.logoNaturalWidth}`);
       console.log(`   axe violations=${axe.length}`);
       for (const v of axe) console.log(`     - ${v.id} (${v.impact}) x${v.nodes}: ${v.target}`);
     }
+
+    // Cek tambahan: logo harus benar-benar termuat, minimal di beranda.
+    await send("Page.navigate", { url: "http://localhost:3000/" });
+    await delay(3000);
+    const logo = await evaluate(`(() => {
+      const imgs = Array.from(document.images).filter(i => i.src.includes("/brand/logo"));
+      return imgs.map(i => ({ complete: i.complete, w: i.naturalWidth, h: i.naturalHeight }));
+    })()`);
+    console.log(`\nlogo di /: ${JSON.stringify(logo)}`);
 
     console.log(`\nJS errors: ${jsErrors.length}`);
     for (const e of jsErrors) console.log(`  ! ${e}`);
 
     await writeFile(
-      "C:/Users/User/AppData/Local/Temp/opencode/qa-result.json",
-      JSON.stringify({ jsErrors }, null, 2),
+      OUTPUT,
+      JSON.stringify({ jsErrors, axeVersion: "4.10.2" }, null, 2),
     );
     ws.close();
   } finally {

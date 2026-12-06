@@ -756,7 +756,7 @@ export default function LandingPage() {
             className="absolute inset-0 opacity-50"
             style={{
               background:
-                "radial-gradient(ellipse 50% 70% at 50% 0%, rgba(11,127,112,0.55), transparent), radial-gradient(ellipse 30% 50% at 85% 100%, rgba(240,90,34,0.28), transparent)",
+                "radial-gradient(ellipse 50% 70% at 50% 0%, rgba(30,119,188,0.40), transparent), radial-gradient(ellipse 30% 50% at 85% 100%, rgba(245,206,99,0.18), transparent)",
             }}
             aria-hidden="true"
           />

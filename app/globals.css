@@ -4,9 +4,9 @@
 
 :root {
   color-scheme: light;
-  --canvas: #f1f1ef;
+  --canvas: #f8fafc;
   --surface: #ffffff;
-  --ink: #161616;
+  --ink: #16212e;
 }
 
 html {
@@ -16,6 +16,21 @@ html {
 
 body {
   @apply bg-canvas text-ink antialiased;
+  /* Gradient sangat lembut: kuning pucat kiri-bawah, putih di tengah,
+     biru pucat kanan-atas. Menempel pada viewport agar tidak bergeser saat scroll. */
+  background-image:
+    radial-gradient(
+      ellipse 85% 75% at 0% 100%,
+      rgba(255, 247, 214, 0.55),
+      transparent 68%
+    ),
+    radial-gradient(
+      ellipse 85% 75% at 100% 0%,
+      rgba(211, 232, 247, 0.6),
+      transparent 68%
+    );
+  background-attachment: fixed;
+  background-repeat: no-repeat;
 }
 
 ::selection {
@@ -23,7 +38,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #0b7f70;
+  outline: 2px solid #1769b0;
   outline-offset: 2px;
 }
 
@@ -38,7 +53,7 @@ body {
 .dot-grid {
   background-image: radial-gradient(
     circle,
-    rgb(22 22 22 / 0.07) 1px,
+    rgb(13 82 142 / 0.1) 1px,
     transparent 1px
   );
   background-size: 22px 22px;
@@ -48,12 +63,12 @@ body {
   background:
     radial-gradient(
       ellipse 55% 50% at 78% 18%,
-      rgb(11 127 112 / 0.1),
+      rgb(30 119 188 / 0.11),
       transparent
     ),
     radial-gradient(
       ellipse 45% 45% at 12% 78%,
-      rgb(240 90 34 / 0.07),
+      rgb(245 206 99 / 0.09),
       transparent
     );
 }
@@ -73,9 +88,9 @@ body {
 .skeleton {
   background-image: linear-gradient(
     90deg,
-    #eeeeeb 0%,
-    #f8f8f6 50%,
-    #eeeeeb 100%
+    #eef3f8 0%,
+    #f9fbfd 50%,
+    #eef3f8 100%
   );
   background-size: 200% 100%;
   @apply animate-shimmer;
