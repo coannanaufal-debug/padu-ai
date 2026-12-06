@@ -8,8 +8,7 @@ import {
   toOpportunityRow,
 } from "@/lib/opportunity-schema";
 
-export const dynamic =
-  process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return process.env.STATIC_EXPORT === "1" ? [{ id: "_static" }] : [];
@@ -25,11 +24,12 @@ function validId(id: string | undefined): string {
 
 export async function PATCH(
   request: Request,
-  context: { params: { id: string } },
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const { client, userId } = await requireAdmin(request);
-    const id = validId(context.params.id);
+    const { id: rawId } = await context.params;
+    const id = validId(rawId);
 
     const body: unknown = await request.json().catch(() => null);
     if (!body || typeof body !== "object") {
@@ -136,11 +136,12 @@ export async function PATCH(
 
 export async function DELETE(
   request: Request,
-  context: { params: { id: string } },
+  context: { params: Promise<{ id: string }> },
 ) {
   try {
     const { client } = await requireAdmin(request);
-    const id = validId(context.params.id);
+    const { id: rawId } = await context.params;
+    const id = validId(rawId);
 
     const { data, error } = await client
       .from("opportunities")

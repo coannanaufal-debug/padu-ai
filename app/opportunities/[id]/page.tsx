@@ -4,8 +4,7 @@ import { OpportunityDetail } from "@/components/opportunity-detail";
 import { OPPORTUNITIES } from "@/lib/data";
 import { getOpportunityById } from "@/lib/db/opportunities";
 
-export const dynamic =
-  process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
+export const dynamic = "force-dynamic";
 
 export function generateStaticParams() {
   return process.env.STATIC_EXPORT === "1"
@@ -24,9 +23,10 @@ async function resolveOpportunity(id: string) {
 export async function generateMetadata({
   params,
 }: {
-  params: { id: string };
+  params: Promise<{ id: string }>;
 }): Promise<Metadata> {
-  const opportunity = await resolveOpportunity(params.id);
+  const { id } = await params;
+  const opportunity = await resolveOpportunity(id);
   if (!opportunity) return { title: "Peluang tidak ditemukan — UDream AI" };
   return {
     title: `${opportunity.title} — UDream AI`,
@@ -34,8 +34,13 @@ export async function generateMetadata({
   };
 }
 
-export default async function Page({ params }: { params: { id: string } }) {
-  const opportunity = await resolveOpportunity(params.id);
+export default async function Page({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const { id } = await params;
+  const opportunity = await resolveOpportunity(id);
   if (!opportunity) notFound();
-  return <OpportunityDetail id={params.id} initialOpportunity={opportunity} />;
+  return <OpportunityDetail id={id} initialOpportunity={opportunity} />;
 }

@@ -1,5 +1,9 @@
 import type { MetadataRoute } from "next";
 
+// Next.js 16 memerlukan konfigurasi statis eksplisit untuk metadata route
+// saat `output: "export"`.
+export const dynamic = "force-static";
+
 // `??` tidak menolong bila variabel ada tapi kosong (mis. `NEXT_PUBLIC_SITE_URL=`),
 // dan `new URL("")` akan melempar error saat build.
 const siteUrl =

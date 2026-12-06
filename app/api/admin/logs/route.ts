@@ -2,8 +2,7 @@ import { NextResponse } from "next/server";
 import { handleAdminError, HttpError, requireAdmin } from "@/lib/admin-auth-server";
 import type { VerificationLogEntry } from "@/lib/opportunity-schema";
 
-export const dynamic =
-  process.env.STATIC_EXPORT === "1" ? "force-static" : "force-dynamic";
+export const dynamic = "force-dynamic";
 
 export async function GET(request: Request) {
   if (process.env.STATIC_EXPORT === "1") {
