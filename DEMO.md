@@ -32,4 +32,4 @@ Buka `/admin/opportunities` dengan akun admin. Di sini program dapat dikelola, l
 
 ## 6. Batasan dan pertanyaan
 
-Review dokumen dan pembayaran masih simulasi; tidak ada transaksi nyata. File yang dipilih di halaman review tidak diunggah. Data contoh bukan pengumuman resmi; selalu cek tautan sumber penyelenggara. Tidak ada kanal kontak bawaan di prototipe ini, jadi pertanyaan dapat disampaikan langsung kepada tim proyek.
+Review dokumen berbasis AI dengan rubric program dan pembayaran masih simulasi; tidak ada model atau backend nyata, dan tidak ada transaksi nyata. File yang dipilih di halaman review tidak diunggah. Data contoh bukan pengumuman resmi; selalu cek tautan sumber penyelenggara. Tidak ada kanal kontak bawaan di prototipe ini, jadi pertanyaan dapat disampaikan langsung kepada tim proyek.

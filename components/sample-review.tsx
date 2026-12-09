@@ -9,7 +9,7 @@ export function SampleReview({ compact = false }: { compact?: boolean }) {
         <div className="min-w-0">
           <Badge tone="amber">
             <Sparkles className="h-3.5 w-3.5" aria-hidden="true" />
-            Contoh keluaran
+            Contoh analisis AI
           </Badge>
           <h3 className="mt-2 font-display text-lg font-bold text-ink">
             {SAMPLE_REVIEW.program}

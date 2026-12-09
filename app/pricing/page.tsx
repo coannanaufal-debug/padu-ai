@@ -31,7 +31,7 @@ const reviewFeatures = [
   "Skor 4 komponen rubric program",
   "Lima catatan prioritas",
   "Dua contoh perbaikan kalimat",
-  "Balasan maksimal 48 jam kerja",
+  "Hasil analisis AI dalam hitungan menit (simulasi)",
 ];
 
 const bundleFeatures = [
@@ -48,9 +48,9 @@ const faqs = [
       "Belum. Harga di halaman ini adalah hipotesis untuk pilot. Yang menentukan adalah pembayaran pertama dari pengguna nyata, bukan survei minat. Di prototipe ini tidak ada transaksi.",
   },
   {
-    question: "Apa yang terjadi kalau hasil review terlambat?",
+    question: "Apakah hasil analisis AI selalu tepat?",
     answer:
-      "Kebijakan kompensasi belum ditetapkan dan tidak diklaim di prototipe. Untuk produk, target 48 jam kerja akan diukur dan ditampilkan sebagai statistik aktual, bukan janji tanpa data.",
+      "Tidak. AI bisa keliru menilai dokumen, jadi hasilnya harus dibaca sebagai masukan, bukan keputusan akhir. Keputusan seleksi tetap ada di penyelenggara. Di prototipe ini analisis masih simulasi.",
   },
   {
     question: "Apakah review menjamin saya diterima?",
@@ -126,7 +126,7 @@ export default function PricingPage() {
               Review tunggal
             </h2>
             <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-              Satu dokumen, satu reviewer, rubric program.
+              Satu dokumen, dianalisis AI dengan rubric program.
             </p>
             <div className="mt-6 flex items-end gap-1.5">
               <span className="font-display text-3xl font-extrabold text-ink">
@@ -187,7 +187,7 @@ export default function PricingPage() {
           </span>
           <span className="inline-flex items-center gap-2">
             <Clock className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-            Balasan maksimal 48 jam kerja
+            Hasil analisis AI dalam hitungan menit (simulasi)
           </span>
           <span className="inline-flex items-center gap-2">
             <FileText className="h-4 w-4 text-ink-faint" aria-hidden="true" />

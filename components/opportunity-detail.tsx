@@ -715,7 +715,7 @@ export function OpportunityDetail({
                 )}
               </div>
               <p className="mt-3 text-center text-xs leading-relaxed text-ink-faint">
-                Review Rp 39.000 · balasan maksimal 48 jam
+                Review AI Rp 39.000 · hasil hitungan menit (simulasi)
               </p>
             </div>
 

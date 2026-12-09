@@ -320,7 +320,7 @@ export default function ProfilePage() {
                   </p>
                   <p className="mt-1 text-xs leading-relaxed text-ink-muted">
                     {reviewOrder.paid
-                      ? "Pembayaran diterima (simulasi). Estimasi hasil 48 jam."
+                      ? "Pembayaran diterima (simulasi). Estimasi hasil hitungan menit."
                       : "Menunggu pembayaran."}
                   </p>
                   <ButtonLink

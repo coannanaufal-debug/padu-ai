@@ -96,7 +96,7 @@ const faqs = [
   {
     question: "Apakah skor kecocokan memakai AI?",
     answer:
-      "Tidak untuk penyaringan. Kelayakan dihitung dari aturan syarat yang eksplisit: IPK, semester, bahasa, dan pengalaman. AI dipakai untuk menyusun penjelasan dan membantu review dokumen. Skor tidak ditampilkan sebagai persentase karena belum divalidasi.",
+      "Tidak untuk penyaringan. Kelayakan dihitung dari aturan syarat yang eksplisit: IPK, semester, bahasa, dan pengalaman. AI dipakai untuk menyusun penjelasan dan menganalisis dokumen dengan rubric program (simulasi di prototipe ini). Skor tidak ditampilkan sebagai persentase karena belum divalidasi.",
   },
   {
     question: "Apakah data CV dan esai saya aman?",
@@ -106,7 +106,7 @@ const faqs = [
   {
     question: "Apakah harus bayar untuk mulai?",
     answer:
-      "Tidak. Profil kelayakan, rekomendasi, direktori, dan checklist dokumen gratis. Yang berbayar adalah review dokumen oleh reviewer dengan rubric program, Rp 39.000 per dokumen.",
+      "Tidak. Profil kelayakan, rekomendasi, direktori, dan checklist dokumen gratis. Yang berbayar adalah review dokumen oleh AI dengan rubric program, Rp 39.000 per dokumen (simulasi di prototipe ini).",
   },
 ];
 
@@ -356,7 +356,7 @@ export default function LandingPage() {
           <TrustItem
             icon={<FileCheck2 className="h-4 w-4" aria-hidden="true" />}
             title="Review dengan rubric program"
-            text="Bukan komentar generik. Rubric mengikuti yang dinilai penyelenggara."
+            text="Bukan komentar generik. AI menilai sesuai rubric yang dipakai penyelenggara."
           />
         </Stage>
       </section>
@@ -451,7 +451,7 @@ export default function LandingPage() {
               step="Langkah 3"
               icon={<Upload className="h-5 w-5" aria-hidden="true" />}
               title="Lengkapi, review, kirim"
-              text="Checklist dokumen per peluang, lalu review oleh reviewer dengan rubric program. Hasil dalam 48 jam."
+              text="Checklist dokumen per peluang, lalu review oleh AI dengan rubric program. Hasil dalam hitungan menit (simulasi)."
               footer="Rp 39.000 per dokumen"
             >
               <div className="space-y-2">
@@ -558,14 +558,14 @@ export default function LandingPage() {
                 Umpan balik yang menyebut bagian mana dan rubric apa.
               </h2>
               <p className="mt-4 max-w-lg text-base leading-relaxed text-ink-muted">
-                Reviewer menilai dengan rubric program, bukan kesan umum. Kamu
+                AI menilai dengan rubric program, bukan kesan umum. Kamu
                 mendapat skor per komponen, catatan prioritas, dan contoh
                 perbaikan kalimat.
               </p>
 
               <ul className="mt-6 space-y-3">
                 {[
-                  "Satu reviewer, maksimal 48 jam kerja",
+                  "Analisis AI, hitungan menit (simulasi)",
                   "Rubric mengikuti program yang dipilih",
                   "Contoh perbaikan, bukan hanya kritik",
                   "File dihapus maksimal 30 hari setelah review",
@@ -684,8 +684,8 @@ export default function LandingPage() {
                 Review dokumen
               </h2>
               <p className="mt-2 text-sm leading-relaxed text-brand-100">
-                Satu dokumen, satu reviewer, rubric program, balasan maksimal 48
-                jam.
+                Satu dokumen, analisis AI, rubric program, hasil dalam hitungan
+                menit (simulasi).
               </p>
               <div className="mt-5 flex items-end gap-2">
                 <span className="font-display text-4xl font-extrabold">

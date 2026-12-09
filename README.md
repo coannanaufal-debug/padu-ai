@@ -1,6 +1,6 @@
 # UDream AI
 
-Platform kesiapan aplikasi beasiswa: profil kelayakan tiga menit, direktori program terverifikasi, dan review dokumen dengan rubric program.
+Platform kesiapan aplikasi beasiswa: profil kelayakan tiga menit, direktori program terverifikasi, dan review dokumen berbasis AI dengan rubric program (simulasi di prototipe).
 
 **Situs utama:** https://udream-ai-swart.vercel.app
 
@@ -70,7 +70,7 @@ Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom 
 | `/opportunities/[id]` | Detail, syarat per komponen, rencana belajar, checklist dokumen, tautan sumber, dan unduh PDF |
 | `/admin/opportunities` | Panel admin: kelola program, label Resmi/Data contoh, status siklus, dan riwayat verifikasi |
 | `/auth/callback` | Penanganan kembalian OAuth Google |
-| `/reviewer` | Alur review dokumen concierge dan simulasi pembayaran |
+| `/reviewer` | Alur review dokumen berbasis AI (simulasi) dan simulasi pembayaran |
 | `/pricing` | Perbandingan paket gratis, review tunggal, dan paket 3 review |
 | `/profile` | Profil tersimpan, ekspor data, hapus data |
 
@@ -102,7 +102,7 @@ Di produksi, `next.config.mjs` menambahkan Content-Security-Policy bersama `X-Co
 
 ## Batasan
 
-- Review dokumen dan pembayaran masih simulasi; tidak ada transaksi nyata.
+- Review dokumen berbasis AI dengan rubric program masih simulasi; belum ada model atau backend nyata. Pembayaran juga masih simulasi; tidak ada transaksi nyata.
 - File yang dipilih di halaman review tidak diunggah ke server.
 - Data contoh tidak punya pengumuman resmi, tanggal verifikasi, maupun tenggat. Label Resmi tetap bisa berubah sewaktu-waktu; periksa tautan sumber.
 - Pemeriksaan integritas katalog bergantung pada Supabase; tanpa secrets, langkah itu dilewati di CI dan ditandai di log.

@@ -131,7 +131,7 @@ export function PaymentModal({
                 Pembayaran berhasil (simulasi)
               </p>
               <p className="mt-1 text-sm leading-relaxed text-emerald-800">
-                Review masuk antrean. Balasan maksimal 48 jam kerja. Di
+                Analisis AI disiapkan. Hasil dalam hitungan menit (simulasi). Di
                 prototipe ini tidak ada transaksi atau pengiriman file.
               </p>
             </div>
@@ -139,7 +139,7 @@ export function PaymentModal({
           <div className="rounded-card border border-line bg-surface2 p-4 text-sm">
             <p className="break-words font-semibold text-ink">{title}</p>
             <p className="mt-1 text-ink-faint">
-              Status: menunggu reviewer · Estimasi 48 jam
+              Status: menunggu analisis AI · Hitungan menit (simulasi)
             </p>
           </div>
           <Button className="w-full" onClick={onClose}>
