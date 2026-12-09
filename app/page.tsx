@@ -365,7 +365,7 @@ export default function LandingPage() {
         <SectionHeading
           eyebrow="Masalahnya"
           title="Bukan kekurangan informasi. Kekurangan cara menyaring dan menyelesaikan."
-          description="Mahasiswa bisa menemukan puluhan tautan beasiswa dalam satu malam. Yang tidak selesai: menilai mana yang benar-benar terbuka, membaca semua syarat, dan menyiapkan dokumen sebelum tenggat."
+          description="Mahasiswa dapat menemukan berbagai peluang beasiswa dalam satu platform. Informasi persyaratan, ketentuan pendaftaran, hingga tenggat waktu disajikan secara terpusat sehingga mahasiswa lebih mudah mencari, membandingkan, dan mempersiapkan kebutuhan pendaftaran beasiswa."
         />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <ProblemCard
@@ -756,7 +756,7 @@ export default function LandingPage() {
             className="absolute inset-0 opacity-50"
             style={{
               background:
-                "radial-gradient(ellipse 50% 70% at 50% 0%, rgba(30,119,188,0.40), transparent), radial-gradient(ellipse 30% 50% at 85% 100%, rgba(245,206,99,0.18), transparent)",
+                "radial-gradient(ellipse 50% 70% at 50% 0%, rgba(41,176,255,0.32), transparent), radial-gradient(ellipse 30% 50% at 85% 100%, rgba(183,183,183,0.16), transparent)",
             }}
             aria-hidden="true"
           />

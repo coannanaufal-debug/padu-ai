@@ -32,26 +32,26 @@ export function GlobeArt({
     >
       <defs>
         <radialGradient id={id("ocean")} cx="38%" cy="26%" r="82%">
-          <stop offset="0%" stopColor="#EAF4FC" />
-          <stop offset="32%" stopColor="#BBDDF4" />
-          <stop offset="68%" stopColor="#6BAEDC" />
-          <stop offset="100%" stopColor="#0A477A" />
+          <stop offset="0%" stopColor="#EAF6FF" />
+          <stop offset="32%" stopColor="#C2E2F5" />
+          <stop offset="68%" stopColor="#8CC5E8" />
+          <stop offset="100%" stopColor="#2F6F9E" />
         </radialGradient>
         <linearGradient id={id("land")} x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0%" stopColor="#FFFDF2" />
-          <stop offset="100%" stopColor="#F3E3A8" />
+          <stop offset="0%" stopColor="#F2FAF4" />
+          <stop offset="100%" stopColor="#A8D4B6" />
         </linearGradient>
         <radialGradient id={id("light")} cx="36%" cy="20%" r="62%">
           <stop offset="0%" stopColor="rgba(255,255,255,0.40)" />
           <stop offset="100%" stopColor="rgba(255,255,255,0)" />
         </radialGradient>
         <radialGradient id={id("shade")} cx="50%" cy="108%" r="62%">
-          <stop offset="0%" stopColor="rgba(10,56,94,0.38)" />
-          <stop offset="100%" stopColor="rgba(10,56,94,0)" />
+          <stop offset="0%" stopColor="rgba(10,52,82,0.36)" />
+          <stop offset="100%" stopColor="rgba(10,52,82,0)" />
         </radialGradient>
         <radialGradient id={id("halo")} cx="50%" cy="50%" r="50%">
-          <stop offset="62%" stopColor="rgba(115,181,228,0.16)" />
-          <stop offset="100%" stopColor="rgba(115,181,228,0)" />
+          <stop offset="62%" stopColor="rgba(41,176,255,0.16)" />
+          <stop offset="100%" stopColor="rgba(41,176,255,0)" />
         </radialGradient>
         <clipPath id={id("clip")}>
           <circle cx="50" cy="50" r="44" />

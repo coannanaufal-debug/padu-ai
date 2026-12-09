@@ -16,17 +16,17 @@ html {
 
 body {
   @apply bg-canvas text-ink antialiased;
-  /* Gradient sangat lembut: kuning pucat kiri-bawah, putih di tengah,
-     biru pucat kanan-atas. Menempel pada viewport agar tidak bergeser saat scroll. */
+  /* Gradient sangat lembut: cyan pucat kiri-bawah, putih di tengah,
+     ungu pucat kanan-atas. Menempel pada viewport agar tidak bergeser saat scroll. */
   background-image:
     radial-gradient(
       ellipse 85% 75% at 0% 100%,
-      rgba(255, 247, 214, 0.55),
+      rgba(183, 183, 183, 0.12),
       transparent 68%
     ),
     radial-gradient(
       ellipse 85% 75% at 100% 0%,
-      rgba(211, 232, 247, 0.6),
+      rgba(41, 176, 255, 0.14),
       transparent 68%
     );
   background-attachment: fixed;
@@ -38,7 +38,7 @@ body {
 }
 
 :focus-visible {
-  outline: 2px solid #1769b0;
+  outline: 2px solid #156fa8;
   outline-offset: 2px;
 }
 
@@ -53,7 +53,7 @@ body {
 .dot-grid {
   background-image: radial-gradient(
     circle,
-    rgb(13 82 142 / 0.1) 1px,
+    rgb(41 176 255 / 0.2) 1px,
     transparent 1px
   );
   background-size: 22px 22px;
@@ -63,12 +63,12 @@ body {
   background:
     radial-gradient(
       ellipse 55% 50% at 78% 18%,
-      rgb(30 119 188 / 0.11),
+      rgb(41 176 255 / 0.16),
       transparent
     ),
     radial-gradient(
       ellipse 45% 45% at 12% 78%,
-      rgb(245 206 99 / 0.09),
+      rgb(183 183 183 / 0.1),
       transparent
     );
 }

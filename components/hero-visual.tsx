@@ -58,7 +58,7 @@ export function HeroVisual({
           <GlobeArt
             size={size}
             label="Ilustrasi bola dunia: peluang beasiswa lintas negara"
-            className="drop-shadow-[0_22px_48px_rgba(10,71,122,0.20)]"
+            className="drop-shadow-[0_22px_48px_rgba(12,69,108,0.20)]"
           />
         </div>
         {cards.slice(0, 4).map((card, i) => (
@@ -98,7 +98,7 @@ export function HeroVisual({
           <GlobeArt
             size={size}
             label="Ilustrasi bola dunia: peluang beasiswa lintas negara"
-            className="drop-shadow-[0_18px_38px_rgba(10,71,122,0.18)]"
+            className="drop-shadow-[0_18px_38px_rgba(12,69,108,0.18)]"
           />
         </div>
         <ul className="absolute inset-0 z-10">
