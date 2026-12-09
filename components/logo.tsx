@@ -23,7 +23,7 @@ export function Logo({
           src="/brand/logo-mark.png"
           alt=""
           width={440}
-          height={347}
+          height={385}
           className="h-auto w-[30px] object-contain"
         />
       </span>
