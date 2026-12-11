@@ -201,3 +201,74 @@ export async function getReviewJob(
     errorMessage: row.error_message ? String(row.error_message) : null,
   };
 }
+
+export interface ReviewHistoryEntry {
+  id: string;
+  status: "menunggu" | "selesai" | "gagal";
+  programId: string;
+  documentType: ReviewDocumentType;
+  fileName: string;
+  model: string | null;
+  createdAt: string;
+  overall: ReviewReport["overall"] | null;
+  averageScore: number | null;
+}
+
+/**
+ * Daftar riwayat satu browser, terbaru lebih dulu.
+ *
+ * Laporan lengkap ikut dibaca karena skor rata-rata dihitung dari kriteria.
+ * Jumlahnya dibatasi supaya satu permintaan tidak menarik ratusan laporan.
+ */
+export async function listReviewJobs(
+  clientId: string,
+  limit = 20,
+): Promise<ReviewHistoryEntry[]> {
+  const sb = serviceClient();
+  if (!sb) return [];
+
+  const { data, error } = await sb
+    .from("review_orders")
+    .select(
+      "id, status, opportunity_id, document_type, file_name, model, submitted_at, review_results(payload)",
+    )
+    .eq("client_id", clientId)
+    .order("submitted_at", { ascending: false })
+    .limit(limit);
+
+  if (error || !data) return [];
+
+  return (data as unknown as Record<string, unknown>[]).map((row) => {
+    const related = row.review_results as unknown;
+    const rawPayload = Array.isArray(related) && related.length > 0
+      ? (related[0] as Record<string, unknown>).payload
+      : related && typeof related === "object"
+        ? (related as Record<string, unknown>).payload
+        : null;
+    const payload = (rawPayload ?? null) as Record<string, unknown> | null;
+    const report = payload?.report as ReviewReport | undefined;
+
+    return {
+      id: String(row.id),
+      status:
+        row.status === "selesai"
+          ? "selesai"
+          : row.status === "gagal"
+            ? "gagal"
+            : "menunggu",
+      programId: String(row.opportunity_id ?? ""),
+      documentType: asDocumentType(row.document_type),
+      fileName: String(row.file_name ?? ""),
+      model: row.model ? String(row.model) : null,
+      createdAt: String(row.submitted_at ?? ""),
+      overall: report?.overall ?? null,
+      averageScore:
+        report && report.criteria.length > 0
+          ? Math.round(
+              report.criteria.reduce((sum, item) => sum + item.score, 0) /
+                report.criteria.length,
+            )
+          : null,
+    };
+  });
+}

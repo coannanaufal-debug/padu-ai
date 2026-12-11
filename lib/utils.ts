@@ -24,6 +24,21 @@ export function formatShortDate(iso: string) {
   }).format(new Date(`${iso}T00:00:00`));
 }
 
+/**
+ * Format timestamp ISO lengkap (mis. `2026-12-11T12:02:49Z`).
+ * `formatShortDate` hanya menerima tanggal saja, jadi timestamp butuh
+ * penanganan sendiri agar tidak tampil sebagai "—".
+ */
+export function formatTimestamp(iso: string) {
+  const date = new Date(iso);
+  if (Number.isNaN(date.getTime())) return "—";
+  return new Intl.DateTimeFormat("id-ID", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  }).format(date);
+}
+
 export function daysUntil(iso: string) {
   const target = new Date(`${iso}T00:00:00`);
   const now = new Date();

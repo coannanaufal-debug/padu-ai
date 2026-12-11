@@ -1,7 +1,11 @@
 "use client";
 
 import type { Profile } from "@/lib/types";
-import type { ReviewRequestBody } from "./types";
+import type {
+  ReviewHistoryItem,
+  ReviewHistoryResponse,
+  ReviewRequestBody,
+} from "./types";
 
 const CLIENT_ID_KEY = "padu.review.clientId.v1";
 const LAST_JOB_KEY = "padu.review.lastJob.v1";
@@ -45,6 +49,26 @@ export function writeLastJob(job: StoredJob | null): void {
 /** Header yang dipakai GET /api/review/[id] untuk mencocokkan riwayat. */
 export function clientIdHeader(): HeadersInit {
   return { "x-review-client": reviewClientId() };
+}
+
+/**
+ * Ambil daftar riwayat dari server. Mengembalikan array kosong bila
+ * penyimpanan belum dikonfigurasi atau permintaan gagal — riwayat bersifat
+ * tambahan, bukan syarat agar halaman bisa dipakai.
+ */
+export async function fetchReviewHistory(): Promise<ReviewHistoryItem[]> {
+  try {
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    const response = await fetch(`${basePath}/api/review/history`, {
+      headers: clientIdHeader(),
+      cache: "no-store",
+    });
+    if (!response.ok) return [];
+    const body = (await response.json()) as ReviewHistoryResponse;
+    return Array.isArray(body.items) ? body.items : [];
+  } catch {
+    return [];
+  }
 }
 
 /**

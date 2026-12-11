@@ -44,6 +44,7 @@ import { DATA_NOTICE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
 import {
   clientIdHeader,
+  fetchReviewHistory,
   readLastJob,
   reviewClientId,
   reviewProfilePayload,
@@ -51,9 +52,13 @@ import {
   writeLastResult,
   type StoredJob,
 } from "@/lib/review/client";
-import type { ReviewJobResponse, ReviewResponse } from "@/lib/review/types";
+import type {
+  ReviewHistoryItem,
+  ReviewJobResponse,
+  ReviewResponse,
+} from "@/lib/review/types";
 import { useOpportunities } from "@/lib/use-opportunities";
-import { cn, formatRupiah } from "@/lib/utils";
+import { cn, formatRupiah, formatTimestamp } from "@/lib/utils";
 
 const PRICE = 39_000;
 
@@ -113,7 +118,10 @@ function ReviewerContent() {
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ReviewResponse | null>(null);
   const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  /** Id yang sedang ditampilkan di panel hasil; dipakai untuk highlight riwayat. */
+  const [openJobId, setOpenJobId] = useState<string | null>(null);
   const [queued, setQueued] = useState<StoredJob | null>(null);
+  const [history, setHistory] = useState<ReviewHistoryItem[]>([]);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
   // Panel hasil berada jauh di bawah form; gulir ke sana supaya pengguna
@@ -153,9 +161,45 @@ function ReviewerContent() {
     setConsent(false);
     setActiveJobId(null);
     setQueued(null);
+    setOpenJobId(null);
     writeLastJob(null);
   }
-  function handlePay() {
+
+  /**
+   * Buka satu item riwayat. Laporan lengkap tidak disimpan di daftar, jadi
+   * kita memakai jalur GET yang sama seperti polling: set id, biarkan efek
+   * pengambilan status mengisi hasilnya.
+   */
+  function openHistoryItem(item: ReviewHistoryItem) {
+    setError("");
+    setResult(null);
+    setSubmitting(false);
+    setOpenJobId(item.id);
+    setReviewOrder({
+      opportunityId: item.programId,
+      documentType: item.documentType,
+      fileName: item.fileName,
+      notes: "",
+      paid: true,
+      submittedAt: item.createdAt,
+    });
+    setQueued({
+      id: item.id,
+      programId: item.programId,
+      documentType: item.documentType,
+      fileName: item.fileName,
+      startedAt: item.createdAt,
+    });
+    // Simpan juga supaya refresh setelah membuka riwayat tetap menampilkan item.
+    writeLastJob({
+      id: item.id,
+      programId: item.programId,
+      documentType: item.documentType,
+      fileName: item.fileName,
+      startedAt: item.createdAt,
+    });
+    setActiveJobId(item.id);
+  }  function handlePay() {
     if (!file) {
       setError("Pilih file CV atau esai terlebih dahulu.");
       return;
@@ -233,6 +277,7 @@ function ReviewerContent() {
       // Mode cadangan (tanpa penyimpanan): hasil sudah lengkap di respons.
       if ("report" in body && body.report) {
         setResult(body as ReviewResponse);
+        setOpenJobId((body as ReviewResponse).id);
         setQueued(null);
         return;
       }
@@ -240,6 +285,7 @@ function ReviewerContent() {
       const job = body as ReviewJobResponse;
       const stored: StoredJob = { ...started, id: job.id };
       setActiveJobId(job.id);
+      setOpenJobId(job.id);
       setQueued(stored);
       writeLastJob(stored);
     } catch {
@@ -278,6 +324,7 @@ function ReviewerContent() {
           writeLastJob(null);
           setActiveJobId(null);
           setQueued(null);
+          setOpenJobId(null);
           setError("Hasil review tidak bisa dibaca. Coba ajukan ulang.");
           return;
         }
@@ -298,9 +345,12 @@ function ReviewerContent() {
           };
           setResult(finished);
           setActiveJobId(null);
+          setOpenJobId(job.id);
           setQueued(null);
           writeLastResult({
-            programTitle: program?.title ?? job.programId,
+            programTitle:
+              opportunities.find((value) => value.id === job.programId)?.title ??
+              job.programId,
             fileName: job.fileName,
             documentType: job.documentType,
             savedAt: new Date().toISOString(),
@@ -311,6 +361,7 @@ function ReviewerContent() {
                 Math.max(1, job.report.criteria.length),
             ),
           });
+          setHistoryVersion((version) => version + 1);
           return;
         }
 
@@ -318,6 +369,7 @@ function ReviewerContent() {
           writeLastJob(null);
           setActiveJobId(null);
           setQueued(null);
+          setOpenJobId(null);
           setReviewOrder(null);
           setError(job.error?.message ?? "Analisis dokumen gagal.");
           return;
@@ -337,7 +389,7 @@ function ReviewerContent() {
       cancelled = true;
       if (timer) window.clearTimeout(timer);
     };
-  }, [activeJobId, setReviewOrder]);
+  }, [activeJobId, setReviewOrder, opportunities]);
 
   // Pulihkan job yang masih berjalan setelah refresh atau membuka ulang tab.
   useEffect(() => {
@@ -345,6 +397,7 @@ function ReviewerContent() {
       const stored = readLastJob();
       if (stored?.id) {
         setQueued(stored);
+        setOpenJobId(stored.id);
         setActiveJobId(stored.id);
       }
     }
@@ -360,6 +413,23 @@ function ReviewerContent() {
     window.addEventListener("beforeunload", handler);
     return () => window.removeEventListener("beforeunload", handler);
   }, [activeJobId]);
+
+  /**
+   * Muat riwayat dari server. Dimuat ulang setiap kali sebuah review selesai
+   * (`historyVersion` bertambah) supaya daftar tidak perlu di-refresh manual.
+   */
+  const [historyVersion, setHistoryVersion] = useState(0);
+  useEffect(() => {
+    if (!hydrated) return;
+    let cancelled = false;
+    void fetchReviewHistory().then((items) => {
+      if (cancelled) return;
+      setHistory(items);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [hydrated, historyVersion]);
 
   const paid = reviewOrder?.paid;
   const paidProgram = reviewOrder
@@ -783,6 +853,46 @@ function ReviewerContent() {
         )}
       </section>
 
+      {history.length > 0 && (
+        <section className="border-t border-line bg-surface">
+          <div className="container-page py-8 sm:py-10">
+            <div className="mx-auto max-w-3xl">
+              <div className="flex flex-wrap items-end justify-between gap-3">
+                <div>
+                  <Eyebrow>Riwayat</Eyebrow>
+                  <h2 className="mt-2 font-display text-xl font-bold text-ink">
+                    Review sebelumnya
+                  </h2>
+                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                    Tersimpan di server, jadi tetap ada setelah browser ditutup.
+                    Bekas review bisa dibuka lagi tanpa kirim ulang dokumen.
+                  </p>
+                </div>
+                <span className="text-xs font-semibold text-ink-faint">
+                  {history.length} review
+                </span>
+              </div>
+
+              <ul className="mt-4 space-y-2.5">
+                {history.map((item) => (
+                  <li key={item.id}>
+                    <HistoryRow
+                      item={item}
+                      programTitle={
+                        opportunities.find((value) => value.id === item.programId)
+                          ?.title ?? item.programId
+                      }
+                      active={openJobId === item.id}
+                      onClick={() => openHistoryItem(item)}
+                    />
+                  </li>
+                ))}
+              </ul>
+            </div>
+          </div>
+        </section>
+      )}
+
       <section id="contoh-review" className="border-t border-line bg-surface2">
         <div className="container-page py-14 sm:py-16">
           <div className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:items-start">
@@ -832,6 +942,83 @@ function ReviewerContent() {
         }}
       />
     </>
+  );
+}
+
+function HistoryRow({
+  item,
+  programTitle,
+  active,
+  onClick,
+}: {
+  item: ReviewHistoryItem;
+  programTitle: string;
+  active: boolean;
+  onClick: () => void;
+}) {
+  const verdict =
+    item.overall === "kuat"
+      ? { label: "Kuat", tone: "emerald" as const }
+      : item.overall === "cukup"
+        ? { label: "Cukup", tone: "amber" as const }
+        : item.overall === "lemah"
+          ? { label: "Lemah", tone: "rose" as const }
+          : null;
+
+  const statusLabel =
+    item.status === "menunggu"
+      ? "Sedang dianalisis"
+      : item.status === "gagal"
+        ? "Gagal"
+        : null;
+
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      aria-current={active ? "true" : undefined}
+      className={cn(
+        "flex w-full flex-col gap-2 rounded-card border px-4 py-3 text-left transition-colors sm:flex-row sm:items-center sm:gap-3",
+        active
+          ? "border-brand-600 bg-brand-50"
+          : "border-line bg-surface hover:border-ink/25 hover:bg-surface2",
+      )}
+    >
+      <span className="flex min-w-0 flex-1 items-start gap-3">
+        <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface2 text-ink-muted ring-1 ring-inset ring-line">
+          <FileText className="h-4 w-4" aria-hidden="true" />
+        </span>
+        <span className="min-w-0 flex-1">
+          <span className="block truncate text-sm font-semibold text-ink">
+            {item.fileName}
+          </span>
+          <span className="mt-0.5 block truncate text-xs text-ink-faint">
+            {programTitle}
+          </span>
+          <span className="mt-0.5 block text-xs text-ink-faint">
+            {item.documentType} · {formatTimestamp(item.createdAt)}
+          </span>
+        </span>
+      </span>
+
+      <span className="flex shrink-0 flex-wrap items-center gap-2 pl-12 sm:pl-0">
+        {statusLabel ? (
+          <Badge tone={item.status === "gagal" ? "rose" : "slate"}>
+            {statusLabel}
+          </Badge>
+        ) : verdict ? (
+          <>
+            <Badge tone={verdict.tone}>{verdict.label}</Badge>
+            {item.averageScore !== null && (
+              <span className="text-xs font-semibold text-ink-muted">
+                {item.averageScore}/100
+              </span>
+            )}
+          </>
+        ) : null}
+        <ArrowRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+      </span>
+    </button>
   );
 }
 

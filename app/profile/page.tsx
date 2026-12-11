@@ -33,6 +33,7 @@ import {
   daysUntil,
   deadlineTone,
   formatShortDate,
+  formatTimestamp,
   hasValidDeadline,
   pluralDays,
 } from "@/lib/utils";
@@ -440,7 +441,7 @@ export default function ProfilePage() {
                           Rata-rata {lastResult.averageScore}/100
                         </span>
                         <span className="text-xs text-ink-faint">
-                          {formatShortDate(lastResult.savedAt)}
+                          {formatTimestamp(lastResult.savedAt)}
                         </span>
                       </div>
                       <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">

@@ -84,6 +84,29 @@ export interface ReviewJobResponse {
   error: { code: ReviewErrorResponse["code"]; message: string } | null;
 }
 
+/**
+ * Satu baris riwayat. Sengaja hanya ringkasan: laporan lengkap baru diambil
+ * saat pengguna benar-benar membuka item, supaya daftar tetap ringan.
+ */
+export interface ReviewHistoryItem {
+  id: string;
+  status: "menunggu" | "selesai" | "gagal";
+  programId: string;
+  documentType: ReviewDocumentType;
+  fileName: string;
+  model: string | null;
+  createdAt: string;
+  overall: ReviewVerdict | null;
+  averageScore: number | null;
+}
+
+/** Respons GET /api/review/history. */
+export interface ReviewHistoryResponse {
+  items: ReviewHistoryItem[];
+  /** False bila penyimpanan server belum dikonfigurasi (mode cadangan). */
+  configured: boolean;
+}
+
 export interface ReviewErrorResponse {
   error: string;
   code:
