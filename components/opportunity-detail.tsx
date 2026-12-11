@@ -39,7 +39,8 @@ import { SAMPLE_PROFILE } from "@/lib/data";
 import { dataOriginMeta } from "@/lib/data-origin";
 import { isValidIsoDay } from "@/lib/iso-date";
 import { applicationStatusMeta } from "@/lib/application-status";
-import { evaluateOpportunity } from "@/lib/matching";
+import { highSchoolAge, isHighSchoolProfile } from "@/lib/profile";
+import { evaluateOpportunity, targetLevelMatches } from "@/lib/matching";
 import type { MatchResult, Opportunity, Profile } from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
 import {
@@ -60,12 +61,63 @@ interface RequirementRow {
   note?: string;
 }
 
+function languageRow(
+  opportunity: Opportunity,
+  profile: Profile | null,
+): RequirementRow {
+  const { language } = opportunity.requirements;
+  if (!language) {
+    return {
+      label: "Bahasa Inggris",
+      required: "Tidak ada syarat khusus",
+      state: profile ? "pass" : "neutral",
+    };
+  }
+  const level = profile
+    ? englishLevel(profile.englishTest, profile.englishScore)
+    : 0;
+  return {
+    label: "Bahasa Inggris",
+    required: language.label,
+    state: !profile
+      ? "neutral"
+      : level >= language.levelMin
+        ? "pass"
+        : "action",
+    note: profile
+      ? profile.englishTest === "Belum ada"
+        ? "Belum ada skor. Kamu masih bisa mengambil tes."
+        : `Skor kamu ${profile.englishTest} ${profile.englishScore}`
+      : undefined,
+  };
+}
+
+function fundingRow(
+  opportunity: Opportunity,
+  profile: Profile | null,
+): RequirementRow {
+  const needsFull =
+    profile?.fundingNeed === "Penuh" && opportunity.funding === "Sebagian";
+  return {
+    label: "Pendanaan",
+    required: opportunity.funding,
+    state: !profile ? "neutral" : needsFull ? "action" : "pass",
+    note: needsFull
+      ? "Kamu butuh pendanaan penuh. Cek komponen biaya yang tertutup."
+      : undefined,
+  };
+}
+
 function requirementRows(
   opportunity: Opportunity,
   profile: Profile | null,
 ): RequirementRow[] {
   const { requirements } = opportunity;
   const rows: RequirementRow[] = [];
+
+  if (isHighSchoolProfile(profile)) {
+    return highSchoolRequirementRows(opportunity, profile);
+  }
 
   const isInternship = opportunity.category === "Magang";
   const gpaPass = profile ? profile.gpa >= requirements.gpaMin : false;
@@ -102,32 +154,7 @@ function requirementRows(
     note: profile ? `Kamu semester ${profile.semester}` : undefined,
   });
 
-  if (requirements.language) {
-    const level = profile
-      ? englishLevel(profile.englishTest, profile.englishScore)
-      : 0;
-    const languageState: RequirementState = !profile
-      ? "neutral"
-      : level >= requirements.language.levelMin
-        ? "pass"
-        : "action";
-    rows.push({
-      label: "Bahasa Inggris",
-      required: requirements.language.label,
-      state: languageState,
-      note: profile
-        ? profile.englishTest === "Belum ada"
-          ? "Belum ada skor. Kamu masih bisa mengambil tes."
-          : `Skor kamu ${profile.englishTest} ${profile.englishScore}`
-        : undefined,
-    });
-  } else {
-    rows.push({
-      label: "Bahasa Inggris",
-      required: "Tidak ada syarat khusus",
-      state: profile ? "pass" : "neutral",
-    });
-  }
+  rows.push(languageRow(opportunity, profile));
 
   rows.push({
     label: "Pengalaman kerja",
@@ -152,21 +179,198 @@ function requirementRows(
     });
   }
 
-  const fundingState: RequirementState = !profile
-    ? "neutral"
-    : profile.fundingNeed === "Penuh" && opportunity.funding === "Sebagian"
-      ? "action"
-      : "pass";
-  rows.push({
-    label: "Pendanaan",
-    required: opportunity.funding,
-    state: fundingState,
-    note:
-      profile && profile.fundingNeed === "Penuh" && opportunity.funding === "Sebagian"
-        ? "Kamu butuh pendanaan penuh. Cek komponen biaya yang tertutup."
-        : undefined,
-  });
+  rows.push(fundingRow(opportunity, profile));
 
+  if (requirements.highSchool?.open) {
+    rows.push({
+      label: "Jalur SMA kelas 12",
+      required: "Juga terbuka untuk siswa kelas 12",
+      state: "neutral",
+      note: "Syarat di atas berlaku untuk jalur mahasiswa. Siswa kelas 12 dinilai dengan rapor dan syarat usia.",
+    });
+  }
+
+  return rows;
+}
+
+function economicLabel(value: "kip" | "dtks" | "sktm"): string {
+  if (value === "kip") return "KIP";
+  if (value === "dtks") return "DTKS";
+  return "SKTM";
+}
+
+function highSchoolRequirementRows(
+  opportunity: Opportunity,
+  profile: Profile | null,
+): RequirementRow[] {
+  const hs = opportunity.requirements.highSchool;
+  const rows: RequirementRow[] = [];
+
+  if (!hs?.open) {
+    return [
+      {
+        label: "Jalur SMA kelas 12",
+        required: "Tidak dibuka",
+        state: profile ? "fail" : "neutral",
+      },
+    ];
+  }
+
+  if (typeof hs.raporMin === "number") {
+    const rapor =
+      profile && typeof profile.raporAvg === "number" ? profile.raporAvg : null;
+    rows.push({
+      label: "Rata-rata rapor",
+      required: `≥ ${hs.raporMin}`,
+      state: !profile
+        ? "neutral"
+        : rapor === null
+          ? "action"
+          : rapor >= hs.raporMin
+            ? "pass"
+            : "fail",
+      note:
+        profile && rapor === null
+          ? "Isi rata-rata rapor di profil agar bisa dicek."
+          : rapor !== null
+            ? `Rapor kamu ${rapor}`
+            : undefined,
+    });
+  }
+
+  if (typeof hs.classRankPercentMax === "number") {
+    const rank =
+      profile && typeof profile.classRankPercent === "number"
+        ? profile.classRankPercent
+        : null;
+    rows.push({
+      label: "Peringkat kelas",
+      required: `Top ${hs.classRankPercentMax}%`,
+      state: !profile
+        ? "neutral"
+        : rank === null
+          ? "action"
+          : rank <= hs.classRankPercentMax
+            ? "pass"
+            : "fail",
+      note:
+        profile && rank === null
+          ? "Isi peringkat kelas di profil agar bisa dicek."
+          : rank !== null
+            ? `Kamu top ${rank}%`
+            : undefined,
+    });
+  }
+
+  if (typeof hs.ageMax === "number") {
+    const age = profile ? highSchoolAge(profile) : null;
+    rows.push({
+      label: "Batas usia",
+      required: `≤ ${hs.ageMax} tahun`,
+      state: !profile
+        ? "neutral"
+        : age === null
+          ? "action"
+          : age <= hs.ageMax
+            ? "pass"
+            : "fail",
+      note:
+        profile && age === null
+          ? "Isi tahun lahir di profil agar bisa dicek."
+          : age !== null
+            ? `Usia kamu ${age} tahun pada ${profile?.startYear}`
+            : undefined,
+    });
+  }
+
+  if (typeof hs.graduationYear === "number") {
+    rows.push({
+      label: "Tahun lulus",
+      required: String(hs.graduationYear),
+      state: !profile
+        ? "neutral"
+        : typeof profile.graduationYear !== "number"
+          ? "action"
+          : profile.graduationYear === hs.graduationYear
+            ? "pass"
+            : "fail",
+      note:
+        profile && typeof profile.graduationYear !== "number"
+          ? "Isi tahun lulus di profil."
+          : profile?.graduationYear
+            ? `Kamu lulus ${profile.graduationYear}`
+            : undefined,
+    });
+  }
+
+  if (hs.economicNeed && hs.economicNeed.length > 0) {
+    const labels = hs.economicNeed.map(economicLabel).join(" / ");
+    const status = profile?.economicNeed;
+    const matches =
+      status === "kip" || status === "dtks" || status === "sktm"
+        ? hs.economicNeed.includes(status)
+        : false;
+    rows.push({
+      label: "Bukti ekonomi",
+      required: labels,
+      state: !profile ? "neutral" : matches ? "pass" : "fail",
+      note:
+        profile && !matches
+          ? "Program ini khusus keluarga kurang mampu. Siapkan KIP, DTKS, atau SKTM."
+          : undefined,
+    });
+  }
+
+  if (typeof hs.iqMin === "number") {
+    rows.push({
+      label: "Skor IQ",
+      required: `≥ ${hs.iqMin}`,
+      state: !profile
+        ? "neutral"
+        : typeof profile.iqScore !== "number"
+          ? "action"
+          : profile.iqScore >= hs.iqMin
+            ? "pass"
+            : "fail",
+      note:
+        profile && typeof profile.iqScore !== "number"
+          ? "Isi skor IQ bila sudah tes resmi."
+          : typeof profile?.iqScore === "number"
+            ? `Skor kamu ${profile.iqScore}`
+            : undefined,
+    });
+  }
+
+  if (typeof hs.satMin === "number") {
+    rows.push({
+      label: "Skor SAT",
+      required: `≥ ${hs.satMin}`,
+      state: !profile
+        ? "neutral"
+        : typeof profile.satScore !== "number"
+          ? "action"
+          : profile.satScore >= hs.satMin
+            ? "pass"
+            : "fail",
+      note:
+        profile && typeof profile.satScore !== "number"
+          ? "Isi skor SAT bila sudah tes."
+          : typeof profile?.satScore === "number"
+            ? `Skor kamu ${profile.satScore}`
+            : undefined,
+    });
+  }
+
+  if (rows.length === 0) {
+    rows.push({
+      label: "Jalur SMA kelas 12",
+      required: "Terbuka",
+      state: "pass",
+    });
+  }
+
+  rows.push(languageRow(opportunity, profile));
+  rows.push(fundingRow(opportunity, profile));
   return rows;
 }
 
@@ -204,10 +408,11 @@ export function OpportunityDetail({
     return opportunities.filter(
       (item) =>
         item.id !== opportunity.id &&
+        (!profile || targetLevelMatches(profile, item)) &&
         (item.category === opportunity.category ||
           item.country === opportunity.country),
     ).slice(0, 3);
-  }, [opportunities, opportunity]);
+  }, [opportunities, opportunity, profile]);
 
   if (!opportunity) {
     return (
@@ -413,9 +618,10 @@ export function OpportunityDetail({
                       Lihat status kelayakanmu untuk program ini.
                     </h2>
                     <p className="mt-2 text-sm leading-relaxed text-ink-muted">
-                      Isi profil tiga menit untuk tahu apakah IPK, semester, dan
-                      skor bahasamu memenuhi syarat. Atau pakai data contoh untuk
-                      melihat tampilan hasilnya.
+                      Isi profil tiga menit untuk tahu apakah nilai, skor bahasa,
+                      dan syarat khususmu terpenuhi — untuk siswa kelas 12 maupun
+                      mahasiswa. Atau pakai data contoh untuk melihat tampilan
+                      hasilnya.
                     </p>
                     {hydrated && (
                       <div className="mt-5 flex flex-wrap gap-2">

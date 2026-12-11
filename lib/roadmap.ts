@@ -115,6 +115,8 @@ export function buildRoadmap(
   match: MatchResult,
 ): LearningRoadmap {
   const { requirements } = opportunity;
+  const isSma = profile.stage === "sma";
+  const highSchool = requirements.highSchool;
   const deadline = formatDeadline(opportunity.deadline);
   const documents = priorityDocuments(opportunity);
   const documentCount = documents.length;
@@ -131,23 +133,63 @@ export function buildRoadmap(
     : undefined;
   const nominationGap = match.gaps.find((gap) => /nominasi/i.test(gap));
   const fundingGap = match.gaps.find((gap) => /pendanaan|biaya/i.test(gap));
-  const gpaNote = [...match.blockers, ...match.cautions].find((note) =>
-    /ipk/i.test(note),
-  );
-  const semesterNote = match.blockers.find((note) => /semester/i.test(note));
+  const gpaNote = isSma
+    ? undefined
+    : [...match.blockers, ...match.cautions].find((note) => /ipk/i.test(note));
+  const semesterNote = isSma
+    ? undefined
+    : match.blockers.find((note) => /semester/i.test(note));
+  const highSchoolGap = isSma
+    ? match.gaps.find((note) =>
+        /rapor|peringkat|usia|ekonomi|skor iq|skor sat|tahun lulus/i.test(note),
+      )
+    : undefined;
   const hasSksConversion = mentionsSksConversion(opportunity);
 
-  const fondasi: StepDraft[] = [
-    step(
-      "syarat",
-      "Petakan syarat dan tenggat",
-      `Program ${opportunity.organizer} menetapkan IPK minimum ${requirements.gpaMin.toFixed(
+  const requirementSummary = isSma
+    ? [
+        typeof highSchool?.raporMin === "number"
+          ? `rapor rata-rata minimal ${highSchool.raporMin}`
+          : null,
+        typeof highSchool?.classRankPercentMax === "number"
+          ? `peringkat top ${highSchool.classRankPercentMax}%`
+          : null,
+        typeof highSchool?.ageMax === "number"
+          ? `usia maksimal ${highSchool.ageMax} tahun`
+          : null,
+        typeof highSchool?.graduationYear === "number"
+          ? `lulusan ${highSchool.graduationYear}`
+          : null,
+        typeof highSchool?.iqMin === "number"
+          ? `skor IQ minimal ${highSchool.iqMin}`
+          : null,
+        typeof highSchool?.satMin === "number"
+          ? `skor SAT minimal ${highSchool.satMin}`
+          : null,
+        highSchool?.economicNeed?.length
+          ? `bukti ekonomi ${highSchool.economicNeed
+              .map((item) => item.toUpperCase())
+              .join("/")}`
+          : null,
+        requirements.language
+          ? `skor bahasa ${requirements.language.label}`
+          : "tanpa skor bahasa khusus",
+      ]
+        .filter(Boolean)
+        .join(", ")
+    : `IPK minimum ${requirements.gpaMin.toFixed(
         2,
       )}, semester ${requirements.semesterMin}–${requirements.semesterMax}, ${
         requirements.language
           ? `skor bahasa ${requirements.language.label}`
           : "tanpa skor bahasa khusus"
-      }${requirements.nomination ? ", dan nominasi kampus" : ""}. Tenggat program ${deadline}. Tandai mana yang sudah terpenuhi.`,
+      }${requirements.nomination ? ", dan nominasi kampus" : ""}`;
+
+  const fondasi: StepDraft[] = [
+    step(
+      "syarat",
+      "Petakan syarat dan tenggat",
+      `Program ${opportunity.organizer} menetapkan ${requirementSummary}. Tenggat program ${deadline}. Tandai mana yang sudah terpenuhi.`,
       "Daftar syarat tertulis lengkap dan setiap baris punya status: terpenuhi, perlu tindakan, atau belum bisa diubah.",
     ),
   ];
@@ -157,7 +199,7 @@ export function buildRoadmap(
       step(
         "tema-esai",
         "Tentukan tema esai dan rencana studi",
-        `Ambil satu pengalaman dari jurusan ${profile.major} yang tersambung dengan tujuan ${opportunity.title}. Tulis kerangka: motivasi, kontribusi yang bisa kamu berikan, dan rencana setelah lulus.`,
+        `Ambil satu pengalaman dari ${isSma ? "peminatan" : "jurusan"} ${profile.major} yang tersambung dengan tujuan ${opportunity.title}. Tulis kerangka: motivasi, kontribusi yang bisa kamu berikan, dan rencana setelah lulus.`,
         "Kerangka esai dan rencana studi satu halaman selesai dan sudah dibaca satu orang.",
       ),
     );
@@ -191,6 +233,18 @@ export function buildRoadmap(
         )}. Pilih tanggal tes seawal mungkin, idealnya 8 minggu sebelum tenggat ${deadline}, supaya ada ruang untuk mengulang.`,
         `Sertifikat dengan skor memenuhi ${requirements.language.label} sudah diunggah ke pendaftaran.`,
         languageGap,
+      ),
+    );
+  }
+
+  if (highSchoolGap) {
+    fondasi.push(
+      step(
+        "syarat-sma",
+        "Lengkapi syarat khusus jalur SMA",
+        `Syarat yang belum lengkap: ${highSchoolGap}. Lengkapi data di profil bila hanya belum diisi; bila memang belum memenuhi (mis. skor IQ/SAT atau bukti ekonomi), catat tanggal tes atau pengurusan dokumen yang paling realistis sebelum tenggat ${deadline}.`,
+        "Setiap syarat khusus sudah terpenuhi atau punya tanggal penyelesaian yang jelas.",
+        highSchoolGap,
       ),
     );
   }
@@ -231,7 +285,7 @@ export function buildRoadmap(
       step(
         "rekomendasi",
         "Kunci surat rekomendasi",
-        "Hubungi 2 dosen atau atasan minimal 3 minggu sebelum tenggat. Kirim CV, poin yang ingin ditonjolkan, dan tanggal paling lambat pengiriman.",
+        `Hubungi ${isSma ? "2 guru atau pembimbing" : "2 dosen atau atasan"} minimal 3 minggu sebelum tenggat. Kirim CV, poin yang ingin ditonjolkan, dan tanggal paling lambat pengiriman.`,
         "Dua surat rekomendasi sudah dikonfirmasi atau diterima.",
       ),
     );

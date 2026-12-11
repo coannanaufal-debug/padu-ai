@@ -55,6 +55,18 @@ export const languageRequirementSchema = z.object({
   label: z.string().trim().min(1, "Label bahasa wajib diisi").max(120),
 });
 
+export const highSchoolCriteriaSchema = z.object({
+  open: z.boolean(),
+  raporMin: z.number().min(0).max(100).optional(),
+  classRankPercentMax: z.number().min(1).max(100).optional(),
+  ageMax: z.number().int().min(10).max(40).optional(),
+  graduationYear: z.number().int().min(2026).max(2035).optional(),
+  economicNeed: z.array(z.enum(["kip", "dtks", "sktm"])).max(3).optional(),
+  iqMin: z.number().int().min(50).max(200).optional(),
+  satMin: z.number().int().min(400).max(1600).optional(),
+  note: z.string().trim().max(500).optional(),
+});
+
 export const opportunityRequirementsSchema = z
   .object({
     gpaMin: z.number().min(0).max(4),
@@ -64,6 +76,7 @@ export const opportunityRequirementsSchema = z
     nomination: z.boolean(),
     workYears: z.number().min(0).max(20),
     note: z.string().trim().max(500).optional(),
+    highSchool: highSchoolCriteriaSchema.optional(),
   })
   .refine((val) => val.semesterMax >= val.semesterMin, {
     message: "Semester maksimal harus >= semester minimal",
@@ -78,6 +91,7 @@ export const opportunityRequirementsPatchSchema = z.object({
   nomination: z.boolean().optional(),
   workYears: z.number().min(0).max(20).optional(),
   note: z.string().trim().max(500).optional(),
+  highSchool: highSchoolCriteriaSchema.optional(),
 });
 
 const httpUrlSchema = z

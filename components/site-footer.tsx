@@ -17,7 +17,7 @@ export function SiteFooter() {
             <Logo />
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-ink-muted">
               Profil kelayakan, direktori terverifikasi, dan review dokumen
-              untuk beasiswa serta pertukaran mahasiswa Indonesia.
+              untuk beasiswa serta pertukaran siswa kelas 12 dan mahasiswa Indonesia.
             </p>
             <p className="mt-4 inline-flex rounded-full bg-warm-50 px-3 py-1 text-xs font-semibold text-warm-800 ring-1 ring-inset ring-warm-200">
               Prototipe frontend · data contoh

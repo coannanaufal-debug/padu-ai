@@ -1,5 +1,6 @@
 import type { jsPDF } from "jspdf";
 import type { UserOptions } from "jspdf-autotable";
+import { isHighSchoolProfile } from "./profile";
 import type {
   LearningRoadmap,
   MatchResult,
@@ -187,21 +188,53 @@ function drawIdentityTable(
   profile: Profile,
   y: number,
 ): number {
+  const isSma = isHighSchoolProfile(profile);
   autoTable(doc, {
     startY: y,
     margin: TABLE_MARGIN,
     theme: "grid",
-    body: [
-      ["Nama", profile.name, "Semester", String(profile.semester)],
-      ["Kampus", profile.campus, "IPK", profile.gpa.toFixed(2)],
-      ["Jurusan", profile.major, "Skor bahasa", languageSummary(profile)],
-      [
-        "Target jenjang",
-        profile.targetLevel,
-        "Kebutuhan dana",
-        profile.fundingNeed,
-      ],
-    ],
+    body: isSma
+      ? [
+          [
+            "Nama",
+            profile.name,
+            "Tahun lulus",
+            profile.graduationYear ? String(profile.graduationYear) : "—",
+          ],
+          [
+            "Sekolah",
+            profile.schoolName || "—",
+            "Rata-rata rapor",
+            typeof profile.raporAvg === "number"
+              ? profile.raporAvg.toFixed(1)
+              : "—",
+          ],
+          [
+            "Peminatan",
+            profile.major || "—",
+            "Peringkat",
+            typeof profile.classRankPercent === "number"
+              ? `Top ${profile.classRankPercent}%`
+              : "—",
+          ],
+          [
+            "Skor bahasa",
+            languageSummary(profile),
+            "Kebutuhan dana",
+            profile.fundingNeed,
+          ],
+        ]
+      : [
+          ["Nama", profile.name, "Semester", String(profile.semester)],
+          ["Kampus", profile.campus, "IPK", profile.gpa.toFixed(2)],
+          ["Jurusan", profile.major, "Skor bahasa", languageSummary(profile)],
+          [
+            "Target jenjang",
+            profile.targetLevel,
+            "Kebutuhan dana",
+            profile.fundingNeed,
+          ],
+        ],
     styles: {
       font: "helvetica",
       fontSize: 9,

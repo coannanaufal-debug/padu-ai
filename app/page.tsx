@@ -96,7 +96,7 @@ const faqs = [
   {
     question: "Apakah skor kecocokan memakai AI?",
     answer:
-      "Tidak untuk penyaringan. Kelayakan dihitung dari aturan syarat yang eksplisit: IPK, semester, bahasa, dan pengalaman. AI dipakai untuk menyusun penjelasan dan menganalisis dokumen dengan rubric program (simulasi di prototipe ini). Skor tidak ditampilkan sebagai persentase karena belum divalidasi.",
+      "Tidak untuk penyaringan. Kelayakan dihitung dari aturan syarat yang eksplisit: nilai akademik, batas usia atau semester, bahasa, dan pengalaman. AI dipakai untuk menyusun penjelasan dan menganalisis dokumen dengan rubric program (simulasi di prototipe ini). Skor tidak ditampilkan sebagai persentase karena belum divalidasi.",
   },
   {
     question: "Apakah data CV dan esai saya aman?",
@@ -365,7 +365,7 @@ export default function LandingPage() {
         <SectionHeading
           eyebrow="Masalahnya"
           title="Bukan kekurangan informasi. Kekurangan cara menyaring dan menyelesaikan."
-          description="Mahasiswa dapat menemukan berbagai peluang beasiswa dalam satu platform. Informasi persyaratan, ketentuan pendaftaran, hingga tenggat waktu disajikan secara terpusat sehingga mahasiswa lebih mudah mencari, membandingkan, dan mempersiapkan kebutuhan pendaftaran beasiswa."
+          description="Siswa kelas 12 dan mahasiswa dapat menemukan berbagai peluang beasiswa dalam satu platform. Informasi persyaratan, ketentuan pendaftaran, hingga tenggat waktu disajikan secara terpusat sehingga lebih mudah mencari, membandingkan, dan mempersiapkan kebutuhan pendaftaran."
         />
         <div className="mt-8 grid gap-4 md:grid-cols-3">
           <ProblemCard
@@ -376,7 +376,7 @@ export default function LandingPage() {
           <ProblemCard
             icon={<ListChecks className="h-5 w-5" aria-hidden="true" />}
             title="Syarat tersembunyi di dokumen panjang"
-            text="IPK minimum, batas semester, nomor induk, surat izin kampus. Satu syarat terlewat bisa menggugurkan aplikasi sebelum dinilai."
+            text="IPK atau rapor minimum, batas usia atau semester, nomor induk, surat izin kampus. Satu syarat terlewat bisa menggugurkan aplikasi sebelum dinilai."
           />
           <ProblemCard
             icon={<FileText className="h-5 w-5" aria-hidden="true" />}

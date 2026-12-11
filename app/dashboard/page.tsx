@@ -36,6 +36,7 @@ import { CATEGORY_META, OPPORTUNITY_CATEGORIES } from "@/lib/categories";
 import { dataOriginMeta } from "@/lib/data-origin";
 import { DATA_NOTICE, SAMPLE_PROFILE } from "@/lib/data";
 import { countMatches, getMatches } from "@/lib/matching";
+import { highSchoolGradeLabel, isHighSchoolProfile } from "@/lib/profile";
 import type { EligibilityStatus, Opportunity } from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
 import {
@@ -182,6 +183,8 @@ export default function DashboardPage() {
     );
   }
 
+  const isSma = isHighSchoolProfile(profile);
+
   if (!profile) {
     return (
       <section className="container-page py-12 sm:py-20">
@@ -243,7 +246,8 @@ export default function DashboardPage() {
               <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
                 {counts.eligible} peluang layak, {counts.needsAction} perlu
                 dilengkapi, dan {counts.notEligible} belum memenuhi syarat dari{" "}
-                {counts.total} program yang sesuai jenjang {profile.targetLevel}.
+                {counts.total} program yang sesuai{" "}
+                {isSma ? "jalur SMA kelas 12" : `jenjang ${profile.targetLevel}`}.
                 {counts.closed > 0 && (
                   <>
                     {" "}
@@ -271,10 +275,28 @@ export default function DashboardPage() {
           </div>
 
           <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
-            <SummaryChip label={profile.targetLevel} />
-            <SummaryChip label={`Semester ${profile.semester}`} />
-            <SummaryChip label={`IPK ${profile.gpa.toFixed(2)}`} />
-            <SummaryChip label={profile.major} />
+            {isSma ? (
+              <>
+                <SummaryChip label={highSchoolGradeLabel(profile)} />
+                {typeof profile.raporAvg === "number" && (
+                  <SummaryChip label={`Rapor ${profile.raporAvg.toFixed(1)}`} />
+                )}
+                {typeof profile.classRankPercent === "number" && (
+                  <SummaryChip label={`Top ${profile.classRankPercent}%`} />
+                )}
+                <SummaryChip label={profile.major} />
+                {profile.economicNeed && profile.economicNeed !== "tidak" && (
+                  <SummaryChip label={`Ekonomi: ${profile.economicNeed.toUpperCase()}`} />
+                )}
+              </>
+            ) : (
+              <>
+                <SummaryChip label={profile.targetLevel} />
+                <SummaryChip label={`Semester ${profile.semester}`} />
+                <SummaryChip label={`IPK ${profile.gpa.toFixed(2)}`} />
+                <SummaryChip label={profile.major} />
+              </>
+            )}
             <SummaryChip
               label={
                 profile.englishTest === "Belum ada"
@@ -326,7 +348,11 @@ export default function DashboardPage() {
             label="Belum layak"
             value={counts.notEligible}
             tone="rose"
-            description="Syarat akademik belum terpenuhi."
+            description={
+              isSma
+                ? "Rapor, usia, atau bukti ekonomi belum terpenuhi."
+                : "Syarat akademik belum terpenuhi."
+            }
           />
           <StatCard
             icon={<Bookmark className="h-5 w-5" />}

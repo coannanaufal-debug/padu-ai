@@ -25,6 +25,7 @@ import {
   Modal,
   Skeleton,
 } from "@/components/ui";
+import { isHighSchoolProfile } from "@/lib/profile";
 import type { Opportunity } from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
 import {
@@ -91,6 +92,8 @@ export default function ProfilePage() {
     );
   }
 
+  const isSma = isHighSchoolProfile(profile);
+
   const savedOpportunities = saved
     .map((id) => opportunities.find((opportunity) => opportunity.id === id))
     .filter((opportunity): opportunity is Opportunity =>
@@ -156,7 +159,13 @@ export default function ProfilePage() {
                 {profile.name}
               </h1>
               <p className="mt-1 text-sm text-ink-muted">
-                {profile.campus} · {profile.major}
+                {isSma
+                  ? `${profile.schoolName || "SMA"} · kelas 12${
+                      profile.graduationYear
+                        ? ` · lulus ${profile.graduationYear}`
+                        : ""
+                    }`
+                  : `${profile.campus} · ${profile.major}`}
               </p>
             </div>
           </div>
@@ -200,10 +209,52 @@ export default function ProfilePage() {
 
               <div className="mt-6 grid gap-x-8 gap-y-6 sm:grid-cols-2">
                 <ProfileGroup title="Akademik">
-                  <ProfileRow label="Kampus" value={profile.campus} />
-                  <ProfileRow label="Jurusan" value={profile.major} />
-                  <ProfileRow label="Semester" value={String(profile.semester)} />
-                  <ProfileRow label="IPK" value={profile.gpa.toFixed(2)} />
+                  {isSma ? (
+                    <>
+                      <ProfileRow
+                        label="Sekolah"
+                        value={profile.schoolName || "—"}
+                      />
+                      <ProfileRow
+                        label="Peminatan"
+                        value={profile.major || "—"}
+                      />
+                      <ProfileRow
+                        label="Rata-rata rapor"
+                        value={
+                          typeof profile.raporAvg === "number"
+                            ? profile.raporAvg.toFixed(1)
+                            : "—"
+                        }
+                      />
+                      <ProfileRow
+                        label="Peringkat"
+                        value={
+                          typeof profile.classRankPercent === "number"
+                            ? `Top ${profile.classRankPercent}%`
+                            : "—"
+                        }
+                      />
+                      <ProfileRow
+                        label="Tahun lulus"
+                        value={
+                          profile.graduationYear
+                            ? String(profile.graduationYear)
+                            : "—"
+                        }
+                      />
+                    </>
+                  ) : (
+                    <>
+                      <ProfileRow label="Kampus" value={profile.campus} />
+                      <ProfileRow label="Jurusan" value={profile.major} />
+                      <ProfileRow
+                        label="Semester"
+                        value={String(profile.semester)}
+                      />
+                      <ProfileRow label="IPK" value={profile.gpa.toFixed(2)} />
+                    </>
+                  )}
                 </ProfileGroup>
 
                 <ProfileGroup title="Bahasa & pengalaman">
@@ -219,10 +270,43 @@ export default function ProfilePage() {
                         : String(profile.englishScore)
                     }
                   />
-                  <ProfileRow
-                    label="Pengalaman"
-                    value={`${profile.workYears} tahun`}
-                  />
+                  {isSma ? (
+                    <>
+                      <ProfileRow
+                        label="Skor IQ"
+                        value={
+                          typeof profile.iqScore === "number"
+                            ? String(profile.iqScore)
+                            : "Belum ada"
+                        }
+                      />
+                      <ProfileRow
+                        label="Skor SAT"
+                        value={
+                          typeof profile.satScore === "number"
+                            ? String(profile.satScore)
+                            : "Belum ada"
+                        }
+                      />
+                      <ProfileRow
+                        label="Status ekonomi"
+                        value={
+                          profile.economicNeed === "kip"
+                            ? "Punya KIP"
+                            : profile.economicNeed === "dtks"
+                              ? "Terdata DTKS"
+                              : profile.economicNeed === "sktm"
+                                ? "Punya SKTM"
+                                : "Tidak ada"
+                        }
+                      />
+                    </>
+                  ) : (
+                    <ProfileRow
+                      label="Pengalaman"
+                      value={`${profile.workYears} tahun`}
+                    />
+                  )}
                 </ProfileGroup>
 
                 <ProfileGroup title="Preferensi">

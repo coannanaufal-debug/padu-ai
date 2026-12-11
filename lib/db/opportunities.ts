@@ -5,7 +5,9 @@ import type {
   ApplicationStatus,
   DataKind,
   DegreeLevel,
+  EconomicStatus,
   Funding,
+  HighSchoolCriteria,
   LanguageRequirement,
   Opportunity,
   OpportunityCategory,
@@ -88,12 +90,61 @@ function asLanguage(value: unknown): LanguageRequirement | null {
   };
 }
 
+const ECONOMIC_STATUSES: readonly Exclude<EconomicStatus, "tidak">[] = [
+  "kip",
+  "dtks",
+  "sktm",
+];
+
+function asOptionalNumber(value: unknown): number | undefined {
+  if (typeof value !== "number" || !Number.isFinite(value)) return undefined;
+  return value;
+}
+
+/**
+ * Syarat SMA bersifat opsional. Baris lama tidak punya field ini dan harus
+ * tetap terbaca; field yang bentuknya salah diabaikan alih-alih menjatuhkan
+ * seluruh katalog.
+ */
+function asHighSchool(value: unknown): HighSchoolCriteria | undefined {
+  if (typeof value !== "object" || value === null || Array.isArray(value)) {
+    return undefined;
+  }
+  const row = value as Record<string, unknown>;
+  const raporMin = asOptionalNumber(row.raporMin);
+  const classRankPercentMax = asOptionalNumber(row.classRankPercentMax);
+  const ageMax = asOptionalNumber(row.ageMax);
+  const graduationYear = asOptionalNumber(row.graduationYear);
+  const iqMin = asOptionalNumber(row.iqMin);
+  const satMin = asOptionalNumber(row.satMin);
+  const note = asOptionalString(row.note);
+  const economicNeed = Array.isArray(row.economicNeed)
+    ? row.economicNeed.filter(
+        (item): item is Exclude<EconomicStatus, "tidak"> =>
+          ECONOMIC_STATUSES.includes(item as Exclude<EconomicStatus, "tidak">),
+      )
+    : undefined;
+
+  return {
+    open: row.open === true,
+    ...(raporMin !== undefined ? { raporMin } : {}),
+    ...(classRankPercentMax !== undefined ? { classRankPercentMax } : {}),
+    ...(ageMax !== undefined ? { ageMax } : {}),
+    ...(graduationYear !== undefined ? { graduationYear } : {}),
+    ...(economicNeed && economicNeed.length > 0 ? { economicNeed } : {}),
+    ...(iqMin !== undefined ? { iqMin } : {}),
+    ...(satMin !== undefined ? { satMin } : {}),
+    ...(note !== undefined ? { note } : {}),
+  };
+}
+
 function asRequirements(value: unknown): OpportunityRequirements {
   if (typeof value !== "object" || value === null || Array.isArray(value)) {
     throw new Error("Expected a requirements object");
   }
   const row = value as Record<string, unknown>;
   const note = asOptionalString(row.note);
+  const highSchool = asHighSchool(row.highSchool);
   return {
     gpaMin: asNumber(row.gpaMin),
     semesterMin: asNumber(row.semesterMin),
@@ -102,6 +153,7 @@ function asRequirements(value: unknown): OpportunityRequirements {
     nomination: asBoolean(row.nomination),
     workYears: asNumber(row.workYears),
     ...(note !== undefined ? { note } : {}),
+    ...(highSchool !== undefined ? { highSchool } : {}),
   };
 }
 

@@ -14,6 +14,15 @@ export type MatchLabel = "Kuat" | "Cukup" | "Lemah";
 export type DataKind = "contoh" | "resmi";
 
 /**
+ * Tahap pendidikan pengguna. Profil lama tidak punya field ini; profil tanpa
+ * `stage` diperlakukan sebagai mahasiswa agar perilakunya tidak berubah.
+ */
+export type ProfileStage = "sma" | "kuliah";
+
+/** Bukti status ekonomi yang dipakai beasiswa berbasis kebutuhan. */
+export type EconomicStatus = "kip" | "dtks" | "sktm" | "tidak";
+
+/**
  * Status siklus pendaftaran sebuah program.
  * - `buka`        : tenggat belum lewat, pelamar bisa langsung mendaftar
  * - `ditutup`     : siklus sudah lewat, menunggu siklus berikutnya
@@ -26,6 +35,28 @@ export interface LanguageRequirement {
   label: string;
 }
 
+/**
+ * Syarat jalur SMA kelas 12. Disimpan di dalam `requirements` (JSONB) supaya
+ * tidak perlu migrasi kolom baru. Program tanpa `highSchool.open` tidak masuk
+ * hasil pencarian siswa SMA.
+ */
+export interface HighSchoolCriteria {
+  open: boolean;
+  /** Rata-rata rapor minimum, skala 0–100. */
+  raporMin?: number;
+  /** Peringkat kelas maksimum dalam persen, mis. 20 berarti top 20%. */
+  classRankPercentMax?: number;
+  /** Usia maksimum pada tahun mulai studi. */
+  ageMax?: number;
+  /** Tahun kelulusan yang diterima, mis. 2027 untuk kelas 12 tahun ajaran 2026/2027. */
+  graduationYear?: number;
+  /** Bukti ekonomi yang diterima. */
+  economicNeed?: Exclude<EconomicStatus, "tidak">[];
+  iqMin?: number;
+  satMin?: number;
+  note?: string;
+}
+
 export interface OpportunityRequirements {
   gpaMin: number;
   semesterMin: number;
@@ -34,6 +65,7 @@ export interface OpportunityRequirements {
   nomination: boolean;
   workYears: number;
   note?: string;
+  highSchool?: HighSchoolCriteria;
 }
 
 export interface Opportunity {
@@ -71,13 +103,30 @@ export interface Opportunity {
 
 export interface Profile {
   name: string;
+  /** Tidak ada pada profil lama; anggap "kuliah". */
+  stage?: ProfileStage;
+
+  // --- Jalur SMA kelas 12 ---
+  schoolName?: string;
+  graduationYear?: number;
+  /** Rata-rata rapor semester 1–4, skala 0–100. */
+  raporAvg?: number;
+  /** Peringkat kelas dalam persen (top X%). Null bila belum diisi. */
+  classRankPercent?: number | null;
+  birthYear?: number | null;
+  economicNeed?: EconomicStatus;
+  iqScore?: number | null;
+  satScore?: number | null;
+
+  // --- Jalur mahasiswa ---
   campus: string;
   major: string;
   semester: number;
   gpa: number;
+  workYears: number;
+
   englishTest: EnglishTest;
   englishScore: number | null;
-  workYears: number;
   targetCountries: string[];
   targetFields: string[];
   targetLevel: TargetLevel;
