@@ -25,6 +25,8 @@ const KEYS = {
   saved: "padu.saved.v1",
   checklists: "padu.checklists.v1",
   review: "padu.review.v1",
+  reviewJob: "padu.review.lastJob.v1",
+  reviewResult: "padu.review.lastResult.v1",
 };
 
 type CloudState = "local" | "synced" | "error";

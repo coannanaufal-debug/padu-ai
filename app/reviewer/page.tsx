@@ -42,8 +42,16 @@ import {
 } from "@/components/ui";
 import { DATA_NOTICE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
-import { reviewClientId, reviewProfilePayload } from "@/lib/review/client";
-import type { ReviewResponse } from "@/lib/review/types";
+import {
+  clientIdHeader,
+  readLastJob,
+  reviewClientId,
+  reviewProfilePayload,
+  writeLastJob,
+  writeLastResult,
+  type StoredJob,
+} from "@/lib/review/client";
+import type { ReviewJobResponse, ReviewResponse } from "@/lib/review/types";
 import { useOpportunities } from "@/lib/use-opportunities";
 import { cn, formatRupiah } from "@/lib/utils";
 
@@ -104,14 +112,16 @@ function ReviewerContent() {
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ReviewResponse | null>(null);
+  const [activeJobId, setActiveJobId] = useState<string | null>(null);
+  const [queued, setQueued] = useState<StoredJob | null>(null);
   const resultRef = useRef<HTMLDivElement | null>(null);
 
   // Panel hasil berada jauh di bawah form; gulir ke sana supaya pengguna
   // melihat status "sedang dianalisis" tanpa harus mencari sendiri.
   useEffect(() => {
-    if (!submitting && !result) return;
+    if (!submitting && !result && !queued) return;
     resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
-  }, [submitting, result]);
+  }, [submitting, result, queued]);
 
   const program =
     opportunities.find((item) => item.id === programId) ?? opportunities[0];
@@ -141,8 +151,10 @@ function ReviewerContent() {
     setError("");
     setResult(null);
     setConsent(false);
+    setActiveJobId(null);
+    setQueued(null);
+    writeLastJob(null);
   }
-
   function handlePay() {
     if (!file) {
       setError("Pilih file CV atau esai terlebih dahulu.");
@@ -165,6 +177,14 @@ function ReviewerContent() {
     setSubmitting(true);
     setError("");
 
+    const started: StoredJob = {
+      id: "",
+      programId: program.id,
+      documentType,
+      fileName: file.name,
+      startedAt: new Date().toISOString(),
+    };
+
     // Tampilkan panel status segera; hasil menyusul saat respons tiba.
     setReviewOrder({
       opportunityId: program.id,
@@ -172,8 +192,9 @@ function ReviewerContent() {
       fileName: file.name,
       notes,
       paid: true,
-      submittedAt: new Date().toISOString(),
+      submittedAt: started.startedAt,
     });
+    setQueued({ ...started, id: "pending" });
 
     try {
       const payload = {
@@ -196,22 +217,34 @@ function ReviewerContent() {
       });
 
       const body = (await response.json()) as
+        | ReviewJobResponse
         | ReviewResponse
         | { error?: string; code?: string };
 
       if (!response.ok) {
         setReviewOrder(null);
-        setError(
-          "error" in body && body.error
-            ? body.error
-            : "Analisis gagal. Coba lagi sebentar lagi.",
-        );
+        setQueued(null);
+        const failure =
+          "error" in body && typeof body.error === "string" ? body.error : null;
+        setError(failure ?? "Analisis gagal. Coba lagi sebentar lagi.");
         return;
       }
 
-      setResult(body as ReviewResponse);
+      // Mode cadangan (tanpa penyimpanan): hasil sudah lengkap di respons.
+      if ("report" in body && body.report) {
+        setResult(body as ReviewResponse);
+        setQueued(null);
+        return;
+      }
+
+      const job = body as ReviewJobResponse;
+      const stored: StoredJob = { ...started, id: job.id };
+      setActiveJobId(job.id);
+      setQueued(stored);
+      writeLastJob(stored);
     } catch {
       setReviewOrder(null);
+      setQueued(null);
       setError(
         "Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.",
       );
@@ -219,6 +252,114 @@ function ReviewerContent() {
       setSubmitting(false);
     }
   }
+
+  /**
+   * Ambil hasil dari server dan tunggu sampai selesai.
+   *
+   * Dipakai dua situasi: setelah POST mengembalikan id job, dan saat halaman
+   * dimuat ulang dengan job tersimpan. Karena hasilnya di server, refresh di
+   * tengah proses tidak lagi membuang pekerjaan yang sudah berjalan.
+   */
+  useEffect(() => {
+    if (!activeJobId) return;
+    let cancelled = false;
+    let timer: number | undefined;
+
+    const poll = async () => {
+      try {
+        const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+        const response = await fetch(
+          `${basePath}/api/review/${activeJobId}`,
+          { headers: clientIdHeader(), cache: "no-store" },
+        );
+        if (cancelled) return;
+
+        if (!response.ok) {
+          writeLastJob(null);
+          setActiveJobId(null);
+          setQueued(null);
+          setError("Hasil review tidak bisa dibaca. Coba ajukan ulang.");
+          return;
+        }
+
+        const job = (await response.json()) as ReviewJobResponse;
+        if (cancelled) return;
+
+        if (job.status === "selesai" && job.report) {
+          const finished: ReviewResponse = {
+            id: job.id,
+            status: "selesai",
+            programId: job.programId,
+            documentType: job.documentType,
+            fileName: job.fileName,
+            model: job.model ?? "mock",
+            createdAt: job.createdAt,
+            report: job.report,
+          };
+          setResult(finished);
+          setActiveJobId(null);
+          setQueued(null);
+          writeLastResult({
+            programTitle: program?.title ?? job.programId,
+            fileName: job.fileName,
+            documentType: job.documentType,
+            savedAt: new Date().toISOString(),
+            model: finished.model,
+            overall: job.report.overall,
+            averageScore: Math.round(
+              job.report.criteria.reduce((sum, item) => sum + item.score, 0) /
+                Math.max(1, job.report.criteria.length),
+            ),
+          });
+          return;
+        }
+
+        if (job.status === "gagal") {
+          writeLastJob(null);
+          setActiveJobId(null);
+          setQueued(null);
+          setReviewOrder(null);
+          setError(job.error?.message ?? "Analisis dokumen gagal.");
+          return;
+        }
+
+        timer = window.setTimeout(poll, 2500);
+      } catch {
+        if (cancelled) return;
+        // Jaringan putus sesaat: ulangi beberapa kali sebelum menyerah.
+        timer = window.setTimeout(poll, 4000);
+      }
+    };
+
+    void poll();
+
+    return () => {
+      cancelled = true;
+      if (timer) window.clearTimeout(timer);
+    };
+  }, [activeJobId, setReviewOrder]);
+
+  // Pulihkan job yang masih berjalan setelah refresh atau membuka ulang tab.
+  useEffect(() => {
+    if (hydrated && !activeJobId && !result) {
+      const stored = readLastJob();
+      if (stored?.id) {
+        setQueued(stored);
+        setActiveJobId(stored.id);
+      }
+    }
+  }, [hydrated, activeJobId, result]);
+
+  // Ingatkan sebelum meninggalkan halaman saat model masih bekerja.
+  useEffect(() => {
+    if (!activeJobId) return;
+    const handler = (event: BeforeUnloadEvent) => {
+      event.preventDefault();
+      event.returnValue = "";
+    };
+    window.addEventListener("beforeunload", handler);
+    return () => window.removeEventListener("beforeunload", handler);
+  }, [activeJobId]);
 
   const paid = reviewOrder?.paid;
   const paidProgram = reviewOrder
@@ -262,7 +403,7 @@ function ReviewerContent() {
       </section>
 
       <section className="container-page py-8 sm:py-10">
-        {paid && reviewOrder && paidProgram && (submitting || result) ? (
+        {paid && reviewOrder && paidProgram && (submitting || result || queued) ? (
           <div
             ref={resultRef}
             className="mx-auto max-w-3xl scroll-mt-24 space-y-4"
@@ -283,7 +424,7 @@ function ReviewerContent() {
                     <p className="mt-1 text-sm leading-relaxed text-ink-muted">
                       {result
                         ? "Hasil di bawah disusun dari isi dokumen yang kamu kirim, mengikuti rubric program yang dipilih."
-                        : "Proses ini biasanya selesai dalam beberapa detik."}
+                        : "Kamu boleh menutup atau me-refresh halaman ini. Analisis tetap berjalan di server dan bisa dibuka lagi kapan saja."}
                     </p>
                   </div>
                 </div>
@@ -503,8 +644,9 @@ function ReviewerContent() {
                   />
                   <span>
                     Saya setuju dokumen ini dikirim ke server untuk dianalisis
-                    oleh model AI. Teks dokumen tidak disimpan setelah review
-                    selesai; hanya hasilnya yang tersimpan di browser ini.
+                    oleh model AI. Teks dokumen tidak disimpan; yang tersimpan
+                    hanya laporan hasilnya, supaya bisa dibuka lagi setelah
+                    refresh.
                   </span>
                 </label>
 

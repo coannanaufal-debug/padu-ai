@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   AlertTriangle,
   ArrowRight,
@@ -26,6 +26,7 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { isHighSchoolProfile } from "@/lib/profile";
+import { readLastResult, clientIdHeader, type StoredResult } from "@/lib/review/client";
 import type { Opportunity } from "@/lib/types";
 import { useOpportunities } from "@/lib/use-opportunities";
 import {
@@ -51,6 +52,12 @@ export default function ProfilePage() {
   } = useApp();
   const [confirmOpen, setConfirmOpen] = useState(false);
   const [syncing, setSyncing] = useState(false);
+  const [lastResult, setLastResult] = useState<StoredResult | null>(null);
+
+  // Ringkasan hasil disimpan di localStorage, jadi dibaca setelah mount.
+  useEffect(() => {
+    setLastResult(readLastResult());
+  }, []);
 
   if (!hydrated) {
     return (
@@ -117,6 +124,7 @@ export default function ProfilePage() {
       saved,
       checklists,
       reviewOrder,
+      lastResult,
     };
     const blob = new Blob([JSON.stringify(payload, null, 2)], {
       type: "application/json",
@@ -130,6 +138,14 @@ export default function ProfilePage() {
   }
 
   function deleteAll() {
+    // Riwayat review ada di server, jadi harus dihapus lewat API juga.
+    // Kegagalan di sini tidak boleh menghalangi pembersihan lokal.
+    const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+    void fetch(`${basePath}/api/review/history`, {
+      method: "DELETE",
+      headers: clientIdHeader(),
+    }).catch(() => undefined);
+
     resetAll();
     setConfirmOpen(false);
     router.push("/");
@@ -397,23 +413,54 @@ export default function ProfilePage() {
               {reviewOrder && reviewProgram && (
                 <div className="mt-5 rounded-card border border-brand-100 bg-brand-50 p-4">
                   <p className="text-xs font-bold uppercase tracking-wide text-brand-700">
-                    Status review
+                    Review terakhir
                   </p>
                   <p className="mt-1.5 text-sm font-semibold text-ink">
                     {reviewProgram.title} · {reviewOrder.documentType}
                   </p>
-                  <p className="mt-1 text-xs leading-relaxed text-ink-muted">
-                    {reviewOrder.paid
-                      ? "Pembayaran diterima (simulasi). Estimasi hasil hitungan menit."
-                      : "Menunggu pembayaran."}
-                  </p>
+                  {lastResult ? (
+                    <>
+                      <div className="mt-2 flex flex-wrap items-center gap-2">
+                        <Badge
+                          tone={
+                            lastResult.overall === "kuat"
+                              ? "emerald"
+                              : lastResult.overall === "cukup"
+                                ? "amber"
+                                : "rose"
+                          }
+                        >
+                          {lastResult.overall === "kuat"
+                            ? "Kuat"
+                            : lastResult.overall === "cukup"
+                              ? "Cukup"
+                              : "Lemah"}
+                        </Badge>
+                        <span className="text-xs font-semibold text-ink-muted">
+                          Rata-rata {lastResult.averageScore}/100
+                        </span>
+                        <span className="text-xs text-ink-faint">
+                          {formatShortDate(lastResult.savedAt)}
+                        </span>
+                      </div>
+                      <p className="mt-1.5 text-xs leading-relaxed text-ink-muted">
+                        {lastResult.fileName}
+                      </p>
+                    </>
+                  ) : (
+                    <p className="mt-1 text-xs leading-relaxed text-ink-muted">
+                      {reviewOrder.paid
+                        ? "Review sedang diproses di server. Kamu bisa menutup halaman ini; hasilnya tetap tersimpan dan bisa dibuka lagi."
+                        : "Menunggu pembayaran."}
+                    </p>
+                  )}
                   <ButtonLink
                     href="/reviewer"
                     variant="secondary"
                     size="sm"
                     className="mt-4 min-h-10"
                   >
-                    Lihat detail
+                    Buka halaman review
                   </ButtonLink>
                 </div>
               )}

@@ -4,6 +4,90 @@ import type { Profile } from "@/lib/types";
 import type { ReviewRequestBody } from "./types";
 
 const CLIENT_ID_KEY = "padu.review.clientId.v1";
+const LAST_JOB_KEY = "padu.review.lastJob.v1";
+const LAST_RESULT_KEY = "padu.review.lastResult.v1";
+
+/** Job terakhir di browser ini, supaya refresh bisa memulihkan prosesnya. */
+export interface StoredJob {
+  id: string;
+  programId: string;
+  documentType: "CV" | "Esai" | "Keduanya";
+  fileName: string;
+  startedAt: string;
+}
+
+export function readLastJob(): StoredJob | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_JOB_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredJob;
+    if (!parsed || typeof parsed.id !== "string" || !parsed.id) return null;
+    return parsed;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLastJob(job: StoredJob | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (job) {
+      window.localStorage.setItem(LAST_JOB_KEY, JSON.stringify(job));
+    } else {
+      window.localStorage.removeItem(LAST_JOB_KEY);
+    }
+  } catch {
+    // localStorage penuh atau diblokir: abaikan, hasil tetap tampil di memori.
+  }
+}
+
+/** Header yang dipakai GET /api/review/[id] untuk mencocokkan riwayat. */
+export function clientIdHeader(): HeadersInit {
+  return { "x-review-client": reviewClientId() };
+}
+
+/**
+ * Salinan ringkas hasil terakhir di browser.
+ *
+ * Sumber kebenaran tetap server; ini hanya supaya halaman profil bisa
+ * menampilkan ringkasan tanpa memanggil API, dan tetap ada saat offline.
+ */
+export interface StoredResult {
+  programTitle: string;
+  fileName: string;
+  documentType: "CV" | "Esai" | "Keduanya";
+  savedAt: string;
+  model: string;
+  overall: "kuat" | "cukup" | "lemah";
+  averageScore: number;
+}
+
+export function readLastResult(): StoredResult | null {
+  if (typeof window === "undefined") return null;
+  try {
+    const raw = window.localStorage.getItem(LAST_RESULT_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as StoredResult;
+    return parsed && typeof parsed.savedAt === "string" ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+export function writeLastResult(result: StoredResult | null): void {
+  if (typeof window === "undefined") return;
+  try {
+    if (result) {
+      window.localStorage.setItem(LAST_RESULT_KEY, JSON.stringify(result));
+    } else {
+      window.localStorage.removeItem(LAST_RESULT_KEY);
+    }
+  } catch {
+    // Sama seperti lastJob: kegagalan penyimpanan tidak boleh gagalkan alur.
+  }
+}
+
 
 /** ID acak stabil per browser, dipakai untuk pembatas laju di server. */
 export function reviewClientId(): string {

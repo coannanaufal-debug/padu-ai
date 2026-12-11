@@ -101,7 +101,7 @@ const faqs = [
   {
     question: "Apakah data CV dan esai saya aman?",
     answer:
-      "Review dokumen memakai persetujuan eksplisit sebelum diunggah. File dikirim ke server, teksnya diekstrak untuk dianalisis, dan teksnya tidak disimpan setelah review selesai. Yang tersimpan hanya ringkasan hasil di browser ini. File tidak dipakai untuk melatih model dan bisa dihapus kapan saja dengan menghapus data browser.",
+      "Review dokumen memakai persetujuan eksplisit sebelum diunggah. File dikirim ke server, teksnya diekstrak untuk dianalisis, lalu teksnya tidak disimpan. Yang tersimpan hanya laporan hasil review, supaya bisa dibuka lagi setelah refresh atau menutup halaman, dan bisa dihapus kapan saja lewat halaman profil. File tidak dipakai untuk melatih model.",
   },
   {
     question: "Apakah harus bayar untuk mulai?",

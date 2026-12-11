@@ -1,18 +1,14 @@
-import { NextResponse } from "next/server";
+import { after, NextResponse } from "next/server";
 import { z } from "zod";
 import { OPPORTUNITIES } from "@/lib/data";
 import { getOpportunityById } from "@/lib/db/opportunities";
-import { extractDocumentText, DocumentExtractionError } from "@/lib/review/parse-document";
-import { buildReviewMessages } from "@/lib/review/prompt";
-import {
-  isConfigured,
-  isMockMode,
-  mockReport,
-  requestReview,
-  SnifoxError,
-} from "@/lib/review/snifox";
+import { extensionOf } from "@/lib/review/parse-document";
+import { createReviewJob } from "@/lib/review/jobs";
+import { buildReviewReport, ReviewFailure, runReviewJob } from "@/lib/review/run";
+import { isConfigured, isMockMode } from "@/lib/review/snifox";
 import type {
   ReviewErrorResponse,
+  ReviewJobResponse,
   ReviewRequestBody,
   ReviewResponse,
 } from "@/lib/review/types";
@@ -21,7 +17,8 @@ import type { Opportunity } from "@/lib/types";
 // Ekstraksi PDF dan panggilan model butuh runtime Node, bukan Edge.
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
-// Analisis nyata butuh 20–30 detik; tanpa ini fungsi bisa dipotong platform.
+// Analisis nyata 20–35 detik. Vercel Hobby membatasi 60 detik per fungsi, dan
+// `after()` memakai jatah waktu yang sama.
 export const maxDuration = 60;
 
 const MAX_FILE_BYTES = 5 * 1024 * 1024;
@@ -143,11 +140,14 @@ export async function POST(request: Request) {
   if (file.size === 0) {
     return fail("validasi", "File dokumen kosong.", 400);
   }
+  if (!extensionOf(file.name)) {
+    return fail("format-tidak-didukung", "Format file harus PDF atau DOCX.", 400);
+  }
 
   const mock = isMockMode();
   if (!mock && !isConfigured()) {
     return fail(
-      "gateway-gagal",
+      "belum-dikonfigurasi",
       "Review dokumen belum dikonfigurasi di server. Hubungi pengelola untuk mengatur kunci API.",
       503,
     );
@@ -172,73 +172,54 @@ export async function POST(request: Request) {
     );
   }
 
-  let document;
-  try {
-    document = await extractDocumentText(file);
-  } catch (error) {
-    if (error instanceof DocumentExtractionError) {
-      return fail(
-        error.code,
-        error.message,
-        error.code === "dokumen-kosong" ? 422 : 400,
-      );
-    }
-    return fail(
-      "server",
-      "Dokumen gagal diproses. Coba file lain atau simpan ulang dokumen.",
-      500,
-    );
-  }
+  const args = { opportunity, payload, file };
 
-  const messages = buildReviewMessages({
-    opportunity,
-    payload,
-    document,
-    notes: payload.notes,
-  });
-
-  let report;
-  let model;
-  if (mock) {
-    report = mockReport({
-      programTitle: opportunity.title,
-      documentType: payload.documentType,
-      text: document.text,
-      truncated: document.truncated,
-    });
-    model = "mock";
-  } else {
-    try {
-      const result = await requestReview(messages);
-      report = result.report;
-      model = result.model;
-    } catch (error) {
-      if (error instanceof SnifoxError) {
-        const status = error.code === "timeout" ? 504 : 502;
-        return fail(error.code, error.message, status);
-      }
-      return fail(
-        "server",
-        "Analisis dokumen gagal karena kesalahan tak terduga.",
-        500,
-      );
-    }
-  }
-
-  if (document.truncated && !report.note.includes("dipotong")) {
-    report.note = `${report.note} Dokumen dipotong pada ${document.text.length} karakter pertama; bagian setelahnya tidak dinilai.`.trim();
-  }
-
-  const body: ReviewResponse = {
-    id: crypto.randomUUID(),
-    status: "selesai",
+  // Jalur utama: simpan job dulu, kirim id, kerjakan setelah respons terkirim.
+  const orderId = await createReviewJob({
+    clientId: payload.clientId,
     programId: opportunity.id,
     documentType: payload.documentType,
-    fileName: document.fileName,
-    model,
-    createdAt: new Date().toISOString(),
-    report,
-  };
+    fileName: file.name,
+    notes: payload.notes ?? "",
+  });
 
-  return NextResponse.json(body);
+  if (orderId) {
+    after(async () => {
+      await runReviewJob(orderId, args);
+    });
+
+    const queued: ReviewJobResponse = {
+      id: orderId,
+      status: "menunggu",
+      programId: opportunity.id,
+      documentType: payload.documentType,
+      fileName: file.name,
+      model: null,
+      createdAt: new Date().toISOString(),
+      report: null,
+      error: null,
+    };
+    return NextResponse.json(queued, { status: 202 });
+  }
+
+  // Cadangan: service role belum dipasang. Hasil hanya hidup di respons ini.
+  try {
+    const result = await buildReviewReport(args);
+    const body: ReviewResponse = {
+      id: crypto.randomUUID(),
+      status: "selesai",
+      programId: opportunity.id,
+      documentType: payload.documentType,
+      fileName: result.fileName,
+      model: result.model,
+      createdAt: new Date().toISOString(),
+      report: result.report,
+    };
+    return NextResponse.json(body);
+  } catch (error) {
+    if (error instanceof ReviewFailure) {
+      return fail(error.code, error.message, error.status);
+    }
+    return fail("server", "Analisis dokumen gagal.", 500);
+  }
 }

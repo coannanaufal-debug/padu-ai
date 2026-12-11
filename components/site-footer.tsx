@@ -51,8 +51,9 @@ export function SiteFooter() {
               </li>
               <li>
                 Dokumen review diproses di server saat kamu mengirimnya, lalu
-                teksnya tidak disimpan. Hanya hasil analisis yang tersimpan di
-                browser ini.
+                teksnya tidak disimpan. Laporan hasil disimpan supaya bisa
+                dibuka lagi setelah refresh, dan bisa dihapus dari halaman
+                profil.
               </li>
             </ul>
           </div>

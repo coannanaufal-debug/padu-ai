@@ -68,6 +68,22 @@ export interface ReviewResponse {
   report: ReviewReport;
 }
 
+/**
+ * Respons GET /api/review/[id]. Dipakai saat halaman di-refresh di tengah
+ * proses: klien memegang id, lalu membaca status sampai `selesai`/`gagal`.
+ */
+export interface ReviewJobResponse {
+  id: string;
+  status: "menunggu" | "selesai" | "gagal";
+  programId: string;
+  documentType: ReviewDocumentType;
+  fileName: string;
+  model: string | null;
+  createdAt: string;
+  report: ReviewReport | null;
+  error: { code: ReviewErrorResponse["code"]; message: string } | null;
+}
+
 export interface ReviewErrorResponse {
   error: string;
   code:
