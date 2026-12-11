@@ -25,6 +25,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { PaymentModal } from "@/components/payment-modal";
+import { ReviewResult } from "@/components/review-result";
 import { SampleReview } from "@/components/sample-review";
 import {
   Badge,
@@ -40,6 +41,8 @@ import {
 } from "@/components/ui";
 import { DATA_NOTICE } from "@/lib/data";
 import { evaluateOpportunity } from "@/lib/matching";
+import { reviewClientId, reviewProfilePayload } from "@/lib/review/client";
+import type { ReviewResponse } from "@/lib/review/types";
 import { useOpportunities } from "@/lib/use-opportunities";
 import { cn, formatRupiah } from "@/lib/utils";
 
@@ -48,6 +51,7 @@ const PRICE = 39_000;
 type DocumentType = "CV" | "Esai" | "Keduanya";
 
 interface SelectedFile {
+  file: File;
   name: string;
   size: number;
 }
@@ -96,6 +100,9 @@ function ReviewerContent() {
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
   const [paymentOpen, setPaymentOpen] = useState(false);
+  const [consent, setConsent] = useState(false);
+  const [submitting, setSubmitting] = useState(false);
+  const [result, setResult] = useState<ReviewResponse | null>(null);
 
   const program =
     opportunities.find((item) => item.id === programId) ?? opportunities[0];
@@ -115,7 +122,7 @@ function ReviewerContent() {
       return;
     }
     setError("");
-    setFile({ name: nextFile.name, size: nextFile.size });
+    setFile({ file: nextFile, name: nextFile.name, size: nextFile.size });
   }
 
   function resetOrder() {
@@ -123,6 +130,8 @@ function ReviewerContent() {
     setFile(null);
     setNotes("");
     setError("");
+    setResult(null);
+    setConsent(false);
   }
 
   function handlePay() {
@@ -134,15 +143,78 @@ function ReviewerContent() {
       setError("Pilih program yang akan dituju.");
       return;
     }
+    if (!consent) {
+      setError("Centang izin pengiriman dokumen sebelum melanjutkan.");
+      return;
+    }
     setError("");
     setPaymentOpen(true);
+  }
+
+  async function submitReview() {
+    if (!file || !program) return;
+    setSubmitting(true);
+    setError("");
+
+    // Tampilkan panel status segera; hasil menyusul saat respons tiba.
+    setReviewOrder({
+      opportunityId: program.id,
+      documentType,
+      fileName: file.name,
+      notes,
+      paid: true,
+      submittedAt: new Date().toISOString(),
+    });
+
+    try {
+      const payload = {
+        programId: program.id,
+        documentType,
+        profile: reviewProfilePayload(profile, profile?.stage === "sma" ? "sma" : "kuliah"),
+        consent: true as const,
+        clientId: reviewClientId(),
+        notes: notes.trim() || undefined,
+      };
+
+      const formData = new FormData();
+      formData.append("payload", JSON.stringify(payload));
+      formData.append("file", file.file, file.name);
+
+      const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+      const response = await fetch(`${basePath}/api/review`, {
+        method: "POST",
+        body: formData,
+      });
+
+      const body = (await response.json()) as
+        | ReviewResponse
+        | { error?: string; code?: string };
+
+      if (!response.ok) {
+        setReviewOrder(null);
+        setError(
+          "error" in body && body.error
+            ? body.error
+            : "Analisis gagal. Coba lagi sebentar lagi.",
+        );
+        return;
+      }
+
+      setResult(body as ReviewResponse);
+    } catch {
+      setReviewOrder(null);
+      setError(
+        "Tidak bisa menghubungi server. Periksa koneksi lalu coba lagi.",
+      );
+    } finally {
+      setSubmitting(false);
+    }
   }
 
   const paid = reviewOrder?.paid;
   const paidProgram = reviewOrder
     ? opportunities.find((item) => item.id === reviewOrder.opportunityId)
     : null;
-
   return (
     <>
       <section className="border-b border-line bg-surface">
@@ -169,11 +241,11 @@ function ReviewerContent() {
             <div className="flex flex-wrap gap-2 text-xs font-semibold">
               <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1.5 text-emerald-700 ring-1 ring-inset ring-emerald-200">
                 <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-                Hitungan menit (simulasi)
+                Hasil dalam hitungan detik
               </span>
               <span className="inline-flex items-center gap-1.5 rounded-full bg-surface2 px-3 py-1.5 text-ink-muted ring-1 ring-inset ring-line">
                 <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
-                File tidak diunggah di prototipe
+                File hanya dipakai untuk review ini
               </span>
             </div>
           </div>
@@ -181,9 +253,9 @@ function ReviewerContent() {
       </section>
 
       <section className="container-page py-8 sm:py-10">
-        {paid && reviewOrder && paidProgram ? (
-          <div className="mx-auto max-w-3xl">
-            <div className="animate-stage-in overflow-hidden rounded-stage border border-emerald-200 bg-surface shadow-stage">
+        {paid && reviewOrder && paidProgram && (submitting || result) ? (
+          <div className="mx-auto max-w-3xl space-y-4">
+            <div className="animate-stage-in overflow-hidden rounded-stage border border-line bg-surface shadow-stage">
               <div className="flex flex-col gap-3 border-b border-line p-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
                   <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
@@ -191,19 +263,19 @@ function ReviewerContent() {
                   </span>
                   <div className="min-w-0">
                     <p className="text-xs font-bold uppercase tracking-wide text-emerald-700">
-                      Pembayaran diterima
+                      Permintaan diterima
                     </p>
                     <h2 className="mt-1 font-display text-2xl font-bold text-ink">
-                      AI sedang menganalisis dokumen.
+                      {result ? "Analisis selesai." : "Dokumen sedang dianalisis."}
                     </h2>
                     <p className="mt-1 text-sm leading-relaxed text-ink-muted">
-                      Di prototipe ini statusnya simulasi: tidak ada model AI
-                      yang berjalan dan file tidak dianalisis. Di produk, hasil
-                      tersedia dalam hitungan menit.
+                      {result
+                        ? "Hasil di bawah disusun dari isi dokumen yang kamu kirim, mengikuti rubric program yang dipilih."
+                        : "Proses ini biasanya selesai dalam beberapa detik."}
                     </p>
                   </div>
                 </div>
-                <Badge tone="emerald">Lunas · simulasi</Badge>
+                <Badge tone="emerald">Demo · gratis</Badge>
               </div>
 
               <div className="grid gap-6 p-6 sm:grid-cols-2">
@@ -224,36 +296,14 @@ function ReviewerContent() {
                     Status
                   </p>
                   <ol className="mt-3 space-y-3">
-                    <TimelineItem done label="Pembayaran diterima" />
-                    <TimelineItem active label="AI mencocokkan rubric" />
-                    <TimelineItem label="Hasil tersedia dalam hitungan menit (simulasi)" />
+                    <TimelineItem done label="Dokumen dikirim" />
+                    <TimelineItem done={Boolean(result)} label="AI mencocokkan rubric" />
+                    <TimelineItem
+                      done={Boolean(result)}
+                      label={result ? "Hasil siap" : "Menyusun hasil"}
+                    />
                   </ol>
                 </div>
-              </div>
-
-              <div className="border-t border-line bg-brand-50/40 px-6 py-5">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="flex items-center gap-2 text-xs font-semibold text-brand-700">
-                    <Sparkles
-                      className="h-4 w-4 animate-pulse"
-                      aria-hidden="true"
-                    />
-                    Analisis AI (simulasi)
-                  </p>
-                  <span className="text-[11px] font-medium text-ink-faint">
-                    Ilustrasi, bukan progres nyata
-                  </span>
-                </div>
-                <div
-                  className="mt-3 h-2 w-full overflow-hidden rounded-full bg-line"
-                  aria-hidden="true"
-                >
-                  <div className="h-full w-2/5 animate-shimmer rounded-full bg-gradient-to-r from-brand-200 via-brand-500 to-brand-200 bg-[length:200%_100%]" />
-                </div>
-                <p className="mt-2 text-[11px] leading-relaxed text-ink-faint">
-                  Bar ini hanya ilustrasi. File yang dipilih tidak dikirim atau
-                  diproses di prototipe.
-                </p>
               </div>
 
               <div className="flex flex-col gap-2 border-t border-line p-6 sm:flex-row">
@@ -267,6 +317,16 @@ function ReviewerContent() {
                 </Button>
               </div>
             </div>
+
+            {result ? (
+              <ReviewResult
+                report={result.report}
+                fileName={result.fileName}
+                programTitle={paidProgram.title}
+                model={result.model}
+                isMock={result.model === "mock"}
+              />
+            ) : null}
           </div>
         ) : (
           <div className="grid items-start gap-6 lg:grid-cols-[minmax(0,1fr)_360px]">
@@ -277,8 +337,8 @@ function ReviewerContent() {
                     1. Unggah dokumen
                   </p>
                   <p className="mt-1 text-xs text-ink-faint">
-                    PDF atau DOCX, maksimal 5 MB. Di prototipe ini file tidak
-                    dikirim ke server.
+                    PDF atau DOCX, maksimal 5 MB. Teks dokumen diekstrak di
+                    server untuk dicocokkan dengan rubric program.
                   </p>
 
                   {file ? (
@@ -422,16 +482,37 @@ function ReviewerContent() {
                   </div>
                 )}
 
-                <Button className="w-full" size="lg" onClick={handlePay}>
+                <label className="flex cursor-pointer items-start gap-2.5 rounded-card border border-line bg-surface2 p-3.5 text-[11px] leading-relaxed text-ink-muted">
+                  <input
+                    type="checkbox"
+                    checked={consent}
+                    onChange={(event) => setConsent(event.target.checked)}
+                    className="mt-0.5 h-4 w-4 shrink-0 accent-brand-600"
+                  />
+                  <span>
+                    Saya setuju dokumen ini dikirim ke server untuk dianalisis
+                    oleh model AI. Teks dokumen tidak disimpan setelah review
+                    selesai; hanya hasilnya yang tersimpan di browser ini.
+                  </span>
+                </label>
+
+                <Button
+                  className="w-full"
+                  size="lg"
+                  onClick={handlePay}
+                  disabled={submitting}
+                >
                   <Lock className="h-4 w-4" aria-hidden="true" />
-                  Lanjut ke pembayaran · {formatRupiah(PRICE)}
+                  {submitting
+                    ? "Menganalisis dokumen…"
+                    : `Lanjut ke pembayaran · ${formatRupiah(PRICE)}`}
                 </Button>
 
                 <div className="flex items-start gap-2 text-[11px] leading-relaxed text-ink-faint">
                   <ShieldCheck className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-                  Prototipe: tidak ada file yang dikirim, tidak ada transaksi
-                  nyata. Di produk, file disimpan maksimal 30 hari dan tidak
-                  dipakai untuk melatih model.
+                  Pembayaran masih simulasi, jadi review saat ini gratis dan
+                  dibatasi 3 per jam per browser. Teks dokumen tidak dipakai
+                  untuk melatih model.
                 </div>
               </div>
             </div>
@@ -452,7 +533,7 @@ function ReviewerContent() {
                     tone="slate"
                     className="ml-auto shrink-0 px-2 py-0.5 text-[10px]"
                   >
-                    Simulasi
+                    AI
                   </Badge>
                 </div>
                 <ol className="space-y-3 p-5">
@@ -519,7 +600,7 @@ function ReviewerContent() {
                     "Skor per komponen rubric program",
                     "Lima catatan prioritas",
                     "Dua contoh perbaikan kalimat",
-                    "Hasil analisis AI dalam hitungan menit (simulasi)",
+                    "Hasil analisis AI dalam hitungan detik",
                   ].map((item) => (
                     <li key={item} className="flex gap-2 text-xs leading-relaxed text-ink-muted">
                       <Check className="mt-0.5 h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
@@ -592,15 +673,8 @@ function ReviewerContent() {
         amount={PRICE}
         title={`${documentType} · ${program?.title ?? "Program"}`}
         onPaid={() => {
-          if (!file || !program) return;
-          setReviewOrder({
-            opportunityId: program.id,
-            documentType,
-            fileName: file.name,
-            notes,
-            paid: true,
-            submittedAt: new Date().toISOString(),
-          });
+          setPaymentOpen(false);
+          void submitReview();
         }}
       />
     </>
@@ -609,9 +683,9 @@ function ReviewerContent() {
 
 function OrderRow({ label, value }: { label: string; value: string }) {
   return (
-    <div className="flex gap-2">
-      <dt className="w-20 shrink-0 text-ink-faint">{label}</dt>
-      <dd className="min-w-0 flex-1 truncate text-right font-semibold text-ink">
+    <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:gap-2">
+      <dt className="shrink-0 text-ink-faint sm:w-20">{label}</dt>
+      <dd className="min-w-0 break-words font-semibold text-ink sm:flex-1 sm:truncate sm:text-right">
         {value}
       </dd>
     </div>

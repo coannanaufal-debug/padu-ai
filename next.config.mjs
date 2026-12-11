@@ -42,6 +42,8 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["three"],
+  // pdf-parse memuat worker pdf.js dan paket native; jangan dibundel Next.
+  serverExternalPackages: ["pdf-parse", "pdfjs-dist", "mammoth", "@napi-rs/canvas"],
   output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
   trailingSlash: true,
   images: {

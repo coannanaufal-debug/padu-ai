@@ -49,7 +49,11 @@ export function SiteFooter() {
               <li>
                 Tanggal di prototipe ini adalah contoh, bukan pengumuman resmi.
               </li>
-              <li>Tidak ada file yang dikirim ke server pada versi ini.</li>
+              <li>
+                Dokumen review diproses di server saat kamu mengirimnya, lalu
+                teksnya tidak disimpan. Hanya hasil analisis yang tersimpan di
+                browser ini.
+              </li>
             </ul>
           </div>
         </div>

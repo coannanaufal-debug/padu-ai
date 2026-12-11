@@ -101,7 +101,7 @@ const faqs = [
   {
     question: "Apakah data CV dan esai saya aman?",
     answer:
-      "Di prototipe ini file tidak diunggah ke server. Untuk versi produk, rencananya: persetujuan eksplisit sebelum unggah, file disimpan maksimal 30 hari, tidak dipakai untuk melatih model, dan bisa dihapus kapan saja.",
+      "Review dokumen memakai persetujuan eksplisit sebelum diunggah. File dikirim ke server, teksnya diekstrak untuk dianalisis, dan teksnya tidak disimpan setelah review selesai. Yang tersimpan hanya ringkasan hasil di browser ini. File tidak dipakai untuk melatih model dan bisa dihapus kapan saja dengan menghapus data browser.",
   },
   {
     question: "Apakah harus bayar untuk mulai?",
