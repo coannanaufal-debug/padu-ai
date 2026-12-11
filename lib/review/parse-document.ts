@@ -38,14 +38,11 @@ export function extensionOf(fileName: string): "pdf" | "docx" | null {
 }
 
 async function extractPdf(bytes: Uint8Array): Promise<string> {
-  const { PDFParse } = await import("pdf-parse");
-  const parser = new PDFParse({ data: bytes });
-  try {
-    const result = await parser.getText();
-    return result.text ?? "";
-  } finally {
-    await parser.destroy().catch(() => undefined);
-  }
+  // unpdf membawa build pdf.js khusus serverless: tanpa DOMMatrix/canvas, jadi
+  // aman dijalankan di Vercel maupun Node biasa.
+  const { extractText } = await import("unpdf");
+  const result = await extractText(bytes, { mergePages: true });
+  return result.text ?? "";
 }
 
 async function extractDocx(bytes: Uint8Array): Promise<string> {

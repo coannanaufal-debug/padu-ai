@@ -42,8 +42,9 @@ const securityHeaders = [
 const nextConfig = {
   reactStrictMode: true,
   transpilePackages: ["three"],
-  // pdf-parse memuat worker pdf.js dan paket native; jangan dibundel Next.
-  serverExternalPackages: ["pdf-parse", "pdfjs-dist", "mammoth", "@napi-rs/canvas"],
+  // unpdf memuat build pdf.js serverless (wasm); mammoth memakai zip native.
+  // Keduanya butuh require Node asli, bukan bundel Next.
+  serverExternalPackages: ["unpdf", "mammoth"],
   output: process.env.STATIC_EXPORT === "1" ? "export" : undefined,
   trailingSlash: true,
   images: {
