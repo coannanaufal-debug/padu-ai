@@ -2,6 +2,7 @@
 
 import {
   Suspense,
+  useEffect,
   useMemo,
   useRef,
   useState,
@@ -103,6 +104,14 @@ function ReviewerContent() {
   const [consent, setConsent] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [result, setResult] = useState<ReviewResponse | null>(null);
+  const resultRef = useRef<HTMLDivElement | null>(null);
+
+  // Panel hasil berada jauh di bawah form; gulir ke sana supaya pengguna
+  // melihat status "sedang dianalisis" tanpa harus mencari sendiri.
+  useEffect(() => {
+    if (!submitting && !result) return;
+    resultRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [submitting, result]);
 
   const program =
     opportunities.find((item) => item.id === programId) ?? opportunities[0];
@@ -254,7 +263,10 @@ function ReviewerContent() {
 
       <section className="container-page py-8 sm:py-10">
         {paid && reviewOrder && paidProgram && (submitting || result) ? (
-          <div className="mx-auto max-w-3xl space-y-4">
+          <div
+            ref={resultRef}
+            className="mx-auto max-w-3xl scroll-mt-24 space-y-4"
+          >
             <div className="animate-stage-in overflow-hidden rounded-stage border border-line bg-surface shadow-stage">
               <div className="flex flex-col gap-3 border-b border-line p-6 sm:flex-row sm:items-start sm:justify-between">
                 <div className="flex items-start gap-3">
@@ -275,7 +287,7 @@ function ReviewerContent() {
                     </p>
                   </div>
                 </div>
-                <Badge tone="emerald">Demo · gratis</Badge>
+                <Badge tone="emerald">Demo · tidak ditagih</Badge>
               </div>
 
               <div className="grid gap-6 p-6 sm:grid-cols-2">
@@ -287,7 +299,7 @@ function ReviewerContent() {
                     <OrderRow label="Program" value={paidProgram.title} />
                     <OrderRow label="Dokumen" value={reviewOrder.documentType} />
                     <OrderRow label="File" value={reviewOrder.fileName} />
-                    <OrderRow label="Harga" value={formatRupiah(PRICE)} />
+                    <OrderRow label="Harga" value={`${formatRupiah(PRICE)} · belum ditagih`} />
                   </dl>
                 </div>
 
