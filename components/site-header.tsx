@@ -37,7 +37,11 @@ export function SiteHeader() {
   const triggerRef = useRef<HTMLDivElement>(null);
 
   const navLinks = isAdmin
-    ? [...links, { href: "/admin/opportunities", label: "Kelola peluang" }]
+    ? [
+        ...links,
+        { href: "/admin/opportunities", label: "Kelola peluang" },
+        { href: "/admin/users", label: "Data user" },
+      ]
     : links;
 
   useEffect(() => {

@@ -69,10 +69,13 @@ Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom 
 | `/opportunities` | Direktori 5 kategori (Beasiswa Nasional, Beasiswa Internasional, Beasiswa Swasta, Exchange, Magang) dengan pencarian, filter, status kelayakan, dan label asal data |
 | `/opportunities/[id]` | Detail, syarat per komponen, rencana belajar, checklist dokumen, tautan sumber, dan unduh PDF |
 | `/admin/opportunities` | Panel admin: kelola program, label Resmi/Data contoh, status siklus, dan riwayat verifikasi |
+| `/admin/users` | Panel admin: daftar user, status pengisian assessment, dan ringkasan profil |
 | `/auth/callback` | Penanganan kembalian OAuth Google |
 | `/reviewer` | Alur review dokumen berbasis AI (simulasi) dan simulasi pembayaran |
 | `/pricing` | Perbandingan paket gratis, review tunggal, dan paket 3 review |
 | `/profile` | Profil tersimpan, ekspor data, hapus data |
+
+Panel `/admin/users` memakai policy RLS `profiles_select_admin` dari `supabase/migrations/0005_admin_profiles_read.sql`, sehingga admin bisa membaca profil tanpa service role key. Migrasi ini harus dijalankan lebih dulu; tanpa policy tersebut daftar profil tampil kosong. User tamu (anonim) tidak punya baris profil di database, sehingga tampil sebagai "Belum".
 
 ## Arah visual
 
