@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Inter, Plus_Jakarta_Sans } from "next/font/google";
 import { AppProvider } from "@/components/app-provider";
+import { GuestIdentityGate } from "@/components/guest-identity-gate";
 import { SiteFooter } from "@/components/site-footer";
 import { SiteHeader } from "@/components/site-header";
 import "./globals.css";
@@ -58,6 +59,7 @@ export default function RootLayout({
           Lewati ke konten
         </a>
         <AppProvider>
+          <GuestIdentityGate />
           <SiteHeader />
           <main id="konten" className="flex-1">
             {children}

@@ -31,7 +31,7 @@ export async function GET(request: Request) {
 
     const { data, error } = await client
       .from("users")
-      .select("id, email, full_name, role, created_at")
+      .select("id, email, full_name, role, created_at, origin")
       .order("created_at", { ascending: false })
       .limit(500);
 
@@ -65,6 +65,7 @@ export async function GET(request: Request) {
         full_name: string | null;
         role: string | null;
         created_at: string | null;
+        origin: string | null;
       }>
     ).map((row) => {
       const profile = row.id ? profilesByUser.get(row.id) : undefined;
@@ -83,6 +84,7 @@ export async function GET(request: Request) {
         id: row.id,
         email: row.email ?? null,
         fullName: row.full_name ?? null,
+        origin: row.origin ?? null,
         role: row.role ?? "user",
         createdAt: row.created_at ?? "",
         hasProfile: Boolean(profile),

@@ -18,6 +18,7 @@ import {
   Wallet,
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
+import { IdentityInvite } from "@/components/guest-identity-gate";
 import {
   Button,
   Callout,
@@ -27,6 +28,7 @@ import {
   Input,
   Progress,
   Select,
+  Skeleton,
 } from "@/components/ui";
 import {
   COUNTRIES,
@@ -206,7 +208,7 @@ function economicLabel(value: EconomicStatus): string {
 
 export default function AssessmentPage() {
   const router = useRouter();
-  const { profile, setProfile, hydrated } = useApp();
+  const { profile, setProfile, hydrated, needsIdentity } = useApp();
   const [step, setStep] = useState(0);
   const [draft, setDraft] = useState<Draft>(blankDraft);
   const [errors, setErrors] = useState<Record<string, string>>({});
@@ -499,6 +501,23 @@ export default function AssessmentPage() {
             text: "Apakah program menutup komponen yang kamu butuhkan.",
           },
         ];
+
+  if (!hydrated) {
+    return (
+      <section className="container-page py-16">
+        <Skeleton className="h-8 w-64 max-w-full" />
+        <Skeleton className="mt-6 h-80 w-full rounded-stage" />
+      </section>
+    );
+  }
+
+  if (needsIdentity) {
+    return (
+      <section className="container-page py-12 sm:py-16">
+        <IdentityInvite variant="page" nextStep="Form assessment" />
+      </section>
+    );
+  }
 
   return (
     <>

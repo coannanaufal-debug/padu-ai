@@ -11,6 +11,12 @@ import {
 } from "react";
 import type { Session, SupabaseClient } from "@supabase/supabase-js";
 
+import {
+  GUEST_IDENTITY_KEY,
+  normalizeGuestIdentity,
+  validateGuestIdentity,
+  type GuestIdentity,
+} from "@/lib/guest-identity";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import type { Profile, ReviewOrder } from "@/lib/types";
 import {
@@ -39,6 +45,12 @@ interface AppContextValue {
   reviewOrder: ReviewOrder | null;
   session: Session | null;
   isAnonymous: boolean;
+  guestIdentity: GuestIdentity | null;
+  needsIdentity: boolean;
+  identityGateOpen: boolean;
+  openIdentityGate: () => void;
+  closeIdentityGate: () => void;
+  saveGuestIdentity: (input: { name: string; origin: string }) => Promise<void>;
   cloudState: CloudState;
   syncNow: () => Promise<void>;
   setProfile: (profile: Profile | null) => void;
@@ -63,6 +75,35 @@ function readJson<T>(key: string, fallback: T): T {
 
 function isAnonymousSession(session: Session | null): boolean {
   return !!session && !session.user.email;
+}
+
+function isCompleteIdentity(input: { name: string; origin: string }): boolean {
+  return Object.keys(validateGuestIdentity(input)).length === 0;
+}
+
+/** Baris users dianggap lengkap hanya bila nama dan asal sama-sama valid. */
+function identityFromRow(row: {
+  full_name: unknown;
+  origin: unknown;
+} | null): GuestIdentity | null {
+  if (!row) return null;
+  const candidate = normalizeGuestIdentity({
+    name: typeof row.full_name === "string" ? row.full_name : "",
+    origin: typeof row.origin === "string" ? row.origin : "",
+  });
+  return isCompleteIdentity(candidate) ? candidate : null;
+}
+
+/** localStorage bisa berisi data lama/rusak: hanya terima identitas valid. */
+function readGuestIdentity(): GuestIdentity | null {
+  const stored = readJson<unknown>(GUEST_IDENTITY_KEY, null);
+  if (!stored || typeof stored !== "object") return null;
+  const record = stored as { name?: unknown; origin?: unknown };
+  const candidate = normalizeGuestIdentity({
+    name: typeof record.name === "string" ? record.name : "",
+    origin: typeof record.origin === "string" ? record.origin : "",
+  });
+  return isCompleteIdentity(candidate) ? candidate : null;
 }
 
 function snapshotOf(userId: string, state: UserSyncState): string {
@@ -103,6 +144,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [reviewOrder, setReviewOrderState] = useState<ReviewOrder | null>(null);
   const [session, setSession] = useState<Session | null>(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
+  const [guestIdentity, setGuestIdentityState] = useState<GuestIdentity | null>(
+    null,
+  );
+  const [identityGateOpen, setIdentityGateOpen] = useState(false);
   const [cloudState, setCloudState] = useState<CloudState>("local");
   const [syncReady, setSyncReady] = useState(false);
 
@@ -147,6 +192,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setSaved(localSaved);
     setChecklists(localChecklists);
     setReviewOrderState(readJson<ReviewOrder | null>(KEYS.review, null));
+    const localGuestIdentity = readGuestIdentity();
+    setGuestIdentityState(localGuestIdentity);
     setHydrated(true);
 
     // 2. Tanpa klien Supabase, tetap berjalan localStorage-only.
@@ -184,6 +231,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
         // 4. Simpan session / isAnonymous.
         applySession(current);
+
+        // 4a. Samakan identitas tamu dengan baris users milik sendiri.
+        // Berlaku untuk sesi anonim maupun Google: setelah linkIdentity ID user
+        // tetap sama, jadi identitas cloud otomatis melekat ke akun tersebut.
+        try {
+          const { data: identityRow, error: identityError } = await sb
+            .from("users")
+            .select("full_name, origin")
+            .eq("id", current.user.id)
+            .maybeSingle();
+          if (identityError) throw identityError;
+
+          const cloudIdentity = identityFromRow(identityRow);
+          if (cloudIdentity) {
+            if (!cancelled) {
+              setGuestIdentityState(cloudIdentity);
+              window.localStorage.setItem(
+                GUEST_IDENTITY_KEY,
+                JSON.stringify(cloudIdentity),
+              );
+            }
+          } else if (localGuestIdentity) {
+            // Cloud belum lengkap: dorong identitas lokal lewat RPC yang hanya
+            // mengubah full_name + origin (tidak menyentuh role).
+            const { error: rpcError } = await sb.rpc("set_guest_identity", {
+              p_name: localGuestIdentity.name,
+              p_origin: localGuestIdentity.origin,
+            });
+            if (rpcError) throw rpcError;
+          }
+        } catch {
+          // Identitas lokal tetap dipakai. Kegagalan membaca users/RPC tidak
+          // boleh mengganggu sinkronisasi profil, saved, dan checklist.
+        }
 
         const localState: UserSyncState = {
           profile: localProfile,
@@ -242,6 +323,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     window.localStorage.setItem(KEYS.review, JSON.stringify(reviewOrder));
   }, [reviewOrder, hydrated]);
 
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(
+      GUEST_IDENTITY_KEY,
+      JSON.stringify(guestIdentity),
+    );
+  }, [guestIdentity, hydrated]);
+
   // Sinkron lanjutan: debounce ~500ms, lewati snapshot yang sama persis.
   const activeUserId = session?.user.id ?? null;
   useEffect(() => {
@@ -282,6 +371,48 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const setReviewOrder = useCallback((next: ReviewOrder | null) => {
     setReviewOrderState(next);
   }, []);
+
+  const openIdentityGate = useCallback(() => {
+    setIdentityGateOpen(true);
+  }, []);
+
+  const closeIdentityGate = useCallback(() => {
+    setIdentityGateOpen(false);
+  }, []);
+
+  const saveGuestIdentity = useCallback(
+    async (input: { name: string; origin: string }) => {
+      const normalized = normalizeGuestIdentity(input);
+      const errors = validateGuestIdentity(normalized);
+      const message = errors.name ?? errors.origin;
+      if (message) throw new Error(message);
+
+      // Tulis lokal lebih dulu: bila RPC gagal identitas tetap tersimpan,
+      // gate sengaja tidak ditutup supaya UI bisa menampilkan pesan.
+      window.localStorage.setItem(
+        GUEST_IDENTITY_KEY,
+        JSON.stringify(normalized),
+      );
+
+      const sb = sbRef.current;
+      const current = sessionRef.current;
+      if (sb && current) {
+        const { error } = await sb.rpc("set_guest_identity", {
+          p_name: normalized.name,
+          p_origin: normalized.origin,
+        });
+        if (error) {
+          throw new Error(
+            error.message || "Gagal menyimpan identitas. Coba lagi.",
+          );
+        }
+      }
+
+      setGuestIdentityState(normalized);
+      setIdentityGateOpen(false);
+    },
+    [],
+  );
 
   const syncNow = useCallback(async () => {
     const current = sessionRef.current;
@@ -325,6 +456,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       reviewOrder,
       session,
       isAnonymous,
+      guestIdentity,
+      needsIdentity: isAnonymous && !guestIdentity,
+      identityGateOpen,
+      openIdentityGate,
+      closeIdentityGate,
+      saveGuestIdentity,
       cloudState,
       syncNow,
       setProfile,
@@ -341,6 +478,11 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       reviewOrder,
       session,
       isAnonymous,
+      guestIdentity,
+      identityGateOpen,
+      openIdentityGate,
+      closeIdentityGate,
+      saveGuestIdentity,
       cloudState,
       syncNow,
       setProfile,

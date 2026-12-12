@@ -48,6 +48,7 @@ export default function ProfilePage() {
     checklists,
     reviewOrder,
     cloudState,
+    guestIdentity,
     syncNow,
     resetAll,
   } = useApp();
@@ -91,9 +92,16 @@ export default function ProfilePage() {
           <div className="mt-9">
             <EmptyState
               icon={<UserRound className="h-6 w-6" />}
-              title="Tidak ada data pribadi yang dikirim"
-              description="Tidak ada akun, email, atau unggahan dokumen di prototipe ini."
+              title="Belum ada profil kelayakan"
+              description={
+                guestIdentity
+                  ? "Identitas tamu sudah tersimpan dan bisa diubah di bawah. Isi assessment untuk melihat kecocokan peluang."
+                  : "Profil dan preferensi tersimpan di perangkat ini, lalu tersinkron ke akun bila kamu masuk atau menghubungkan Google."
+              }
             />
+          </div>
+          <div className="mt-8 max-w-md">
+            <GuestIdentityCard />
           </div>
         </div>
       </section>
@@ -528,6 +536,8 @@ export default function ProfilePage() {
               </div>
             </div>
 
+            <GuestIdentityCard />
+
             <div className="animate-stage-in rounded-card border border-line bg-surface2 p-5" style={{ animationDelay: "80ms" }}>
               <div className="flex items-center gap-2.5">
                 <span className="flex h-10 w-10 items-center justify-center rounded-full bg-surface text-ink-muted shadow-sm">
@@ -625,6 +635,55 @@ function ProfileRow({ label, value }: { label: string; value: string }) {
     <div className="flex gap-3 text-sm">
       <dt className="w-28 shrink-0 text-ink-faint">{label}</dt>
       <dd className="min-w-0 break-words font-semibold text-ink">{value}</dd>
+    </div>
+  );
+}
+
+function GuestIdentityCard() {
+  const { guestIdentity, openIdentityGate } = useApp();
+  if (!guestIdentity) return null;
+
+  return (
+    <div
+      className="animate-stage-in surface-card p-5"
+      style={{ animationDelay: "40ms" }}
+    >
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2.5">
+          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-brand-50 text-brand-600">
+            <UserRound className="h-4 w-4" aria-hidden="true" />
+          </span>
+          <h2 className="font-display text-sm font-bold text-ink">
+            Identitas tamu
+          </h2>
+        </div>
+        <Button
+          variant="secondary"
+          size="sm"
+          className="min-h-10"
+          onClick={openIdentityGate}
+        >
+          <PencilLine className="h-4 w-4" aria-hidden="true" />
+          Ubah
+        </Button>
+      </div>
+      <dl className="mt-4 space-y-2.5 text-sm">
+        <div className="flex gap-3">
+          <dt className="w-28 shrink-0 text-ink-faint">Nama</dt>
+          <dd className="min-w-0 break-words font-semibold text-ink">
+            {guestIdentity.name}
+          </dd>
+        </div>
+        <div className="flex gap-3">
+          <dt className="w-28 shrink-0 text-ink-faint">Asal kampus/sekolah</dt>
+          <dd className="min-w-0 break-words font-semibold text-ink">
+            {guestIdentity.origin}
+          </dd>
+        </div>
+      </dl>
+      <p className="mt-3 text-[11px] leading-relaxed text-ink-faint">
+        Dipakai supaya admin mengenali tamu dan tampil di profil ini.
+      </p>
     </div>
   );
 }

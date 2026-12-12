@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useMemo } from "react";
 import {
   AlertTriangle,
@@ -390,7 +391,10 @@ export function OpportunityDetail({
     checklists,
     toggleDocument,
     isAnonymous,
+    needsIdentity,
+    openIdentityGate,
   } = useApp();
+  const router = useRouter();
   const { opportunities, source } = useOpportunities();
 
   const opportunity =
@@ -448,6 +452,24 @@ export function OpportunityDetail({
   const needsCheck = opportunity.applicationStatus === "perlu-cek";
   const isResmi = opportunity.dataKind === "resmi";
   const rows = requirementRows(opportunity, profile);
+  const opportunityId = opportunity.id;
+
+  // Halaman tetap bisa dibaca; hanya aksi yang menunggu identitas tamu.
+  function handleSave() {
+    if (needsIdentity) {
+      openIdentityGate();
+      return;
+    }
+    toggleSaved(opportunityId);
+  }
+
+  function handleReview() {
+    if (needsIdentity) {
+      openIdentityGate();
+      return;
+    }
+    router.push(`/reviewer?opportunity=${opportunityId}`);
+  }
 
   return (
     <>
@@ -892,14 +914,19 @@ export function OpportunityDetail({
               )}
 
               <div className="mt-5 space-y-2">
-                <ButtonLink href={`/reviewer?opportunity=${opportunity.id}`} className="w-full">
+                {needsIdentity && (
+                  <p className="rounded-card border border-brand-100 bg-brand-50 px-3 py-2 text-[11px] leading-relaxed text-brand-800">
+                    Isi identitas tamu dulu sebelum menyimpan atau membuka review.
+                  </p>
+                )}
+                <Button className="w-full" onClick={handleReview}>
                   Review dokumen
                   <ArrowRight className="h-4 w-4" aria-hidden="true" />
-                </ButtonLink>
+                </Button>
                 <Button
                   variant="secondary"
                   className="w-full"
-                  onClick={() => toggleSaved(opportunity.id)}
+                  onClick={handleSave}
                 >
                   {isSaved ? (
                     <BookmarkCheck className="h-4 w-4" aria-hidden="true" />

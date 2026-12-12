@@ -37,6 +37,7 @@ interface AdminUser {
   stage: "sma" | "kuliah" | null;
   campus: string | null;
   major: string | null;
+  origin: string | null;
   targetFields: string[];
 }
 
@@ -71,9 +72,10 @@ function UserSummary({ user }: { user: AdminUser }) {
   const study = [user.campus?.trim(), user.major?.trim()]
     .filter(Boolean)
     .join(" · ");
+  const origin = user.origin?.trim() ?? "";
   const fields = user.targetFields.filter(Boolean).join(", ");
 
-  if (!stage && !study && !fields) {
+  if (!stage && !study && !origin && !fields) {
     return <span className="text-ink-faint">—</span>;
   }
 
@@ -87,6 +89,11 @@ function UserSummary({ user }: { user: AdminUser }) {
       {study && (
         <span className="max-w-full break-words" title={study}>
           {study}
+        </span>
+      )}
+      {origin && (
+        <span className="max-w-full break-words text-ink-muted" title={origin}>
+          Asal: {origin}
         </span>
       )}
       {fields && (

@@ -17,6 +17,7 @@ import {
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
 import { DownloadPdfButton } from "@/components/download-pdf-button";
+import { IdentityInvite } from "@/components/guest-identity-gate";
 import { OpportunityCard } from "@/components/opportunity-card";
 import { RoadmapPanel } from "@/components/roadmap-panel";
 import {
@@ -188,38 +189,41 @@ export default function DashboardPage() {
   if (!profile) {
     return (
       <section className="container-page py-12 sm:py-20">
-        <Stage className="mx-auto max-w-3xl p-6 text-center sm:p-10">
-          <Eyebrow>Dashboard</Eyebrow>
-          <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-            Belum ada profil kelayakan.
-          </h1>
-          <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">
-            Isi empat langkah singkat untuk melihat peluang yang benar-benar
-            terbuka, bukan semua beasiswa yang ada di internet.
-          </p>
-          <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
-            <ButtonLink href="/assessment" size="lg" className="rounded-full">
-              Isi profil kelayakan
-              <ArrowRight className="h-4 w-4" aria-hidden="true" />
-            </ButtonLink>
-            <Button
-              variant="secondary"
-              size="lg"
-              className="rounded-full"
-              onClick={() => setProfile(SAMPLE_PROFILE)}
-            >
-              <Sparkles className="h-4 w-4" aria-hidden="true" />
-              Coba data contoh
-            </Button>
-          </div>
-          <div className="mt-8 text-left">
-            <EmptyState
-              icon={<Compass className="h-6 w-6" />}
-              title="Hasil akan muncul di sini"
-              description="Setelah profil tersimpan, dashboard menampilkan status layak, alasan kecocokan, tenggat terdekat, dan dokumen yang masih kurang."
-            />
-          </div>
-        </Stage>
+        <div className="mx-auto max-w-3xl space-y-6">
+          <IdentityInvite variant="banner" />
+          <Stage className="p-6 text-center sm:p-10">
+            <Eyebrow>Dashboard</Eyebrow>
+            <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+              Belum ada profil kelayakan.
+            </h1>
+            <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-ink-muted">
+              Isi empat langkah singkat untuk melihat peluang yang benar-benar
+              terbuka, bukan semua beasiswa yang ada di internet.
+            </p>
+            <div className="mt-6 flex flex-col justify-center gap-3 sm:flex-row">
+              <ButtonLink href="/assessment" size="lg" className="rounded-full">
+                Isi profil kelayakan
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </ButtonLink>
+              <Button
+                variant="secondary"
+                size="lg"
+                className="rounded-full"
+                onClick={() => setProfile(SAMPLE_PROFILE)}
+              >
+                <Sparkles className="h-4 w-4" aria-hidden="true" />
+                Coba data contoh
+              </Button>
+            </div>
+            <div className="mt-8 text-left">
+              <EmptyState
+                icon={<Compass className="h-6 w-6" />}
+                title="Hasil akan muncul di sini"
+                description="Setelah profil tersimpan, dashboard menampilkan status layak, alasan kecocokan, tenggat terdekat, dan dokumen yang masih kurang."
+              />
+            </div>
+          </Stage>
+        </div>
       </section>
     );
   }
@@ -227,104 +231,107 @@ export default function DashboardPage() {
   return (
     <>
       <section className="container-page py-8 sm:py-12">
-        <Stage className="animate-stage-in p-5 sm:p-7">
-          <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
-            <div>
-              <div className="flex flex-wrap items-center gap-2">
-                <Eyebrow>Dashboard</Eyebrow>
-                <Badge tone={dataOriginMeta(hasResmi ? "resmi" : "contoh").tone}>
-                  {hasResmi && hasContoh
-                    ? "Resmi + contoh"
-                    : hasResmi
-                      ? "Data resmi"
-                      : "Data contoh"}
-                </Badge>
+        <div className="space-y-6">
+          <IdentityInvite variant="banner" />
+          <Stage className="animate-stage-in p-5 sm:p-7">
+            <div className="flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <Eyebrow>Dashboard</Eyebrow>
+                  <Badge tone={dataOriginMeta(hasResmi ? "resmi" : "contoh").tone}>
+                    {hasResmi && hasContoh
+                      ? "Resmi + contoh"
+                      : hasResmi
+                        ? "Data resmi"
+                        : "Data contoh"}
+                  </Badge>
+                </div>
+                <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
+                  Halo, {firstName(profile.name)}.
+                </h1>
+                <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
+                  {counts.eligible} peluang layak, {counts.needsAction} perlu
+                  dilengkapi, dan {counts.notEligible} belum memenuhi syarat dari{" "}
+                  {counts.total} program yang sesuai{" "}
+                  {isSma ? "jalur SMA kelas 12" : `jenjang ${profile.targetLevel}`}.
+                  {counts.closed > 0 && (
+                    <>
+                      {" "}
+                      {counts.closed} program lain sudah ditutup dan disiapkan
+                      untuk siklus berikutnya.
+                    </>
+                  )}
+                </p>
               </div>
-              <h1 className="mt-2 font-display text-3xl font-extrabold tracking-tight text-ink sm:text-4xl">
-                Halo, {firstName(profile.name)}.
-              </h1>
-              <p className="mt-2 max-w-2xl text-sm leading-relaxed text-ink-muted">
-                {counts.eligible} peluang layak, {counts.needsAction} perlu
-                dilengkapi, dan {counts.notEligible} belum memenuhi syarat dari{" "}
-                {counts.total} program yang sesuai{" "}
-                {isSma ? "jalur SMA kelas 12" : `jenjang ${profile.targetLevel}`}.
-                {counts.closed > 0 && (
-                  <>
-                    {" "}
-                    {counts.closed} program lain sudah ditutup dan disiapkan
-                    untuk siklus berikutnya.
-                  </>
-                )}
-              </p>
+              <div className="flex flex-wrap gap-2">
+                <ButtonLink
+                  href="/assessment"
+                  variant="secondary"
+                  size="sm"
+                  className="rounded-full"
+                >
+                  <PencilLine className="h-4 w-4" aria-hidden="true" />
+                  Ubah profil
+                </ButtonLink>
+                <ButtonLink href="/opportunities" size="sm" className="rounded-full">
+                  <Plus className="h-4 w-4" aria-hidden="true" />
+                  Tambah peluang
+                </ButtonLink>
+              </div>
             </div>
-            <div className="flex flex-wrap gap-2">
-              <ButtonLink
-                href="/assessment"
-                variant="secondary"
-                size="sm"
-                className="rounded-full"
-              >
-                <PencilLine className="h-4 w-4" aria-hidden="true" />
-                Ubah profil
-              </ButtonLink>
-              <ButtonLink href="/opportunities" size="sm" className="rounded-full">
-                <Plus className="h-4 w-4" aria-hidden="true" />
-                Tambah peluang
-              </ButtonLink>
+  
+            <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
+              {isSma ? (
+                <>
+                  <SummaryChip label={highSchoolGradeLabel(profile)} />
+                  {typeof profile.raporAvg === "number" && (
+                    <SummaryChip label={`Rapor ${profile.raporAvg.toFixed(1)}`} />
+                  )}
+                  {typeof profile.classRankPercent === "number" && (
+                    <SummaryChip label={`Top ${profile.classRankPercent}%`} />
+                  )}
+                  <SummaryChip label={profile.major} />
+                  {profile.economicNeed && profile.economicNeed !== "tidak" && (
+                    <SummaryChip label={`Ekonomi: ${profile.economicNeed.toUpperCase()}`} />
+                  )}
+                </>
+              ) : (
+                <>
+                  <SummaryChip label={profile.targetLevel} />
+                  <SummaryChip label={`Semester ${profile.semester}`} />
+                  <SummaryChip label={`IPK ${profile.gpa.toFixed(2)}`} />
+                  <SummaryChip label={profile.major} />
+                </>
+              )}
+              <SummaryChip
+                label={
+                  profile.englishTest === "Belum ada"
+                    ? "Belum ada skor bahasa"
+                    : `${profile.englishTest} ${profile.englishScore}`
+                }
+              />
+              <SummaryChip
+                label={
+                  profile.fundingNeed === "Penuh"
+                    ? "Butuh dana penuh"
+                    : `Dana ${profile.fundingNeed.toLowerCase()}`
+                }
+              />
             </div>
-          </div>
-
-          <div className="mt-6 flex flex-wrap gap-2 border-t border-line pt-5">
-            {isSma ? (
-              <>
-                <SummaryChip label={highSchoolGradeLabel(profile)} />
-                {typeof profile.raporAvg === "number" && (
-                  <SummaryChip label={`Rapor ${profile.raporAvg.toFixed(1)}`} />
-                )}
-                {typeof profile.classRankPercent === "number" && (
-                  <SummaryChip label={`Top ${profile.classRankPercent}%`} />
-                )}
-                <SummaryChip label={profile.major} />
-                {profile.economicNeed && profile.economicNeed !== "tidak" && (
-                  <SummaryChip label={`Ekonomi: ${profile.economicNeed.toUpperCase()}`} />
-                )}
-              </>
-            ) : (
-              <>
-                <SummaryChip label={profile.targetLevel} />
-                <SummaryChip label={`Semester ${profile.semester}`} />
-                <SummaryChip label={`IPK ${profile.gpa.toFixed(2)}`} />
-                <SummaryChip label={profile.major} />
-              </>
-            )}
-            <SummaryChip
-              label={
-                profile.englishTest === "Belum ada"
-                  ? "Belum ada skor bahasa"
-                  : `${profile.englishTest} ${profile.englishScore}`
-              }
-            />
-            <SummaryChip
-              label={
-                profile.fundingNeed === "Penuh"
-                  ? "Butuh dana penuh"
-                  : `Dana ${profile.fundingNeed.toLowerCase()}`
-              }
-            />
-          </div>
-
-          <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
-            <span className="text-xs font-semibold text-ink-faint">
-              Kategori data
-            </span>
-            {categoryCounts.map(({ category, count }) => (
-              <Badge key={category} tone={CATEGORY_META[category].tone}>
-                {CATEGORY_META[category].short}
-                <span className="tabular-nums">{count}</span>
-              </Badge>
-            ))}
-          </div>
-        </Stage>
+  
+            <div className="mt-4 flex flex-wrap items-center gap-2 border-t border-line pt-4">
+              <span className="text-xs font-semibold text-ink-faint">
+                Kategori data
+              </span>
+              {categoryCounts.map(({ category, count }) => (
+                <Badge key={category} tone={CATEGORY_META[category].tone}>
+                  {CATEGORY_META[category].short}
+                  <span className="tabular-nums">{count}</span>
+                </Badge>
+              ))}
+            </div>
+          </Stage>
+        </div>
       </section>
 
       <section className="container-page pb-8 sm:pb-10">

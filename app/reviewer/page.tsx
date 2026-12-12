@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
+import { IdentityInvite } from "@/components/guest-identity-gate";
 import { PaymentModal } from "@/components/payment-modal";
 import { ReviewResult } from "@/components/review-result";
 import { SampleReview } from "@/components/sample-review";
@@ -104,6 +105,7 @@ function ReviewerContent() {
     reviewOrder,
     setReviewOrder,
     hydrated,
+    needsIdentity,
   } = useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -430,6 +432,18 @@ function ReviewerContent() {
       cancelled = true;
     };
   }, [hydrated, historyVersion]);
+
+  if (!hydrated) {
+    return <ReviewerSkeleton />;
+  }
+
+  if (needsIdentity) {
+    return (
+      <section className="container-page py-12 sm:py-16">
+        <IdentityInvite variant="page" nextStep="Review dokumen" />
+      </section>
+    );
+  }
 
   const paid = reviewOrder?.paid;
   const paidProgram = reviewOrder
