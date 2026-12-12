@@ -113,6 +113,13 @@ export default function OpportunitiesPage() {
     [statusBase, status],
   );
 
+  // Katalog campuran: sebagian besar baris sudah bersumber resmi, jadi
+  // menyebut semuanya "contoh" akan meremehkan data yang sudah diverifikasi.
+  const resmiCount = useMemo(
+    () => opportunities.filter((o) => o.dataKind === "resmi").length,
+    [opportunities],
+  );
+
   const categoryCounts = useMemo(() => {
     const counts = { all: baseFiltered.length } as {
       all: number;
@@ -203,7 +210,11 @@ export default function OpportunitiesPage() {
             </div>
             <div className="flex flex-wrap gap-2 text-xs font-semibold text-ink-muted">
               <span className="rounded-full bg-surface px-3 py-2 ring-1 ring-inset ring-line shadow-sm">
-                {opportunities.length} peluang contoh
+                {resmiCount > 0 && resmiCount < opportunities.length
+                  ? `${opportunities.length} peluang · ${resmiCount} resmi`
+                  : resmiCount === opportunities.length
+                    ? `${opportunities.length} peluang resmi`
+                    : `${opportunities.length} peluang contoh`}
               </span>
               <span className="rounded-full bg-surface px-3 py-2 ring-1 ring-inset ring-line shadow-sm">
                 {saved.length} disimpan
