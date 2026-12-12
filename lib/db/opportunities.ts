@@ -1,5 +1,5 @@
 import { createClient } from "@supabase/supabase-js";
-import { OPPORTUNITIES } from "@/lib/data";
+import { OPPORTUNITIES, getSeedOpportunities } from "@/lib/data";
 import { applicationStatusFor } from "@/lib/application-status";
 import type {
   ApplicationStatus,
@@ -39,7 +39,7 @@ const FUNDINGS: readonly Funding[] = ["Penuh", "Sebagian"];
 const LANGUAGE_LEVELS: readonly LanguageRequirement["levelMin"][] = [2, 3, 4];
 
 function seedResult(): OpportunitiesResult {
-  return { opportunities: OPPORTUNITIES, source: "seed" };
+  return { opportunities: getSeedOpportunities(), source: "seed" };
 }
 
 function asString(value: unknown): string {
@@ -295,7 +295,7 @@ function compareForCatalogue(a: Opportunity, b: Opportunity): number {
 export async function getOpportunityById(
   id: string,
 ): Promise<{ opportunity: Opportunity | null; source: OpportunitySource }> {
-  const seedMatch = OPPORTUNITIES.find((item) => item.id === id) ?? null;
+  const seedMatch = getSeedOpportunities().find((item) => item.id === id) ?? null;
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL?.trim();
   const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY?.trim();
   if (!url || !key) return { opportunity: seedMatch, source: "seed" };

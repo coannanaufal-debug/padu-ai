@@ -1,6 +1,6 @@
 import { after, NextResponse } from "next/server";
 import { z } from "zod";
-import { OPPORTUNITIES } from "@/lib/data";
+import { getSeedOpportunities } from "@/lib/data";
 import { getOpportunityById } from "@/lib/db/opportunities";
 import { extensionOf } from "@/lib/review/parse-document";
 import { createReviewJob } from "@/lib/review/jobs";
@@ -95,7 +95,7 @@ function fail(
 }
 
 function resolveOpportunity(id: string): Opportunity | null {
-  return OPPORTUNITIES.find((item) => item.id === id) ?? null;
+  return getSeedOpportunities().find((item) => item.id === id) ?? null;
 }
 
 export async function POST(request: Request) {

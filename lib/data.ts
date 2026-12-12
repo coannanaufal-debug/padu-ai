@@ -1284,7 +1284,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Beasiswa pemerintah untuk peserta didik berprestasi akademik maupun non-akademik, termasuk jalur persiapan S1 dalam dan luar negeri.",
     description: "BIM dikelola Puspresnas untuk menjaring siswa berprestasi. Sebagian skema berupa pembinaan persiapan S1 luar negeri (bahasa, SAT/ACT, konseling aplikasi kampus), sebagian lain mendukung studi S1 di dalam negeri. Seleksi menilai prestasi kompetisi, rapor, esai, dan rekomendasi sekolah. Perhatikan bahwa skema persiapan S1 luar negeri umumnya menyasar siswa kelas XI, sedangkan skema lain menyasar kelas XII — cek panduan tahun berjalan sebelum menyiapkan berkas.",
-    benefits: ["Pembinaan persiapan studi S1", "Dukungan biaya pendidikan sesuai skema", "Pendampingan aplikasi kampus tujuan"],
+    benefits: [
+      "Pembinaan persiapan studi S1",
+      "Dukungan biaya pendidikan sesuai skema",
+      "Pendampingan aplikasi kampus tujuan",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1297,7 +1301,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk peserta didik SMA/SMK/MA berprestasi. Nilai utama adalah prestasi kompetisi akademik/non-akademik yang diakui Puspresnas atau rekomendasi sekolah. Skema persiapan S1 luar negeri umumnya untuk kelas XI; skema lain untuk kelas XII. Syarat rinci mengikuti panduan angkatan berjalan.",
       },
     },
-    documents: ["Rapor semester 1–4", "Sertifikat prestasi kompetisi", "Surat rekomendasi sekolah", "Esai motivasi", "Rencana studi"],
+    documents: [
+      "Rapor semester 1–4",
+      "Sertifikat prestasi kompetisi",
+      "Surat rekomendasi sekolah",
+      "Esai motivasi",
+      "Rencana studi",
+    ],
     sourceUrl: "https://bim.kemdiktisaintek.go.id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kelas 12", "Prestasi"],
@@ -1320,7 +1330,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Bantuan biaya pendidikan dalam negeri untuk mahasiswa berprestasi, dengan cakupan yang berbeda per jalur.",
     description: "Beasiswa Unggulan mendukung biaya pendidikan di kampus dalam negeri untuk jalur masyarakat berprestasi. Periode pendaftaran sangat singkat — pada 2026 hanya lima hari, 20–24 Agustus. Karena itu siswa kelas 12 maupun mahasiswa disarankan menyiapkan rapor, surat rekomendasi, dan esai jauh sebelum pengumuman dibuka.",
-    benefits: ["Bantuan biaya kuliah", "Dukungan biaya pendidikan lain sesuai jalur", "Tidak ada ikatan dinas"],
+    benefits: [
+      "Bantuan biaya kuliah",
+      "Dukungan biaya pendidikan lain sesuai jalur",
+      "Tidak ada ikatan dinas",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1334,7 +1348,14 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
       },
       note: "Komponen biaya dan syarat berbeda per jalur.",
     },
-    documents: ["Transkrip nilai atau rapor", "Surat keterangan aktif kuliah (bila sudah kuliah)", "Surat rekomendasi", "Esai", "Bukti prestasi", "Kartu keluarga"],
+    documents: [
+      "Transkrip nilai atau rapor",
+      "Surat keterangan aktif kuliah (bila sudah kuliah)",
+      "Surat rekomendasi",
+      "Esai",
+      "Bukti prestasi",
+      "Kartu keluarga",
+    ],
     sourceUrl: "https://beasiswaunggulan.kemendikdasmen.go.id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kelas 12", "Dalam negeri"],
@@ -1357,7 +1378,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Kompetisi beasiswa daring untuk siswa kelas 12 yang menghubungkan pelamar dengan ratusan program S1 di kampus mitra lewat satu tes serentak.",
     description: "OSC mempertemukan calon mahasiswa dengan kampus mitra dalam satu seleksi tes daring serentak. Pelamar memilih kampus dan program studi tujuan, lalu mengikuti tes. Pendaftaran dikenai biaya registrasi (Rp50.000 pada siklus sebelumnya) — biaya ini bukan biaya kuliah dan perlu diperhitungkan.",
-    benefits: ["Potongan atau pembebasan biaya kuliah di kampus mitra", "Satu tes untuk banyak pilihan kampus", "Pendampingan proses masuk kampus mitra"],
+    benefits: [
+      "Potongan atau pembebasan biaya kuliah di kampus mitra",
+      "Satu tes untuk banyak pilihan kampus",
+      "Pendampingan proses masuk kampus mitra",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1370,7 +1395,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Terbuka untuk siswa kelas 12 SMA/SMK/MA sederajat dan santri. Pendaftaran dikenai biaya registrasi (Rp50.000 pada siklus sebelumnya). Seleksi berupa tes online serentak; besaran beasiswa berbeda per kampus mitra.",
       },
     },
-    documents: ["Rapor semester 1–4", "Kartu keluarga", "Pas foto", "Bukti pembayaran registrasi"],
+    documents: [
+      "Rapor semester 1–4",
+      "Kartu keluarga",
+      "Pas foto",
+      "Bukti pembayaran registrasi",
+    ],
     sourceUrl: "https://osc.medcom.id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kelas 12", "Kampus mitra"],
@@ -1393,7 +1423,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Teknologi", "Bisnis", "Sains"],
     summary: "Potongan biaya kuliah hingga penuh untuk siswa kelas 12 yang lolos seleksi tes, pada universitas berkurikulum Amerika Serikat.",
     description: "Sampoerna University menyelenggarakan seleksi beasiswa bertahap untuk calon mahasiswa angkatan 2027. Seleksi dijalankan per kota dengan jadwal yang tidak seragam, sehingga tanggal pasti bergantung pada daerah pendaftar. Besaran penghargaan bervariasi, sebagian hingga penuh biaya kuliah.",
-    benefits: ["Potongan biaya kuliah hingga 100%", "Kurikulum dan gelar berstandar Amerika Serikat", "Jalur dua gelar ke kampus mitra luar negeri"],
+    benefits: [
+      "Potongan biaya kuliah hingga 100%",
+      "Kurikulum dan gelar berstandar Amerika Serikat",
+      "Jalur dua gelar ke kampus mitra luar negeri",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1409,7 +1443,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk siswa kelas 12 atau lulusan SMA/setara (termasuk IB, GED, dan dokumen kesetaraan). Transkrip/rapor dua semester terakhir wajib. Skor TOEFL iBT 79 atau IELTS 6,5 diperlukan untuk program dua gelar.",
       },
     },
-    documents: ["Rapor dua semester terakhir", "Ijazah atau surat keterangan lulus", "Sertifikat bahasa Inggris", "Esai atau personal statement", "Pas foto"],
+    documents: [
+      "Rapor dua semester terakhir",
+      "Ijazah atau surat keterangan lulus",
+      "Sertifikat bahasa Inggris",
+      "Esai atau personal statement",
+      "Pas foto",
+    ],
     sourceUrl: "https://sampoernauniversity.ac.id/id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kelas 12", "Kurikulum AS"],
@@ -1432,7 +1472,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Beasiswa afirmasi untuk calon mahasiswa dari daerah 3T, orang asli Papua, dan anak pekerja migran Indonesia.",
     description: "ADik memberi akses pendidikan tinggi bagi kelompok yang selama ini terhambat jarak dan keterbatasan layanan pendidikan. Seleksi mengikuti skema afirmasi, sedangkan pembiayaan mengikuti skema KIP Kuliah. Pendaftar umumnya harus direkomendasikan pemerintah daerah, koordinator sekolah ADEM, atau Atase Pendidikan dan Kebudayaan.",
-    benefits: ["Biaya kuliah penuh", "Bantuan biaya hidup bulanan", "Pembiayaan mengikuti skema KIP Kuliah"],
+    benefits: [
+      "Biaya kuliah penuh",
+      "Bantuan biaya hidup bulanan",
+      "Pembiayaan mengikuti skema KIP Kuliah",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1445,7 +1489,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk calon mahasiswa dari daerah 3T (terdepan, terluar, tertinggal), orang asli Papua, atau anak pekerja migran Indonesia. Umumnya perlu rekomendasi pemerintah daerah, koordinator sekolah ADEM, atau Atdikbud. Pembiayaan mengikuti skema KIP Kuliah.",
       },
     },
-    documents: ["Ijazah dan rapor semester 1–4", "Surat keterangan domisili daerah 3T", "Surat rekomendasi pemerintah daerah atau Atdikbud", "Kartu keluarga", "NISN dan NIK"],
+    documents: [
+      "Ijazah dan rapor semester 1–4",
+      "Surat keterangan domisili daerah 3T",
+      "Surat rekomendasi pemerintah daerah atau Atdikbud",
+      "Kartu keluarga",
+      "NISN dan NIK",
+    ],
     sourceUrl: "https://adik.kemdiktisaintek.go.id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Afirmasi", "Daerah 3T"],
@@ -1467,7 +1517,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Teknologi", "Bisnis"],
     summary: "Kuliah gratis program D3/D4 di Politeknik Astra untuk lulusan SMA/SMK/MA dengan nilai rapor minimal 80.",
     description: "Beasiswa Politeknik Astra membiayai pendidikan vokasi D3/D4 di kampus milik Astra, dengan kurikulum yang terhubung langsung ke dunia industri. Seleksi memakai nilai rapor dan tes CBT. Batch 1 angkatan 2027 dibuka 28 Oktober–30 November 2026 dan sudah ditutup, dengan tes CBT pada 5 Desember 2026.",
-    benefits: ["Bebas biaya pendidikan", "Uang saku bulanan", "Kesempatan magang dan penawaran kerja di grup Astra"],
+    benefits: [
+      "Bebas biaya pendidikan",
+      "Uang saku bulanan",
+      "Kesempatan magang dan penawaran kerja di grup Astra",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1481,7 +1535,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk siswa kelas XII yang lulus 2027, atau lulusan 2026 dengan gap year maksimal satu tahun. Nilai rapor minimal 80 tanpa nilai di bawah 75. Jenjangnya D3/D4, bukan S1. Batch 1 2027 ditutup 30 November 2026.",
       },
     },
-    documents: ["Rapor semester 1–5", "Ijazah atau surat keterangan lulus", "Kartu keluarga", "Pas foto"],
+    documents: [
+      "Rapor semester 1–5",
+      "Ijazah atau surat keterangan lulus",
+      "Kartu keluarga",
+      "Pas foto",
+    ],
     sourceUrl: "https://pmb.polytechnic.astra.ac.id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "D3/D4", "Kelas 12", "Vokasi"],
@@ -1503,7 +1562,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Pertukaran pelajar satu tahun ke luar negeri: bersekolah dan tinggal bersama keluarga angkat.",
     description: "AFS Year Program menempatkan pelajar SMA Indonesia di sekolah dan keluarga angkat di negara tujuan selama kurang lebih sepuluh bulan. Yang dinilai adalah nilai rapor, prestasi, esai, wawancara, dan kesiapan adaptasi budaya. Pendaftaran 2027/2028 berlangsung 13–27 Oktober 2026 dan sudah ditutup.",
-    benefits: ["Biaya program dan tiket pesawat", "Keluarga angkat dan sekolah di negara tujuan", "Asuransi selama program", "Pembekalan dan pendampingan relawan"],
+    benefits: [
+      "Biaya program dan tiket pesawat",
+      "Keluarga angkat dan sekolah di negara tujuan",
+      "Asuransi selama program",
+      "Pembekalan dan pendampingan relawan",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1518,7 +1582,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk siswa kelas X–XI SMA/SMK/MA, lahir 15 Januari 2010–1 Agustus 2011, nilai rata-rata minimal 80. Kelas XII tidak memenuhi syarat karena program berjalan satu tahun penuh di luar negeri. Pendaftaran 2027/2028 ditutup 27 Oktober 2026.",
       },
     },
-    documents: ["Rapor semester terakhir", "Surat izin orang tua", "Esai motivasi", "Paspor", "Surat keterangan sehat"],
+    documents: [
+      "Rapor semester terakhir",
+      "Surat izin orang tua",
+      "Esai motivasi",
+      "Paspor",
+      "Surat keterangan sehat",
+    ],
     sourceUrl: "https://seleksibinaantarbudaya.or.id/panduan",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "Exchange", "Kelas X–XI", "Satu tahun"],
@@ -1540,7 +1610,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Pertukaran pelajar satu tahun akademik di Amerika Serikat, dibiayai penuh pemerintah AS.",
     description: "FLEX Global memberi pelajar Indonesia kesempatan menjalani satu tahun akademik di SMA Amerika Serikat, Agustus 2027–Juni 2028, dengan biaya penuh. Seleksi mencakup berkas, tes bahasa Inggris, dan wawancara. Pendaftaran 2027/2028 ditutup 27 Oktober 2026.",
-    benefits: ["Biaya program dan tiket pesawat", "Keluarga angkat dan sekolah di Amerika Serikat", "Asuransi kesehatan", "Orientasi dan pembekalan"],
+    benefits: [
+      "Biaya program dan tiket pesawat",
+      "Keluarga angkat dan sekolah di Amerika Serikat",
+      "Asuransi kesehatan",
+      "Orientasi dan pembekalan",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1554,7 +1629,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk pelajar kelas 10–11 SMA/SMK/MA yang lahir 15 Januari 2010–1 Agustus 2011. Kelas XII tidak memenuhi syarat. Program berlangsung Agustus 2027–Juni 2028. Pendaftaran ditutup 27 Oktober 2026.",
       },
     },
-    documents: ["Rapor semester terakhir", "Surat izin orang tua", "Esai", "Paspor", "Surat keterangan sehat"],
+    documents: [
+      "Rapor semester terakhir",
+      "Surat izin orang tua",
+      "Esai",
+      "Paspor",
+      "Surat keterangan sehat",
+    ],
     sourceUrl: "https://seleksibinaantarbudaya.or.id/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "Exchange", "Kelas X–XI", "Amerika Serikat"],
@@ -1576,7 +1657,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Pertukaran pelajar satu semester di Amerika Serikat untuk siswa SMA kelas 10–11.",
     description: "Kennedy-Lugar Youth Exchange and Study (KL-YES) adalah program pertukaran pelajar yang didanai Departemen Luar Negeri Amerika Serikat. Peserta tinggal bersama keluarga angkat dan bersekolah di SMA setempat selama satu semester. Pendaftaran Spring 2027 ditutup 15 September 2026.",
-    benefits: ["Biaya program dan tiket pesawat", "Keluarga angkat dan sekolah di Amerika Serikat", "Asuransi kesehatan", "Orientasi sebelum keberangkatan"],
+    benefits: [
+      "Biaya program dan tiket pesawat",
+      "Keluarga angkat dan sekolah di Amerika Serikat",
+      "Asuransi kesehatan",
+      "Orientasi sebelum keberangkatan",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 1,
@@ -1590,7 +1676,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
         note: "Untuk siswa SMA/SMK/MA kelas 10–11 berusia 15–16 tahun. Kelas XII tidak memenuhi syarat. Pendaftaran Spring 2027 ditutup 15 September 2026.",
       },
     },
-    documents: ["Rapor semester terakhir", "Surat izin orang tua", "Esai", "Paspor", "Formulir kesehatan"],
+    documents: [
+      "Rapor semester terakhir",
+      "Surat izin orang tua",
+      "Esai",
+      "Paspor",
+      "Formulir kesehatan",
+    ],
     sourceUrl: "https://id.usembassy.gov/id/program-pertukaran-yes/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "Exchange", "Kelas X–XI", "Satu semester"],
@@ -1613,7 +1705,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Bantuan UKT dan pembinaan untuk mahasiswa semester lanjut di kampus mitra BAZNAS, dari dana zakat.",
     description: "Beasiswa Cendekia BAZNAS mendukung mahasiswa D4/S1 yang sudah menempuh semester 5 di salah satu kampus mitra. Dana berasal dari zakat dan disalurkan sebagai bantuan UKT, dukungan riset tugas akhir, serta pembinaan bulanan bersama mentor.",
-    benefits: ["Bantuan UKT hingga Rp7 juta per semester", "Dana riset tugas akhir", "Pembinaan bulanan bersama mentor BAZNAS"],
+    benefits: [
+      "Bantuan UKT hingga Rp7 juta per semester",
+      "Dana riset tugas akhir",
+      "Pembinaan bulanan bersama mentor BAZNAS",
+    ],
     requirements: {
       gpaMin: 0,
       semesterMin: 5,
@@ -1623,7 +1719,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
       workYears: 0,
       note: "Untuk mahasiswa D4/S1 semester 5 di kampus mitra BAZNAS. Ambang IPK mengikuti ketentuan tiap kampus mitra.",
     },
-    documents: ["Transkrip nilai dan KHS semester terakhir", "KRS semester berjalan", "KTP dan kartu keluarga", "Surat keterangan aktif kuliah", "Surat rekomendasi kampus"],
+    documents: [
+      "Transkrip nilai dan KHS semester terakhir",
+      "KRS semester berjalan",
+      "KTP dan kartu keluarga",
+      "Surat keterangan aktif kuliah",
+      "Surat rekomendasi kampus",
+    ],
     sourceUrl: "https://beasiswa.baznas.go.id",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kampus mitra", "Zakat"],
@@ -1646,7 +1748,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Bantuan biaya kuliah dan pembinaan lingkungan untuk mahasiswa S1/D3/D4 di perguruan tinggi mitra Pertamina.",
     description: "Sobat Bumi mendukung mahasiswa aktif di kampus mitra Pertamina Foundation berupa bantuan UKT/SPP, tunjangan biaya hidup, dan pembinaan berwawasan lingkungan. Penerima diharapkan menjalankan program keberlanjutan di kampusnya.",
-    benefits: ["Bantuan UKT/SPP", "Tunjangan biaya hidup", "Pembinaan berwawasan lingkungan", "Jaringan penerima beasiswa Pertamina"],
+    benefits: [
+      "Bantuan UKT/SPP",
+      "Tunjangan biaya hidup",
+      "Pembinaan berwawasan lingkungan",
+      "Jaringan penerima beasiswa Pertamina",
+    ],
     requirements: {
       gpaMin: 3,
       semesterMin: 4,
@@ -1656,7 +1763,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
       workYears: 0,
       note: "Mahasiswa aktif S1/D3/D4 di perguruan tinggi mitra Pertamina Foundation, minimal semester 4, IPK minimal 3,00, dan tidak sedang cuti.",
     },
-    documents: ["Transkrip nilai", "Kartu mahasiswa", "Surat keterangan aktif kuliah", "Esai motivasi", "Sertifikat kegiatan organisasi atau sosial"],
+    documents: [
+      "Transkrip nilai",
+      "Kartu mahasiswa",
+      "Surat keterangan aktif kuliah",
+      "Esai motivasi",
+      "Sertifikat kegiatan organisasi atau sosial",
+    ],
     sourceUrl: "https://beasiswa.pertaminafoundation.org/",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kampus mitra", "Lingkungan"],
@@ -1679,7 +1792,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Bantuan biaya pendidikan dari Bank Indonesia bagi mahasiswa S1 semester menengah melalui seleksi yang dikoordinasikan kampus mitra.",
     description: "Beasiswa Bank Indonesia menyasar mahasiswa S1 aktif di kampus mitra. Penerima memperoleh bantuan biaya pendidikan dan bergabung dalam komunitas Generasi Baru Indonesia (GenBI) yang menjalankan kegiatan literasi, sosial, dan pengembangan kapasitas. Pendaftaran dibuka melalui unit beasiswa kampus, sehingga kuota dan jadwal tiap kampus berbeda.",
-    benefits: ["Bantuan biaya pendidikan per semester", "Keanggotaan komunitas GenBI", "Pelatihan literasi keuangan dan pengembangan kapasitas", "Kegiatan sosial dan pengabdian masyarakat"],
+    benefits: [
+      "Bantuan biaya pendidikan per semester",
+      "Keanggotaan komunitas GenBI",
+      "Pelatihan literasi keuangan dan pengembangan kapasitas",
+      "Kegiatan sosial dan pengabdian masyarakat",
+    ],
     requirements: {
       gpaMin: 3,
       semesterMin: 4,
@@ -1689,7 +1807,14 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
       workYears: 0,
       note: "Pendaftaran melalui unit beasiswa kampus mitra; kuota tiap kampus terbatas.",
     },
-    documents: ["Transkrip nilai", "Surat keterangan aktif kuliah", "CV", "Esai motivasi", "Surat rekomendasi kampus", "Sertifikat prestasi atau kegiatan"],
+    documents: [
+      "Transkrip nilai",
+      "Surat keterangan aktif kuliah",
+      "CV",
+      "Esai motivasi",
+      "Surat rekomendasi kampus",
+      "Sertifikat prestasi atau kegiatan",
+    ],
     sourceUrl: "https://www.bi.go.id",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kampus mitra", "GenBI"],
@@ -1712,7 +1837,12 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Program pengembangan kepemimpinan dua tahun untuk mahasiswa semester awal, dengan pelatihan, mentoring, dan proyek sosial.",
     description: "XL Future Leaders membina mahasiswa tahun pertama dan kedua melalui pelatihan kepemimpinan, komunikasi, kewirausahaan, dan proyek sosial yang dipandu mentor. Program berjalan sekitar dua tahun dan menuntut komitmen mengikuti rangkaian pertemuan.",
-    benefits: ["Pelatihan kepemimpinan dan soft skill", "Mentoring dari praktisi", "Proyek sosial berkelompok", "Jaringan alumni lintas kampus"],
+    benefits: [
+      "Pelatihan kepemimpinan dan soft skill",
+      "Mentoring dari praktisi",
+      "Proyek sosial berkelompok",
+      "Jaringan alumni lintas kampus",
+    ],
     requirements: {
       gpaMin: 3,
       semesterMin: 1,
@@ -1744,7 +1874,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Bantuan biaya hidup dan pembinaan untuk mahasiswa S1/D4 berprestasi di perguruan tinggi mitra KSE.",
     description: "KSE menyalurkan beasiswa dari donatur korporasi kepada mahasiswa S1/D4 di kampus mitra. Selain tunjangan biaya hidup, penerima mengikuti pembinaan keterampilan dan kegiatan jejaring antar-kampus. Pelamar tidak boleh sedang menerima beasiswa lain.",
-    benefits: ["Tunjangan biaya hidup per semester", "Pembinaan soft skill dan karier", "Jejaring alumni lintas kampus"],
+    benefits: [
+      "Tunjangan biaya hidup per semester",
+      "Pembinaan soft skill dan karier",
+      "Jejaring alumni lintas kampus",
+    ],
     requirements: {
       gpaMin: 3.25,
       semesterMin: 2,
@@ -1754,7 +1888,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
       workYears: 0,
       note: "Mahasiswa aktif S1/D4 di perguruan tinggi mitra, IPK minimal 3,25, dan tidak sedang menerima atau mengajukan beasiswa lain.",
     },
-    documents: ["Transkrip nilai", "Surat keterangan aktif kuliah", "Surat rekomendasi kampus", "Esai motivasi", "Kartu keluarga"],
+    documents: [
+      "Transkrip nilai",
+      "Surat keterangan aktif kuliah",
+      "Surat rekomendasi kampus",
+      "Esai motivasi",
+      "Kartu keluarga",
+    ],
     sourceUrl: "https://kse.or.id/beasiswa",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Kampus mitra", "Biaya hidup"],
@@ -1777,7 +1917,11 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
     fields: ["Semua bidang"],
     summary: "Bantuan biaya pendidikan untuk mahasiswa S1 semester menengah dengan prestasi akademik dan aktif berorganisasi.",
     description: "Beasiswa Astra menyasar mahasiswa S1 yang sedang menempuh semester menengah. Selain bantuan biaya pendidikan, penerima berkesempatan mengikuti pembinaan dan program pengembangan diri dari grup Astra.",
-    benefits: ["Bantuan biaya pendidikan", "Pembinaan dan pelatihan keterampilan", "Jejaring penerima beasiswa Astra"],
+    benefits: [
+      "Bantuan biaya pendidikan",
+      "Pembinaan dan pelatihan keterampilan",
+      "Jejaring penerima beasiswa Astra",
+    ],
     requirements: {
       gpaMin: 3,
       semesterMin: 4,
@@ -1787,7 +1931,13 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
       workYears: 0,
       note: "Mahasiswa aktif S1 semester 4 atau 6 dengan prestasi akademik dan keaktifan organisasi. Ambang IPK mengikuti panduan tahun berjalan.",
     },
-    documents: ["Transkrip nilai", "Surat keterangan aktif kuliah", "CV", "Esai motivasi", "Sertifikat organisasi atau prestasi"],
+    documents: [
+      "Transkrip nilai",
+      "Surat keterangan aktif kuliah",
+      "CV",
+      "Esai motivasi",
+      "Sertifikat organisasi atau prestasi",
+    ],
     sourceUrl: "https://www.astra.co.id/blogs-and-articles/beasiswa-astra",
     verifiedAt: "2026-12-12",
     tags: ["Resmi", "S1", "Prestasi", "Pengembangan diri"],
@@ -1796,31 +1946,68 @@ const SEED_OPPORTUNITIES: Opportunity[] = [
   },
 ];
 
-export const OPPORTUNITIES: Opportunity[] = SEED_OPPORTUNITIES.map(
-  // Data contoh tidak boleh membawa tanggal yang seolah-olah hasil verifikasi.
-  // Array ini juga menjadi katalog cadangan saat API tidak terjangkau dan
-  // sumber seed, jadi tanggal karangan dibuang di sini — sekali, untuk semua
-  // pemakai.
-  //
-  // Status siklus juga diturunkan di sini, sama seperti `toOpportunity` pada
-  // jalur database. Tanpa ini, katalog cadangan akan menganggap program yang
-  // tenggatnya sudah lewat sebagai "tidak diketahui", sehingga matching salah
-  // menandainya masih bisa dilamar.
-  (opportunity) => {
+/**
+ * Katalog cadangan yang selalu segar.
+ *
+ * Status siklus bergantung pada tanggal hari ini. Kalau dihitung sekali saat
+ * module dievaluasi, hasilnya beku sampai proses server mati — dan pada build
+ * statis nilainya dipanggang saat build, sehingga program yang tenggatnya
+ * sudah lewat bisa berminggu-minggu tetap tampil "Dibuka".
+ *
+ * Karena itu hasilnya di-cache per tanggal lokal, bukan per proses: nilai
+ * stabil sepanjang hari (referensi array tidak berubah-ubah) tetapi dihitung
+ * ulang begitu tanggal berganti.
+ */
+let cachedOpportunities: Opportunity[] | null = null;
+let cachedOn: string | null = null;
+
+/** Tanggal lokal YYYY-MM-DD, agar pergantian hari terdeteksi tanpa zona waktu. */
+function localDay(date: Date): string {
+  const y = date.getFullYear();
+  const m = String(date.getMonth() + 1).padStart(2, "0");
+  const d = String(date.getDate()).padStart(2, "0");
+  return `${y}-${m}-${d}`;
+}
+
+export function getSeedOpportunities(): Opportunity[] {
+  const today = new Date();
+  const todayKey = localDay(today);
+  if (cachedOpportunities && cachedOn === todayKey) return cachedOpportunities;
+
+  const built = SEED_OPPORTUNITIES.map((opportunity) => {
+    // Data contoh tidak boleh membawa tanggal yang seolah-olah hasil
+    // verifikasi. Tanggal karangan dibuang di sini — sekali, untuk semua
+    // pemakai yang membaca katalog cadangan.
     const base =
       opportunity.dataKind === "resmi"
         ? opportunity
         : { ...opportunity, deadline: "", verifiedAt: "" };
+
+    // Status siklus diturunkan sama seperti `toOpportunity` pada jalur
+    // database. Tanpa ini, katalog cadangan menganggap program yang tenggatnya
+    // sudah lewat sebagai "tidak diketahui", sehingga matching salah
+    // menandainya masih bisa dilamar.
     const applicationStatus = applicationStatusFor(
       base.deadline,
       base.dataKind,
-      new Date(),
+      today,
       base.applicationStatus ?? null,
     );
     if (applicationStatus === undefined) return base;
     return { ...base, applicationStatus };
-  },
-);
+  });
+
+  cachedOpportunities = built;
+  cachedOn = todayKey;
+  return built;
+}
+
+/**
+ * Nilai awal untuk pemakaian yang memang dievaluasi sekali: state awal klien
+ * dan `generateStaticParams` pada build statis. Jalur server sebaiknya memakai
+ * `getSeedOpportunities()` agar statusnya mengikuti tanggal hari ini.
+ */
+export const OPPORTUNITIES: Opportunity[] = getSeedOpportunities();
 
 export const SAMPLE_PROFILE: Profile = {
   name: "Nadia Putri",
