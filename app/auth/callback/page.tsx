@@ -4,7 +4,8 @@ import { Suspense, useEffect, useRef, useState } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { AlertTriangle } from "lucide-react";
 import { useApp } from "@/components/app-provider";
-import { ButtonLink, Eyebrow, Skeleton } from "@/components/ui";
+import { Button, ButtonLink, Eyebrow, Skeleton } from "@/components/ui";
+import { signInToExistingGoogleAccount } from "@/lib/auth-google";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 
 function CallbackFallback() {
@@ -31,7 +32,7 @@ const ERROR_MESSAGES: Record<string, string> = {
   access_denied:
     "Kamu membatalkan izin di Google, jadi akun belum tertaut. Data di perangkat ini tetap ada.",
   identity_already_exists:
-    "Akun Google itu sudah tertaut ke akun UDream lain. Pilih akun Google lain, atau keluar lalu masuk dengan akun yang sudah tertaut tersebut.",
+    "Akun Google itu sudah tertaut ke akun UDream lain. Gunakan tombol di bawah untuk masuk ke akun tersebut, atau pilih akun Google lain.",
   server_error: "Google sedang bermasalah. Coba lagi beberapa saat lagi.",
   temporarily_unavailable:
     "Layanan masuk sedang tidak bisa dihubungi. Coba lagi sebentar lagi.",
@@ -54,6 +55,7 @@ function CallbackContent() {
   const errorDescription = searchParams.get("error_description");
   const started = useRef(false);
   const [error, setError] = useState<string | null>(null);
+  const [recovering, setRecovering] = useState(false);
 
   useEffect(() => {
     // Sekali per mount. Guard juga mencegah exchange dobel di StrictMode.
@@ -102,6 +104,23 @@ function CallbackContent() {
     void exchange();
   }, [code, errorCode, errorDescription, router, syncNow]);
 
+  async function handleRecover() {
+    const supabase = getSupabaseBrowser();
+    if (!supabase) {
+      setError("Autentikasi belum tersedia.");
+      return;
+    }
+
+    setRecovering(true);
+    try {
+      await signInToExistingGoogleAccount(supabase);
+      // Browser dialihkan ke Google; biarkan tombol tetap memuat.
+    } catch {
+      setRecovering(false);
+      setError("Gagal membuka masuk Google. Coba lagi dari halaman utama.");
+    }
+  }
+
   return (
     <section className="container-page flex min-h-[60vh] items-center justify-center py-16">
       <div className="w-full max-w-md rounded-stage border border-line bg-surface p-8 text-center shadow-stage">
@@ -118,7 +137,22 @@ function CallbackContent() {
               />
               <span>{error}</span>
             </div>
-            <ButtonLink href="/" variant="secondary" className="mt-6">
+            {errorCode === "identity_already_exists" && (
+              <Button
+                onClick={handleRecover}
+                disabled={recovering}
+                className="mt-6 w-full"
+              >
+                {recovering ? "Membuka Google…" : "Masuk ke akun yang sudah tertaut"}
+              </Button>
+            )}
+            <ButtonLink
+              href="/"
+              variant="secondary"
+              className={
+                errorCode === "identity_already_exists" ? "mt-3 w-full" : "mt-6"
+              }
+            >
               Kembali ke beranda
             </ButtonLink>
           </>

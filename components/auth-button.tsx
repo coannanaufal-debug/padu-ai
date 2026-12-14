@@ -3,11 +3,12 @@
 import { useEffect, useState } from "react";
 import { useApp } from "@/components/app-provider";
 import { Button } from "@/components/ui";
+import { signInToExistingGoogleAccount } from "@/lib/auth-google";
 import { getSupabaseBrowser } from "@/lib/supabase-browser";
 import { cn } from "@/lib/utils";
 
 export function AuthButton({ className }: { className?: string }) {
-  const { session, isAnonymous } = useApp();
+  const { session, isAnonymous, profile, saved, checklists } = useApp();
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [available, setAvailable] = useState(true);
@@ -81,6 +82,42 @@ export function AuthButton({ className }: { className?: string }) {
     }
   }
 
+  async function handleSignInExisting() {
+    const supabase = requireSupabase();
+    if (!supabase) return;
+
+    // Masuk ke akun yang sudah ada mengganti data tamu di perangkat ini.
+    if (
+      profile &&
+      !window.confirm(
+        "Data yang kamu isi sebagai tamu di perangkat ini akan diganti dengan data akun Google-mu. Lanjutkan masuk?",
+      )
+    ) {
+      return;
+    }
+    const hasLocalData =
+      !profile &&
+      (saved.length > 0 || Object.keys(checklists).length > 0);
+    if (
+      hasLocalData &&
+      !window.confirm(
+        "Data tamu di perangkat ini akan diganti dengan data akun Google-mu. Lanjutkan masuk?",
+      )
+    ) {
+      return;
+    }
+
+    setLoading(true);
+    setError(null);
+    try {
+      await signInToExistingGoogleAccount(supabase);
+      // Browser dialihkan ke Google; biarkan tombol tetap loading.
+    } catch {
+      setError("Gagal membuka masuk Google. Coba lagi.");
+      setLoading(false);
+    }
+  }
+
   async function handleSignOut() {
     const supabase = requireSupabase();
     if (!supabase) return;
@@ -101,21 +138,31 @@ export function AuthButton({ className }: { className?: string }) {
   return (
     <div className={cn("flex flex-col items-end gap-1", className)}>
       {isAnonymous ? (
-        <div className="flex min-w-0 items-center gap-2">
-          <span
-            className="max-w-[160px] truncate text-xs font-medium text-ink-muted sm:max-w-[220px]"
-            title="Akun tamu"
-          >
-            Akun tamu
-          </span>
-          <Button
-            variant="secondary"
-            size="sm"
-            onClick={handleLinkIdentity}
+        <div className="flex min-w-0 flex-col items-end gap-1">
+          <div className="flex min-w-0 items-center gap-2">
+            <span
+              className="max-w-[160px] truncate text-xs font-medium text-ink-muted sm:max-w-[220px]"
+              title="Akun tamu"
+            >
+              Akun tamu
+            </span>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={handleLinkIdentity}
+              disabled={loading || !available}
+            >
+              Hubungkan Google
+            </Button>
+          </div>
+          <button
+            type="button"
+            onClick={handleSignInExisting}
             disabled={loading || !available}
+            className="text-[11px] font-medium text-brand-700 underline decoration-brand-200 underline-offset-2 transition hover:text-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
           >
-            Hubungkan Google
-          </Button>
+            Sudah punya akun? Masuk
+          </button>
         </div>
       ) : email ? (
         <div className="flex min-w-0 items-center gap-2">
