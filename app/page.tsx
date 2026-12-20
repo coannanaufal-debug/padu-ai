@@ -693,22 +693,30 @@ export default function LandingPage() {
                 </span>
                 <span className="pb-1 text-sm text-brand-100">/ dokumen</span>
               </div>
-              <ul className="mt-4 space-y-2.5 text-sm text-brand-100">
+              <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-300">
+                Termasuk setelah bayar
+              </p>
+              <ul className="mt-2.5 space-y-2.5 text-sm text-brand-100">
                 {[
-                  "Skor per komponen rubric",
-                  "Lima catatan prioritas",
+                  "Skor 4 komponen rubric dan catatan prioritas",
                   "Contoh perbaikan kalimat",
-                  "Bisa tambah review ke-2 dan ke-3",
+                  "PDF hasil review, diunduh dari hasil atau riwayat",
+                  "Semua roadmap belajar terbuka (1 gratis, sisanya ikut pembayaran review)",
+                  "Riwayat hasil review tersimpan; paket 3 dokumen tersedia",
                 ].map((item) => (
                   <li key={item} className="flex gap-2">
                     <Check
                       className="mt-0.5 h-4 w-4 shrink-0 text-accent-300"
                       aria-hidden="true"
                     />
-                    {item}
+                    <span>{item}</span>
                   </li>
                 ))}
               </ul>
+              <p className="mt-3 text-[11px] leading-relaxed text-brand-100/80">
+                Pembayaran masih simulasi; akses roadmap tersimpan lokal di
+                browser.
+              </p>
               <ButtonLink
                 href="/pricing"
                 variant="accent"
