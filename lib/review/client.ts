@@ -4,6 +4,7 @@ import type { Profile } from "@/lib/types";
 import type {
   ReviewHistoryItem,
   ReviewHistoryResponse,
+  ReviewJobResponse,
   ReviewRequestBody,
 } from "./types";
 
@@ -69,6 +70,34 @@ export async function fetchReviewHistory(): Promise<ReviewHistoryItem[]> {
   } catch {
     return [];
   }
+}
+
+/**
+ * Ambil satu job review lengkap dari server. Riwayat hanya menyimpan
+ * ringkasan, jadi laporan akhir dibaca lewat endpoint ini. Status/report
+ * sengaja tidak divalidasi di sini — pemanggil yang memeriksa `status ===
+ * "selesai" && report`.
+ */
+export async function fetchReviewJob(id: string): Promise<ReviewJobResponse> {
+  const basePath = process.env.NEXT_PUBLIC_BASE_PATH ?? "";
+  const response = await fetch(
+    `${basePath}/api/review/${encodeURIComponent(id)}`,
+    {
+      headers: clientIdHeader(),
+      cache: "no-store",
+    },
+  );
+
+  if (!response.ok) {
+    throw new Error(`Gagal mengambil hasil review (${response.status}).`);
+  }
+
+  const body: unknown = await response.json();
+  if (!body || typeof body !== "object" || Array.isArray(body)) {
+    throw new Error("Respons hasil review tidak valid.");
+  }
+
+  return body as ReviewJobResponse;
 }
 
 /**

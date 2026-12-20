@@ -35,6 +35,14 @@ const KEYS = {
   reviewResult: "padu.review.lastResult.v1",
 };
 
+// Sengaja dipisah dari KEYS: akses roadmap (terutama pembayaran simulasi)
+// bersifat permanen dan tidak ikut terhapus oleh resetAll. Tidak ada cloud
+// sync untuk state ini.
+const ROADMAP_KEYS = {
+  free: "padu.roadmap.free.v1",
+  unlocked: "padu.roadmap.unlocked.v1",
+};
+
 type CloudState = "local" | "synced" | "error";
 
 interface AppContextValue {
@@ -43,6 +51,10 @@ interface AppContextValue {
   saved: string[];
   checklists: Record<string, string[]>;
   reviewOrder: ReviewOrder | null;
+  roadmapFreeId: string | null;
+  claimFreeRoadmap: (id: string, replace?: boolean) => void;
+  roadmapsUnlocked: boolean;
+  unlockRoadmaps: () => void;
   session: Session | null;
   isAnonymous: boolean;
   guestIdentity: GuestIdentity | null;
@@ -71,6 +83,19 @@ function readJson<T>(key: string, fallback: T): T {
   } catch {
     return fallback;
   }
+}
+
+/** Terima hanya string non-kosong; data localStorage bisa rusak/liar. */
+function readRoadmapFreeId(): string | null {
+  const stored = readJson<unknown>(ROADMAP_KEYS.free, null);
+  if (typeof stored !== "string") return null;
+  const trimmed = stored.trim();
+  return trimmed || null;
+}
+
+/** Hanya nilai boolean `true` yang dianggap terbuka. */
+function readRoadmapUnlocked(): boolean {
+  return readJson<unknown>(ROADMAP_KEYS.unlocked, false) === true;
 }
 
 function isAnonymousSession(session: Session | null): boolean {
@@ -142,6 +167,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const [saved, setSaved] = useState<string[]>([]);
   const [checklists, setChecklists] = useState<Record<string, string[]>>({});
   const [reviewOrder, setReviewOrderState] = useState<ReviewOrder | null>(null);
+  const [roadmapFreeId, setRoadmapFreeId] = useState<string | null>(null);
+  const [roadmapsUnlocked, setRoadmapsUnlocked] = useState(false);
   const [session, setSession] = useState<Session | null>(null);
   const [isAnonymous, setIsAnonymous] = useState(false);
   const [guestIdentity, setGuestIdentityState] = useState<GuestIdentity | null>(
@@ -191,7 +218,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     setProfileState(localProfile);
     setSaved(localSaved);
     setChecklists(localChecklists);
-    setReviewOrderState(readJson<ReviewOrder | null>(KEYS.review, null));
+    const localReviewOrder = readJson<ReviewOrder | null>(KEYS.review, null);
+    setReviewOrderState(localReviewOrder);
+    setRoadmapFreeId(readRoadmapFreeId());
+    // Kompatibilitas: pembayaran sebelum fitur ini hanya tercatat di order.
+    setRoadmapsUnlocked(
+      readRoadmapUnlocked() || localReviewOrder?.paid === true,
+    );
     const localGuestIdentity = readGuestIdentity();
     setGuestIdentityState(localGuestIdentity);
     setHydrated(true);
@@ -326,6 +359,22 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   useEffect(() => {
     if (!hydrated) return;
     window.localStorage.setItem(
+      ROADMAP_KEYS.free,
+      JSON.stringify(roadmapFreeId),
+    );
+  }, [roadmapFreeId, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(
+      ROADMAP_KEYS.unlocked,
+      JSON.stringify(roadmapsUnlocked),
+    );
+  }, [roadmapsUnlocked, hydrated]);
+
+  useEffect(() => {
+    if (!hydrated) return;
+    window.localStorage.setItem(
       GUEST_IDENTITY_KEY,
       JSON.stringify(guestIdentity),
     );
@@ -370,6 +419,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const setReviewOrder = useCallback((next: ReviewOrder | null) => {
     setReviewOrderState(next);
+  }, []);
+
+  /**
+   * Pilihan gratis ditetapkan sekali. `replace` dipakai bila pilihan lama
+   * sudah tidak valid (program tutup/hilang), supaya override tersimpan
+   * permanen. Id kosong selalu diabaikan.
+   */
+  const claimFreeRoadmap = useCallback((id: string, replace = false) => {
+    const trimmed = id.trim();
+    if (!trimmed) return;
+    setRoadmapFreeId((current) =>
+      replace || !current ? trimmed : current,
+    );
+  }, []);
+
+  /** Idempoten: sekali terbuka, tetap terbuka. */
+  const unlockRoadmaps = useCallback(() => {
+    setRoadmapsUnlocked(true);
   }, []);
 
   const openIdentityGate = useCallback(() => {
@@ -454,6 +521,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saved,
       checklists,
       reviewOrder,
+      roadmapFreeId,
+      claimFreeRoadmap,
+      roadmapsUnlocked,
+      unlockRoadmaps,
       session,
       isAnonymous,
       guestIdentity,
@@ -476,6 +547,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       saved,
       checklists,
       reviewOrder,
+      roadmapFreeId,
+      claimFreeRoadmap,
+      roadmapsUnlocked,
+      unlockRoadmaps,
       session,
       isAnonymous,
       guestIdentity,

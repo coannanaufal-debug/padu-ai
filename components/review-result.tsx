@@ -6,6 +6,7 @@ import {
   Sparkles,
   TrendingUp,
 } from "lucide-react";
+import { DownloadReviewPdfButton } from "@/components/download-review-pdf-button";
 import { Badge } from "@/components/ui";
 import type { ReviewReport, ReviewVerdict } from "@/lib/review/types";
 import { cn } from "@/lib/utils";
@@ -25,12 +26,17 @@ export function ReviewResult({
   programTitle,
   model,
   isMock,
+  documentType,
+  createdAt,
 }: {
   report: ReviewReport;
   fileName: string;
   programTitle: string;
   model: string;
   isMock: boolean;
+  /** Opsional supaya panel hasil tetap bisa dipakai tanpa metadata PDF. */
+  documentType?: string;
+  createdAt?: string;
 }) {
   const overall = VERDICT_META[report.overall];
 
@@ -77,6 +83,28 @@ export function ReviewResult({
         <p className="border-b border-line px-5 py-4 text-sm leading-relaxed text-ink-muted">
           {report.summary}
         </p>
+
+        {documentType && createdAt && (
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line bg-surface2/50 px-5 py-3">
+            <p className="text-xs text-ink-muted">
+              Laporan ini bisa disimpan sebagai PDF.
+            </p>
+            <DownloadReviewPdfButton
+              input={{
+                report,
+                programTitle,
+                fileName,
+                documentType,
+                model,
+                createdAt,
+              }}
+              label="Unduh PDF review"
+              variant="secondary"
+              size="sm"
+              className="w-full sm:w-auto"
+            />
+          </div>
+        )}
 
         <div className="space-y-3 p-5">
           {report.criteria.map((criterion) => {

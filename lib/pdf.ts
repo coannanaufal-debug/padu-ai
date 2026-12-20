@@ -1,6 +1,7 @@
 import type { jsPDF } from "jspdf";
 import type { UserOptions } from "jspdf-autotable";
 import { isHighSchoolProfile } from "./profile";
+import type { ReviewReport } from "./review/types";
 import type {
   LearningRoadmap,
   MatchResult,
@@ -15,6 +16,15 @@ export interface RoadmapPdfInput {
   roadmap: LearningRoadmap;
   checklist: string[];
   recommendations: { opportunity: Opportunity; match: MatchResult }[];
+}
+
+export interface ReviewPdfInput {
+  report: ReviewReport;
+  programTitle: string;
+  fileName: string;
+  documentType: string;
+  model: string;
+  createdAt: string;
 }
 
 type PdfDoc = jsPDF;
@@ -133,14 +143,17 @@ function getFinalY(doc: PdfDoc): number {
   return typeof finalY === "number" ? finalY : CONTENT_BOTTOM;
 }
 
-function drawHeader(doc: PdfDoc): number {
+function drawHeader(
+  doc: PdfDoc,
+  subtitle = "Rencana belajar & rekomendasi",
+): number {
   const top = MARGIN + 4;
 
   setTextStyle(doc, 20, "bold", COLORS.ink);
   doc.text("UDream AI", MARGIN, top);
 
   setTextStyle(doc, 10, "normal", COLORS.muted);
-  doc.text("Rencana belajar & rekomendasi", MARGIN, top + 6.2);
+  doc.text(subtitle, MARGIN, top + 6.2);
 
   doc.setDrawColor(COLORS.brand);
   doc.setLineWidth(0.9);
@@ -636,4 +649,245 @@ export async function downloadRoadmapPdf(
   drawFooters(doc);
 
   doc.save(roadmapPdfFileName(input.opportunity));
+}
+
+/* -------------------------------------------------------------------------- */
+/* Hasil review dokumen                                                       */
+/* -------------------------------------------------------------------------- */
+
+const VERDICT_STYLE: Record<string, { fill: string; text: string }> = {
+  kuat: { fill: "#E3F3E8", text: "#1B6E3C" },
+  cukup: { fill: "#FFF2D9", text: "#8A5B00" },
+  lemah: { fill: "#FBE4E2", text: "#9C2B24" },
+};
+
+function verdictLabel(verdict: string): string {
+  if (verdict === "kuat") return "Kuat";
+  if (verdict === "cukup") return "Cukup";
+  if (verdict === "lemah") return "Lemah";
+  return "—";
+}
+
+/** Model hasil mode contoh/simulasi diberi penanda tegas di laporan. */
+function isMockModel(model: string): boolean {
+  return /mock|contoh|simulasi/i.test((model ?? "").trim());
+}
+
+function drawVerdictBadge(doc: PdfDoc, verdict: string, y: number): number {
+  const label = verdictLabel(verdict);
+  const style = VERDICT_STYLE[verdict] ?? {
+    fill: COLORS.notice,
+    text: COLORS.ink,
+  };
+  const height = 12;
+  const start = ensureSpace(doc, y, height + 2);
+
+  doc.setFillColor(style.fill);
+  doc.roundedRect(MARGIN, start, 82, height, 2, 2, "F");
+
+  setTextStyle(doc, 10, "bold", style.text);
+  doc.text(`Kesimpulan: ${label}`, MARGIN + 4, start + 7.6);
+
+  return start + height + 7;
+}
+
+function drawReviewIdentity(
+  doc: PdfDoc,
+  autoTable: AutoTableFn,
+  input: ReviewPdfInput,
+  y: number,
+): number {
+  const modelValue = `${input.model?.trim() || "—"}${
+    isMockModel(input.model) ? " — Mode contoh / simulasi" : ""
+  }`;
+
+  autoTable(doc, {
+    startY: y,
+    margin: TABLE_MARGIN,
+    theme: "grid",
+    body: [
+      ["Program", input.programTitle || "—"],
+      ["Jenis dokumen", input.documentType || "—"],
+      ["Nama file", input.fileName || "—"],
+      ["Tanggal dibuat", formatDateId(input.createdAt)],
+      ["Model", modelValue],
+    ],
+    styles: {
+      font: "helvetica",
+      fontSize: 9,
+      cellPadding: 2,
+      textColor: COLORS.ink,
+      lineColor: COLORS.line,
+      lineWidth: 0.1,
+      valign: "top",
+      overflow: "linebreak",
+    },
+    columnStyles: {
+      0: { cellWidth: 36, fontStyle: "bold", textColor: COLORS.muted },
+      1: { cellWidth: 146 },
+    },
+  });
+
+  return getFinalY(doc) + 8;
+}
+
+function drawCriteriaTable(
+  doc: PdfDoc,
+  autoTable: AutoTableFn,
+  criteria: ReviewReport["criteria"],
+  y: number,
+): number {
+  if (!criteria.length) {
+    return (
+      writeText(
+        doc,
+        "Belum ada kriteria yang dinilai.",
+        MARGIN,
+        y,
+        CONTENT_WIDTH,
+        { size: 9, color: COLORS.muted },
+      ) + 4
+    );
+  }
+
+  autoTable(doc, {
+    startY: y,
+    margin: TABLE_MARGIN,
+    theme: "grid",
+    head: [["Komponen", "Skor / 100", "Nilai"]],
+    body: criteria.map((criterion) => [
+      criterion.label || "—",
+      `${criterion.score}/100`,
+      verdictLabel(criterion.verdict),
+    ]),
+    styles: {
+      font: "helvetica",
+      fontSize: 9,
+      cellPadding: 2,
+      textColor: COLORS.ink,
+      lineColor: COLORS.line,
+      lineWidth: 0.1,
+      valign: "top",
+      overflow: "linebreak",
+    },
+    headStyles: {
+      fillColor: COLORS.brand,
+      textColor: COLORS.white,
+      fontStyle: "bold",
+      fontSize: 9,
+      cellPadding: 2,
+      lineWidth: 0,
+    },
+    columnStyles: {
+      0: { cellWidth: 118, fontStyle: "bold" },
+      1: { cellWidth: 32, halign: "center", textColor: COLORS.muted },
+      2: { cellWidth: 32, halign: "center", textColor: COLORS.muted },
+    },
+  });
+
+  return getFinalY(doc) + 8;
+}
+
+function drawLabeledText(
+  doc: PdfDoc,
+  label: string,
+  text: string,
+  y: number,
+): number {
+  const content = text && text.trim() ? text : "—";
+  const lines = doc.splitTextToSize(content, CONTENT_WIDTH) as string[];
+  const start = ensureSpace(doc, y, 7 + lines.length * 4.2);
+
+  setTextStyle(doc, 9, "bold", COLORS.ink);
+  doc.text(label, MARGIN, start + 3.4);
+
+  return (
+    writeText(doc, content, MARGIN, start + 6.4, CONTENT_WIDTH, {
+      size: 9,
+      color: COLORS.muted,
+      lineHeight: 4.2,
+    }) + 1
+  );
+}
+
+function drawCriteriaDetails(
+  doc: PdfDoc,
+  criteria: ReviewReport["criteria"],
+  y: number,
+): number {
+  let cursor = y;
+
+  for (const criterion of criteria) {
+    cursor = drawSectionTitle(
+      doc,
+      `${criterion.label || "Kriteria"} · ${criterion.score}/100 · ${verdictLabel(criterion.verdict)}`,
+      cursor,
+    );
+    cursor = drawLabeledText(doc, "Bukti", criterion.evidence, cursor);
+    cursor = drawLabeledText(doc, "Saran", criterion.suggestion, cursor);
+    cursor += 2;
+  }
+
+  return cursor;
+}
+
+export function reviewPdfFileName(input: ReviewPdfInput): string {
+  const slug = input.programTitle
+    .trim()
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "")
+    .slice(0, 60)
+    .replace(/-+$/g, "");
+  return `padu-review-${slug || "dokumen"}.pdf`;
+}
+
+export async function downloadReviewPdf(input: ReviewPdfInput): Promise<void> {
+  const [{ jsPDF }, { autoTable }] = await Promise.all([
+    import("jspdf"),
+    import("jspdf-autotable"),
+  ]);
+
+  const doc = new jsPDF({
+    orientation: "portrait",
+    unit: "mm",
+    format: "a4",
+    compress: true,
+  });
+
+  doc.setProperties({
+    title: `UDream AI — Hasil review ${input.programTitle}`,
+    subject: "Hasil review dokumen",
+    author: "UDream AI",
+    creator: "UDream AI",
+  });
+
+  let y = drawHeader(doc, "Hasil review dokumen");
+  y = drawNotice(doc, y);
+  y = drawSectionTitle(doc, "Identitas", y);
+  y = drawReviewIdentity(doc, autoTable, input, y);
+  y = drawVerdictBadge(doc, input.report.overall, y);
+
+  y = drawSectionTitle(doc, "Ringkasan", y);
+  y =
+    writeText(doc, input.report.summary || "—", MARGIN, y, CONTENT_WIDTH, {
+      size: 9,
+      color: COLORS.muted,
+    }) + 5;
+
+  y = drawCriteriaTable(doc, autoTable, input.report.criteria, y);
+  y = drawCriteriaDetails(doc, input.report.criteria, y);
+  y = drawBulletList(doc, "Kekuatan", input.report.strengths, y);
+  y = drawBulletList(doc, "Perbaikan prioritas", input.report.improvements, y);
+
+  y = drawSectionTitle(doc, "Catatan", y);
+  writeText(doc, input.report.note || "—", MARGIN, y, CONTENT_WIDTH, {
+    size: 8.5,
+    color: COLORS.muted,
+    lineHeight: 4.2,
+  });
+
+  drawFooters(doc);
+
+  doc.save(reviewPdfFileName(input));
 }

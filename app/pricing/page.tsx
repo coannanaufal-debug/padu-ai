@@ -19,6 +19,7 @@ import {
 import { formatRupiah } from "@/lib/utils";
 
 const freeFeatures = [
+  "1 roadmap gratis (pilih sekali)",
   "Profil kelayakan 4 langkah",
   "Rekomendasi dengan status dan alasan",
   "Direktori peluang dan checklist dokumen",
@@ -62,11 +63,17 @@ const faqs = [
     answer:
       "Tidak. Paket review adalah pembelian satu kali. Tidak ada tagihan berulang, dan tidak ada kartu yang disimpan di prototipe ini.",
   },
+  {
+    question: "Bagaimana roadmap belajar tambahan dibuka?",
+    answer:
+      "Di dashboard kamu memilih satu roadmap gratis sekali. Roadmap program lain terbuka otomatis setelah pembayaran review disimulasikan di browser — tanpa pembayaran terpisah dan tanpa langganan. Tidak ada transaksi nyata di prototipe ini.",
+  },
 ];
 
 const comparison = [
   { label: "Profil kelayakan", free: true, single: true, bundle: true },
   { label: "Direktori dan checklist", free: true, single: true, bundle: true },
+  { label: "Roadmap belajar", free: "1 program", single: "Semua", bundle: "Semua" },
   { label: "Review dokumen", free: false, single: true, bundle: true },
   { label: "Skor rubric per komponen", free: false, single: true, bundle: true },
   { label: "Contoh perbaikan kalimat", free: false, single: true, bundle: true },

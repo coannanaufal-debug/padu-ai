@@ -7,8 +7,10 @@ import {
   ArrowRight,
   Bookmark,
   CalendarDays,
+  Check,
   CheckCircle2,
   Compass,
+  Lock,
   PencilLine,
   Plus,
   ShieldCheck,
@@ -60,7 +62,16 @@ const tabs: { value: Tab; label: string }[] = [
 ];
 
 export default function DashboardPage() {
-  const { hydrated, profile, setProfile, saved, checklists } = useApp();
+  const {
+    hydrated,
+    profile,
+    setProfile,
+    saved,
+    checklists,
+    roadmapFreeId,
+    claimFreeRoadmap,
+    roadmapsUnlocked,
+  } = useApp();
   const { opportunities } = useOpportunities();
   const [tab, setTab] = useState<Tab>("all");
   const [roadmapId, setRoadmapId] = useState<string | null>(null);
@@ -165,6 +176,25 @@ export default function DashboardPage() {
         .map(({ opportunity, match }) => ({ opportunity, match })),
     [results],
   );
+
+  const selectedId = selectedRoadmap?.opportunity.id ?? null;
+  const freeIdAvailable =
+    roadmapFreeId !== null &&
+    roadmapCandidates.some(
+      ({ opportunity }) => opportunity.id === roadmapFreeId,
+    );
+  const freeIdStale = roadmapFreeId !== null && !freeIdAvailable;
+  const needsClaim =
+    !roadmapsUnlocked && (roadmapFreeId === null || freeIdStale);
+  const isFreeSelected =
+    !roadmapsUnlocked && freeIdAvailable && selectedId === roadmapFreeId;
+  const roadmapOpen = roadmapsUnlocked || isFreeSelected;
+
+  function claimSelectedRoadmap() {
+    if (!selectedId) return;
+    // Timpa permanen hanya bila pilihan lama sudah tidak tersedia.
+    claimFreeRoadmap(selectedId, freeIdStale);
+  }
 
   if (!hydrated) {
     return (
@@ -602,11 +632,31 @@ export default function DashboardPage() {
         {selectedRoadmap && profile && (
           <div className="mt-12 border-t border-line pt-8">
             <div className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
-              <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
-                Susun langkah 12 minggu untuk program yang paling dekat dengan
-                profilmu, lalu unduh rencananya sebagai PDF.
-              </p>
-              <div className="w-full sm:w-80">
+              <div className="min-w-0">
+                <div className="flex flex-wrap items-center gap-2">
+                  <p className="max-w-xl text-sm leading-relaxed text-ink-muted">
+                    Susun langkah 12 minggu untuk program yang paling dekat
+                    dengan profilmu, lalu unduh rencananya sebagai PDF.
+                  </p>
+                  {isFreeSelected && (
+                    <Badge tone="emerald">
+                      <Check className="h-3.5 w-3.5" aria-hidden="true" />
+                      Roadmap gratis
+                    </Badge>
+                  )}
+                </div>
+                {freeIdStale && !roadmapsUnlocked && (
+                  <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-warm-700">
+                    <AlertTriangle
+                      className="mt-0.5 h-3.5 w-3.5 shrink-0"
+                      aria-hidden="true"
+                    />
+                    Roadmap gratis sebelumnya tidak lagi tersedia untuk profil
+                    ini. Pilih program lain, lalu kunci ulang.
+                  </p>
+                )}
+              </div>
+              <div className="w-full space-y-2 sm:w-80">
                 <label
                   htmlFor="roadmap-select"
                   className="mb-1.5 block text-xs font-semibold text-ink-muted"
@@ -625,28 +675,81 @@ export default function DashboardPage() {
                     </option>
                   ))}
                 </Select>
+                {needsClaim && (
+                  <Button
+                    type="button"
+                    variant="outline"
+                    size="sm"
+                    className="w-full"
+                    onClick={claimSelectedRoadmap}
+                  >
+                    <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                    Kunci sebagai roadmap gratis
+                  </Button>
+                )}
               </div>
             </div>
 
             <div className="mt-6">
-              <RoadmapPanel
-                opportunity={selectedRoadmap.opportunity}
-                profile={profile}
-                match={selectedRoadmap.match}
-                action={
-                  <DownloadPdfButton
-                    profile={profile}
-                    opportunity={selectedRoadmap.opportunity}
-                    match={selectedRoadmap.match}
-                    checklist={
-                      checklists[selectedRoadmap.opportunity.id] ?? []
-                    }
-                    recommendations={pdfRecommendations}
-                    variant="secondary"
-                    size="sm"
-                  />
-                }
-              />
+              {roadmapOpen ? (
+                <RoadmapPanel
+                  opportunity={selectedRoadmap.opportunity}
+                  profile={profile}
+                  match={selectedRoadmap.match}
+                  action={
+                    <DownloadPdfButton
+                      profile={profile}
+                      opportunity={selectedRoadmap.opportunity}
+                      match={selectedRoadmap.match}
+                      checklist={
+                        checklists[selectedRoadmap.opportunity.id] ?? []
+                      }
+                      recommendations={pdfRecommendations}
+                      variant="secondary"
+                      size="sm"
+                    />
+                  }
+                />
+              ) : (
+                <Card className="p-6 sm:p-8">
+                  <div className="flex flex-col gap-4 sm:flex-row sm:items-start sm:justify-between">
+                    <div className="min-w-0">
+                      <div className="flex flex-wrap items-center gap-2">
+                        <Badge tone="slate">
+                          <Lock className="h-3.5 w-3.5" aria-hidden="true" />
+                          Terkunci
+                        </Badge>
+                        {needsClaim && <Badge tone="brand">1 pilihan gratis</Badge>}
+                      </div>
+                      <h2 className="mt-3 font-display text-xl font-bold text-ink">
+                        {needsClaim
+                          ? "Pilih satu roadmap gratis dulu."
+                          : "Roadmap ini belum terbuka."}
+                      </h2>
+                      <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-muted">
+                        {needsClaim
+                          ? 'Tekan "Kunci sebagai roadmap gratis" di atas untuk membuka program yang dipilih. Satu program bisa dikunci sebagai roadmap gratis.'
+                          : "Terbuka otomatis di browser ini setelah pembayaran review disimulasikan. Tidak ada transaksi nyata."}
+                      </p>
+                      {needsClaim && (
+                        <p className="mt-2 text-xs leading-relaxed text-ink-faint">
+                          Program lain ikut terbuka setelah pembayaran review
+                          disimulasikan.
+                        </p>
+                      )}
+                    </div>
+                    <ButtonLink
+                      href="/reviewer"
+                      variant="secondary"
+                      size="sm"
+                      className="shrink-0"
+                    >
+                      Buka semua roadmap
+                      <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                    </ButtonLink>
+                  </div>
+                </Card>
+              )}
             </div>
           </div>
         )}

@@ -22,9 +22,11 @@ Buka `/opportunities`. Tersedia pencarian dan filter untuk lima kategori: Beasis
 
 Buka satu halaman detail untuk melihat syarat per komponen, rencana belajar, checklist dokumen, dan tautan sumber.
 
-## 4. PDF
+## 4. PDF dan roadmap
 
-Dari dashboard atau halaman detail, unduh rencana belajar sebagai PDF. PDF dibuat di browser memakai jsPDF; isinya tidak dikirim ke server atau disimpan di server.
+Pilih satu program di dashboard lalu tekan **Kunci sebagai roadmap gratis** — itu satu-satunya roadmap yang terbuka tanpa pembayaran. Program lain baru terbuka setelah pembayaran review disimulasikan; tidak ada pembayaran terpisah untuk roadmap. Halaman detail peluang tetap menampilkan roadmap tanpa batasan.
+
+Hasil review bisa diunduh sebagai PDF dari panel hasil, dan dari riwayat untuk review yang sudah selesai. PDF roadmap dan PDF review dibuat di browser memakai jsPDF; isinya tidak dikirim ke server atau disimpan di server.
 
 ## 5. Panel admin
 

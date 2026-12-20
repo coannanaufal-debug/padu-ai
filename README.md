@@ -83,7 +83,11 @@ Antarmuka memakai gradien kuning pucat → putih → biru pucat. Logo dan favico
 
 ## Rencana belajar dan PDF
 
-Setiap peluang yang cocok menghasilkan rencana belajar tiga fase (fondasi, persiapan, final) yang disusun deterministik dari profil dan syarat program. Rencana bisa diunduh sebagai PDF dari dashboard dan halaman detail; PDF dibuat di browser memakai jsPDF, tanpa mengirim data ke server.
+Setiap peluang yang cocok menghasilkan rencana belajar tiga fase (fondasi, persiapan, final) yang disusun deterministik dari profil dan syarat program. Isi roadmap dan tombol unduhnya tersedia di dashboard; halaman detail peluang tetap menampilkan roadmap tanpa batasan.
+
+Di dashboard, pengguna memilih satu program lalu menekan **Kunci sebagai roadmap gratis**. Pilihan itu permanen dan disimpan lokal. Program lain menampilkan panel terkunci tanpa langkah dan tanpa tombol PDF; semuanya terbuka otomatis setelah pembayaran review disimulasikan, tanpa produk atau pembayaran terpisah. Karena pembayaran masih simulasi, status terbuka ini lokal per browser, sama seperti `reviewOrder`.
+
+Hasil review juga bisa diunduh sebagai PDF dari panel hasil dan dari tiap baris riwayat yang sudah selesai. PDF memuat program, jenis dokumen, nama file, kesimpulan, skor dan catatan per komponen rubric, kekuatan, serta perbaikan. Kedua jenis PDF dibuat di browser memakai jsPDF, tanpa mengirim data ke server atau menyimpannya di server.
 
 Menu mobile memakai drawer dari kanan dengan fokus keyboard, Esc, dan scroll lock.
 

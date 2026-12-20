@@ -25,6 +25,7 @@ import {
   X,
 } from "lucide-react";
 import { useApp } from "@/components/app-provider";
+import { DownloadReviewPdfButton } from "@/components/download-review-pdf-button";
 import { IdentityInvite } from "@/components/guest-identity-gate";
 import { PaymentModal } from "@/components/payment-modal";
 import { ReviewResult } from "@/components/review-result";
@@ -106,6 +107,7 @@ function ReviewerContent() {
     setReviewOrder,
     hydrated,
     needsIdentity,
+    unlockRoadmaps,
   } = useApp();
   const fileInputRef = useRef<HTMLInputElement>(null);
 
@@ -201,7 +203,9 @@ function ReviewerContent() {
       startedAt: item.createdAt,
     });
     setActiveJobId(item.id);
-  }  function handlePay() {
+  }
+
+  function handlePay() {
     if (!file) {
       setError("Pilih file CV atau esai terlebih dahulu.");
       return;
@@ -562,6 +566,8 @@ function ReviewerContent() {
                 programTitle={paidProgram.title}
                 model={result.model}
                 isMock={result.model === "mock"}
+                documentType={result.documentType}
+                createdAt={result.createdAt}
               />
             ) : null}
           </div>
@@ -951,6 +957,9 @@ function ReviewerContent() {
         amount={PRICE}
         title={`${documentType} · ${program?.title ?? "Program"}`}
         onPaid={() => {
+          // Pembayaran di prototipe ini simulasi: akses roadmap dibuka lokal
+          // di browser, tanpa transaksi nyata.
+          unlockRoadmaps();
           setPaymentOpen(false);
           void submitReview();
         }}
@@ -987,18 +996,21 @@ function HistoryRow({
         : null;
 
   return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={active ? "true" : undefined}
+    <div
       className={cn(
-        "flex w-full flex-col gap-2 rounded-card border px-4 py-3 text-left transition-colors sm:flex-row sm:items-center sm:gap-3",
+        "flex w-full flex-col gap-2 rounded-card border px-4 py-3 transition-colors sm:flex-row sm:items-center sm:gap-3",
         active
           ? "border-brand-600 bg-brand-50"
           : "border-line bg-surface hover:border-ink/25 hover:bg-surface2",
       )}
     >
-      <span className="flex min-w-0 flex-1 items-start gap-3">
+      <button
+        type="button"
+        onClick={onClick}
+        aria-current={active ? "true" : undefined}
+        aria-label={`Buka review ${item.fileName}`}
+        className="flex min-w-0 flex-1 items-start gap-3 rounded-lg text-left focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+      >
         <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-surface2 text-ink-muted ring-1 ring-inset ring-line">
           <FileText className="h-4 w-4" aria-hidden="true" />
         </span>
@@ -1013,26 +1025,47 @@ function HistoryRow({
             {item.documentType} · {formatTimestamp(item.createdAt)}
           </span>
         </span>
-      </span>
+      </button>
 
-      <span className="flex shrink-0 flex-wrap items-center gap-2 pl-12 sm:pl-0">
-        {statusLabel ? (
-          <Badge tone={item.status === "gagal" ? "rose" : "slate"}>
-            {statusLabel}
-          </Badge>
-        ) : verdict ? (
-          <>
-            <Badge tone={verdict.tone}>{verdict.label}</Badge>
-            {item.averageScore !== null && (
-              <span className="text-xs font-semibold text-ink-muted">
-                {item.averageScore}/100
-              </span>
-            )}
-          </>
-        ) : null}
-        <ArrowRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
-      </span>
-    </button>
+      <div className="flex shrink-0 flex-wrap items-center gap-2 pl-12 sm:pl-0">
+        <button
+          type="button"
+          onClick={onClick}
+          aria-label={`Buka hasil review ${item.fileName}`}
+          className="flex flex-wrap items-center gap-2 rounded-lg focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 focus-visible:ring-offset-2"
+        >
+          {statusLabel ? (
+            <Badge tone={item.status === "gagal" ? "rose" : "slate"}>
+              {statusLabel}
+            </Badge>
+          ) : verdict ? (
+            <>
+              <Badge tone={verdict.tone}>{verdict.label}</Badge>
+              {item.averageScore !== null && (
+                <span className="text-xs font-semibold text-ink-muted">
+                  {item.averageScore}/100
+                </span>
+              )}
+            </>
+          ) : null}
+          <ArrowRight className="h-4 w-4 text-ink-faint" aria-hidden="true" />
+        </button>
+
+        {item.status === "selesai" && (
+          <div onClick={(event) => event.stopPropagation()}>
+            <DownloadReviewPdfButton
+              jobId={item.id}
+              programTitle={programTitle}
+              label="PDF"
+              ariaLabel={`Unduh PDF review ${item.fileName}`}
+              variant="secondary"
+              size="sm"
+              compact
+            />
+          </div>
+        )}
+      </div>
+    </div>
   );
 }
 
