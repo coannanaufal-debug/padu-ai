@@ -59,6 +59,8 @@ Program resmi yang siklusnya sudah tutup tetap tampil dengan label **Ditutup**, 
 
 Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom dicatat di `verification_logs` (audit per-field), termasuk kolom `data_kind`, `source_url`, dan `verified_at`.
 
+Prosedur verifikasi penawaran beasiswa dan magang ada di [`docs/SOP-VERIFIKASI-PELUANG.md`](docs/SOP-VERIFIKASI-PELUANG.md), dengan template log bukti di [`docs/template-log-verifikasi.csv`](docs/template-log-verifikasi.csv).
+
 ## Halaman
 
 | Rute | Isi |
