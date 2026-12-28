@@ -61,6 +61,24 @@ Penulisan data lewat panel admin `/admin/opportunities`. Setiap perubahan kolom 
 
 Prosedur verifikasi penawaran beasiswa dan magang ada di [`docs/SOP-VERIFIKASI-PELUANG.md`](docs/SOP-VERIFIKASI-PELUANG.md), dengan template log bukti di [`docs/template-log-verifikasi.csv`](docs/template-log-verifikasi.csv). Analisis kecukupan modal dan template anggaran pilot ada di [`docs/ANALISIS-MODAL-KAMPUS.md`](docs/ANALISIS-MODAL-KAMPUS.md) serta [`docs/template-anggaran-pilot.csv`](docs/template-anggaran-pilot.csv). Strategi monetisasi dan pelacak eksperimennya ada di [`docs/STRATEGI-MONETISASI.md`](docs/STRATEGI-MONETISASI.md) serta [`docs/template-eksperimen-monetisasi.csv`](docs/template-eksperimen-monetisasi.csv). Profil segmen target dan data D-G-P-B ada di [`docs/PROFIL-SEGMEN-TARGET.md`](docs/PROFIL-SEGMEN-TARGET.md).
 
+## Dokumen PDF interaktif
+
+Keempat dokumen dan template tersedia sebagai PDF interaktif bergaya perusahaan:
+
+- [`docs/pdf/00-UDream-AI-Company-Pack-2026.pdf`](docs/pdf/00-UDream-AI-Company-Pack-2026.pdf) — Company Pack 2026, gabungan Dokumen 01–04 dengan ringkasan visual masing-masing
+- [`docs/pdf/01-SOP-Verifikasi-Peluang.pdf`](docs/pdf/01-SOP-Verifikasi-Peluang.pdf)
+- [`docs/pdf/02-Analisis-Modal-Kampus.pdf`](docs/pdf/02-Analisis-Modal-Kampus.pdf)
+- [`docs/pdf/03-Strategi-Monetisasi.pdf`](docs/pdf/03-Strategi-Monetisasi.pdf)
+- [`docs/pdf/04-Profil-Segmen-Target.pdf`](docs/pdf/04-Profil-Segmen-Target.pdf)
+
+Formulir isi (AcroForm) pendamping:
+
+- [`docs/pdf/form/Form-Log-Bukti-Verifikasi.pdf`](docs/pdf/form/Form-Log-Bukti-Verifikasi.pdf)
+- [`docs/pdf/form/Form-Anggaran-Pilot.pdf`](docs/pdf/form/Form-Anggaran-Pilot.pdf)
+- [`docs/pdf/form/Form-Eksperimen-Monetisasi.pdf`](docs/pdf/form/Form-Eksperimen-Monetisasi.pdf)
+
+Setiap PDF berisi halaman sampul, daftar isi klikabel dengan nomor halaman yang ditautkan ke bagiannya, ringkasan visual, tautan sumber eksternal, footer bernomor dengan tautan kembali ke daftar isi, bookmark/outline PDF, metadata, serta halaman penutup. Formulir dapat diisi langsung di pembaca PDF. Bangun ulang semuanya dengan `python scripts/build-pdfs.py` (`--docs` atau `--forms` untuk sebagian; butuh Python 3.10+, Chrome/Edge, dan PyMuPDF).
+
 ## Halaman
 
 | Rute | Isi |

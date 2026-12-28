@@ -5,7 +5,7 @@ Infrastruktur,Domain,Variabel,,,Estimasi Rp200.000/tahun (~Rp17.000/bulan)
 Infrastruktur,Email dan tooling,Variabel,,,Estimasi Rp0-300.000/bulan
 Infrastruktur,Cadangan kurs dan pajak,Cadangan,,,Estimasi 10-15% dari biaya infrastruktur
 Review,Honor reviewer per dokumen,Variabel,,,Asumsi Rp15.000-25.000/dokumen; dibayar dari pendapatan
-Pembayaran,Biaya payment gateway per transaksi,Variabel,,,QRIS 0,7%; VA sekitar Rp4.000-4.440; e-wallet 1,5-2%
+Pembayaran,Biaya payment gateway per transaksi,Variabel,,,"QRIS 0,7%; VA sekitar Rp4.000-4.440; e-wallet 1,5-2%"
 Konten,Produksi konten dan alat,Variabel,,,Isi sesuai kebutuhan; bisa Rp0 dengan alat gratis
 Akuisisi,Iklan berbayar,Variabel,,,Tunda sampai konversi organik terbukti
 Tim,Honor tim,Variabel,,,Isi setelah ada pendapatan atau kesepakatan dengan kampus
