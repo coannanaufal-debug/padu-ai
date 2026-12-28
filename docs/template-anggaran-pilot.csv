@@ -9,6 +9,7 @@ Pembayaran,Biaya payment gateway per transaksi,Variabel,,,"QRIS 0,7%; VA sekitar
 Konten,Produksi konten dan alat,Variabel,,,Isi sesuai kebutuhan; bisa Rp0 dengan alat gratis
 Akuisisi,Iklan berbayar,Variabel,,,Tunda sampai konversi organik terbukti
 Tim,Honor tim,Variabel,,,Isi setelah ada pendapatan atau kesepakatan dengan kampus
+Pembinaan,Pendampingan dosen FEB UMY (non-tunai),Non-tunai,,,Bentuk dan jadwal belum diketahui; bila ada biaya yang ditanggung UDream catat di sini
 Legal,Legal dan administrasi,Sekali bayar,,,Isi sesuai kebutuhan; bukan biaya bulanan
-Cadangan,Dana darurat (2 bulan biaya tetap),Cadangan,,,Minimal 2 x total biaya tetap bulanan
+Cadangan,Dana darurat (cadangan 1-2 bulan),Cadangan,,,Sisakan minimal 1 bulan biaya tetap; grant 6 bulan Rp 7,5 jt hanya menyisakan cadangan tipis
 Total,,,,,Isi manual atau jumlahkan di spreadsheet

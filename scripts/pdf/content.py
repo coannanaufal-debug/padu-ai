@@ -44,13 +44,13 @@ DOCS: list[dict] = [
         "filename": "02-Analisis-Modal-Kampus.pdf",
         "md_path": "docs/ANALISIS-MODAL-KAMPUS.md",
         "subtitle": (
-            "Kerangka keputusan untuk menghitung biaya, runway, titik impas, dan "
-            "gate penggunaan dana kampus secara disiplin."
+            "Kerangka keputusan untuk grant kampus Rp 7,5 juta selama ±6 bulan: "
+            "batas belanja, runway, titik impas, gate, dan pembinaan non-tunai."
         ),
         "cover_stats": [
-            ("Rp 1,0–1,3 jt", "biaya tetap per bulan", "Infrastruktur inti sebelum pajak transaksi"),
-            ("Rp 3,6–4,7 jt", "kebutuhan pilot 3 bulan", "Biaya tetap + cadangan 20%"),
-            ("Rp 14–18,2 jt", "operasi lean 12 bulan", "Tanpa gaji tim dan iklan berbayar"),
+            ("Rp 7,5 jt", "grant kampus · ±6 bulan", "Belum cair; perkiraan Januari 2027"),
+            ("Rp 1,25 jt", "batas aman belanja/bulan", "M ÷ 6 tanpa cadangan"),
+            ("Rp 1,0–1,3 jt", "biaya tetap per bulan", "Rincian batas atas ±Rp 1,38 jt"),
         ],
     },
     {
@@ -345,26 +345,26 @@ def visual_page_html(doc: dict, converted: ConvertedDoc) -> str:
 <div class="visual-page">
   <div class="visual-head">
     <div class="eyebrow">Ringkasan Visual · Dokumen {doc['num']}</div>
-    <div class="visual-title">Berapa modal yang cukup untuk menjalankan pilot?</div>
-    <div class="visual-lead">Kerangka keputusan berbasis biaya tetap, margin per transaksi, dan gate belajar tiga bulan. Nominal grant kampus dimasukkan setelah diketahui.</div>
+    <div class="visual-title">Batas aman belanja dari grant Rp 7,5 juta</div>
+    <div class="visual-lead">Grant kampus Rp 7,5 juta untuk ±6 bulan, belum cair (perkiraan Januari 2027), dengan pendampingan dosen FEB UMY. Kas grant dipisahkan dari dukungan non-tunai dan dari pendapatan review.</div>
     {quick_nav_html(nav)}
   </div>
   {_stat_cards([
-      ("Rp 1,0–1,3 jt", "biaya tetap per bulan", "Infrastruktur inti sebelum pajak transaksi"),
-      ("Rp 3,6–4,7 jt", "pilot publik 3 bulan", "Biaya tetap + cadangan 20%"),
-      ("Rp 14–18,2 jt", "operasi lean 12 bulan", "Tanpa gaji tim dan iklan berbayar"),
-      ("M ÷ 14", "batas belanja bulanan aman", "12 bulan operasi + 2 bulan cadangan"),
+      ("Rp 7,5 jt", "grant kampus · ±6 bulan", "Belum cair; perkiraan Januari 2027"),
+      ("Rp 6,0–7,8 jt", "kebutuhan 6 bulan", "Biaya tetap Rp 1,0–1,3 jt/bln"),
+      ("Rp 1,25 jt", "batas aman per bulan", "M ÷ 6; ±Rp 1,07 jt bila cadangan 1 bln"),
+      ("43–136", "review/bulan untuk impas", "Grant = penyangga waktu, bukan pendapatan"),
   ])}
   <div class="formula">
-    <div><div class="fl">Rumus runway</div><div class="fm">Batas belanja bulanan aman = M ÷ 14</div></div>
-    <div class="fn">M = saldo kas kampus yang tersedia. Pakai angka bersih setelah kewajiban dan biaya sekali bayar.</div>
+    <div><div class="fl">Rumus runway</div><div class="fm" style="font-size:12.2pt">Batas belanja aman = M ÷ (6 + cadangan)</div></div>
+    <div class="fn">M = Rp 7.500.000 (grant kampus, belum cair). Cadangan 0–2 bulan. Runway = M ÷ rata-rata belanja bulanan.</div>
   </div>
   <div class="panel">
-    <div class="panel-head"><div class="panel-title">Ambang kebutuhan dana</div><div class="panel-sub">Akumulasi dana yang perlu disiapkan</div></div>
+    <div class="panel-head"><div class="panel-title">Batas belanja bulanan dari grant Rp 7,5 juta</div><div class="panel-sub">Kebutuhan 6 bln Rp 6,0–7,8 jt · defisit maks Rp 300 rb</div></div>
     <div class="bars">
-      <div class="bar-row"><div class="bar-label">Development internal</div><div class="bar-track"><div class="bar-fill soft" style="width:5%"></div></div><div class="bar-val">≤ Rp 0,5 jt / bln</div></div>
-      <div class="bar-row"><div class="bar-label">Pilot publik 3 bulan</div><div class="bar-track"><div class="bar-fill" style="width:26%"></div></div><div class="bar-val">Rp 3,6–4,7 jt</div></div>
-      <div class="bar-row"><div class="bar-label">Operasi lean 12 bulan</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">Rp 14–18,2 jt</div></div>
+      <div class="bar-row"><div class="bar-label">Tanpa cadangan · M ÷ 6</div><div class="bar-track"><div class="bar-fill" style="width:100%"></div></div><div class="bar-val">Rp 1,25 jt/bln</div></div>
+      <div class="bar-row"><div class="bar-label">Cadangan 1 bulan · M ÷ 7</div><div class="bar-track"><div class="bar-fill" style="width:86%"></div></div><div class="bar-val">±Rp 1,07 jt/bln</div></div>
+      <div class="bar-row"><div class="bar-label">Cadangan 2 bulan · M ÷ 8</div><div class="bar-track"><div class="bar-fill soft" style="width:75%"></div></div><div class="bar-val">Rp 0,94 jt/bln</div></div>
     </div>
   </div>
   <div class="panel">
@@ -376,13 +376,13 @@ def visual_page_html(doc: dict, converted: ConvertedDoc) -> str:
     </div>
   </div>
   <div class="panel">
-    <div class="panel-head"><div class="panel-title">Alokasi indikatif dana</div><div class="panel-sub">Sebelum gaji tim dan iklan berbayar</div></div>
+    <div class="panel-head"><div class="panel-title">Alokasi indikatif grant Rp 7,5 juta</div><div class="panel-sub">Iklan &amp; gaji tim Rp 0 di fase awal · aturan resmi perlu konfirmasi</div></div>
     <div class="alloc-grid">
-      <div class="alloc"><div class="p">60–70%</div><div class="l">Infrastruktur inti</div></div>
-      <div class="alloc"><div class="p">10–20%</div><div class="l">Konten &amp; alat produksi</div></div>
-      <div class="alloc"><div class="p">10–20%</div><div class="l">Legal, admin &amp; cadangan</div></div>
-      <div class="alloc"><div class="p">0%</div><div class="l">Iklan di fase awal</div></div>
-      <div class="alloc"><div class="p">Ditunda</div><div class="l">Gaji tim</div></div>
+      <div class="alloc"><div class="p">83–86%</div><div class="l">Infrastruktur inti<br>Rp 6,2–6,5 jt</div></div>
+      <div class="alloc"><div class="p">14–17%</div><div class="l">Cadangan kas<br>Rp 1,0–1,3 jt</div></div>
+      <div class="alloc"><div class="p">0%</div><div class="l">Konten &amp; legal<br>ditunda</div></div>
+      <div class="alloc"><div class="p">0%</div><div class="l">Honor reviewer<br>dari pendapatan</div></div>
+      <div class="alloc"><div class="p">Non-tunai</div><div class="l">Pembinaan FEB UMY<br>tidak menambah kas</div></div>
     </div>
   </div>
 </div>"""

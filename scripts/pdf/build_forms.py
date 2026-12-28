@@ -351,8 +351,8 @@ def build_form_anggaran() -> dict:
     p = FormPage(
         title="Formulir Anggaran Pilot",
         lead=(
-            "Hitung kebutuhan dana pilot dari bawah ke atas: biaya tetap bulanan, saldo kas tersedia, batas belanja aman, "
-            "dan runway. Rujuk Dokumen 02 — Analisis Kecukupan Modal Kampus untuk asumsi dan sumber harga."
+            "Hitung kebutuhan dana pilot dari bawah ke atas: biaya tetap bulanan, saldo kas tersedia, durasi program, cadangan, "
+            "batas belanja aman, dan runway. Rujuk Dokumen 02 — Analisis Kecukupan Modal Kampus untuk asumsi dan sumber harga."
         ),
         badge="Formulir F2 · Pendamping Dokumen 02",
         colophon="Formulir ini mendampingi Dokumen 02 — Analisis Kecukupan Modal Kampus untuk UDream AI.",
@@ -361,16 +361,21 @@ def build_form_anggaran() -> dict:
 
     # --- Ringkasan ---------------------------------------------------------
     cards = [
-        ("TOTAL BIAYA TETAP / BULAN (RP)", "total_biaya_tetap"),
+        ("BIAYA TETAP / BULAN (RP)", "total_biaya_tetap"),
         ("SALDO KAS TERSEDIA · M (RP)", "saldo_kas"),
-        ("BATAS AMAN = M ÷ 14 (RP)", "batas_belanja_aman"),
-        ("RUNWAY = M ÷ BIAYA TETAP (BLN)", "runway_bulan"),
+        ("DURASI PROGRAM (BULAN)", "durasi_bulan"),
+        ("CADANGAN KAS (BULAN)", "cadangan_bulan"),
+        ("BATAS AMAN = M ÷ (D + C) (RP)", "batas_belanja_aman"),
+        ("RUNWAY = M ÷ BIAYA (BLN)", "runway_bulan"),
     ]
     for idx, (label, field) in enumerate(cards):
-        x = idx * 46.5
-        p.panel(x, 38, 42.5, 22, cls="f-panel tint")
-        p.text(x + 3, 41.2, 36.5, esc(label), cls="f-card-label")
-        p.box_field(field, x + 3, 49.2, 36.5, 8.6)
+        x = idx * 30.8
+        p.panel(x, 38, 28, 22, cls="f-panel tint")
+        p.text(
+            x + 2.6, 41.2, 22.8, esc(label), cls="f-card-label",
+            style="font-size:5.5pt;letter-spacing:0.03em;line-height:1.22;",
+        )
+        p.box_field(field, x + 2.6, 49.2, 22.8, 8.6)
 
     # --- Tabel rincian -----------------------------------------------------
     rows = load_budget_rows()
@@ -395,7 +400,7 @@ def build_form_anggaran() -> dict:
     table_end = rows_y + row_h * len(rows)
 
     p.section_title(0, 63.2, "RINCIAN ANGGARAN")
-    p.text(120, 63.5, 62, "Isi angka dalam Rupiah tanpa titik pemisah", cls="f-note", style="text-align:right;font-size:6pt;")
+    p.text(110, 63.5, 72, "Batas aman = M ÷ (durasi + cadangan) · Rupiah tanpa titik pemisah", cls="f-note", style="text-align:right;font-size:5.9pt;")
 
     # border belakang tabel
     p.absdiv(table_x, head_y, 182, rows_y + row_h * len(rows) + total_h - head_y,
@@ -436,12 +441,12 @@ def build_form_anggaran() -> dict:
             "Vercel Pro + Supabase Pro + domain (÷12) + email/tooling + cadangan kurs 10–15%. Honor reviewer dan payment gateway dibayar dari pendapatan, bukan dari kas kampus.",
         ),
         (
-            "2 · Nilai tahunan & cadangan",
-            "Isi nilai tahunan untuk biaya sekali bayar (legal) atau hasil 12 × nilai bulanan. Dana darurat minimal 2 × total biaya tetap bulanan.",
+            "2 · Durasi, cadangan & nilai tahunan",
+            "Isi durasi program (6 bulan untuk grant kampus) dan cadangan kas dalam bulan (0–2). Nilai tahunan untuk biaya sekali bayar atau 12 × nilai bulanan. Cadangan 1–2 bulan realistis hanya bila biaya ditekan.",
         ),
         (
             "3 · Batas aman & runway",
-            "Batas aman = saldo kas ÷ 14 (12 bulan operasi + 2 bulan cadangan). Runway = saldo kas ÷ total biaya tetap bulanan. Bila belanja melewati batas, hentikan pengeluaran baru.",
+            "Batas aman = saldo kas ÷ (durasi + cadangan). Contoh: Rp 7,5 jt ÷ (6 + 1) ≈ Rp 1,07 jt/bulan. Runway = saldo kas ÷ total biaya tetap bulanan. Bila belanja melewati batas, hentikan pengeluaran baru.",
         ),
     ]
     tx = [4, 62.5, 121]
